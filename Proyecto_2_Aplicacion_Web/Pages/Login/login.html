@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Login</title>
+	<link rel="stylesheet" href="login.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+</head>
+<body>
+
+	<div class="container">
+		<!-- Login Form -->
+		 <div class="form-box login">
+			<form action="#">
+				<h1>Iniciar Sesión</h1>
+				<div class="input-box">
+					<input type="text" placeholder="Usuario" required>
+					<i class="fa-solid fa-user"></i>
+				</div>
+				<div class="input-box">
+					<input type="password" placeholder="Contraseña" required>
+					<i class="fa-solid fa-lock"></i>
+				</div>
+				<div class="forgot-link">
+					<a href="#">¿Olvidaste tu contraseña?</a>
+				</div>
+				<button type="submit" class="btn">Iniciar Sesión</button>
+			</form>
+		 </div>
+		 <!-- Register Form -->
+		 <div class="form-box register">
+			<form action="#">
+				<h1>Registrate</h1>
+				<div class="input-box">
+					<input type="text" placeholder="Usuario" required>
+					<i class="fa-solid fa-user"></i>
+				</div>
+				<div class="input-box">
+					<input type="email" placeholder="Correo Electrónico" required>
+					<i class="fa-solid fa-envelope"></i>
+				</div>
+				<div class="input-box">
+					<input type="password" placeholder="Contraseña" required>
+					<i class="fa-solid fa-lock"></i>
+				</div>
+				<button type="submit" class="btn">Registrarse</button>
+			</form>
+		 </div>
+		 <!-- Toggle Box  -->
+		  <div class="toggle-box">
+			 <!-- Toggle Box Left -->
+		  	<div class="toggle-panel toggle-left">
+				<h1>Hola, Bienvenido!</h1>
+				<p>¿No tienes una cuenta? Regístrate aquí.</p>
+				<button class="btn register-btn">Registrarse</button>
+			</div>
+
+			 <!-- Toggle Box Right -->
+		  	<div class="toggle-panel toggle-right">
+				<h1>Farma System</h1>
+				<p>Bienvenido al sistema de gestión de farmacias.</p>
+				<button class="btn login-btn">Iniciar Sesión</button>
+			</div>
+		  </div>
+		 
+
+	</div>
+	<script src="login.js"></script>
+</body>
+</html>
