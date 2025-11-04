@@ -1,60 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Farma System</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="home.css">
-</head>
-<body>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body>
     <main class="main">
-        <section class="contenedor-pricipal">
-            <section class="conteiner-head">
-                 <div class="logo">
-                    <img src="Farmacia2.svg" alt="Farma System Logo">
-                    <h1>FARMA SYSTEM</h1>
-                </div>
-                <article class="eslogan">
-                        <h2>Tu salud, nuestra prioridad</h2>
-                        <p>En Farma System, nos dedicamos a brindarte el mejor servicio farmacéutico con un enfoque en tu bienestar integral. Nuestro equipo de profesionales está comprometido en ofrecerte asesoramiento personalizado y productos de alta calidad para cuidar de ti y tu familia.</p>
-                </article>
-                <button class="boton" type="button">Iniciar Sesión</button>
-            </section>
-            
-             <section class="contenedor-cards">
-
-               <article class="card">
-                   <img class="atencion" src="atencion.jpg" alt="">
-                   <h2>Atención personalizada</h2>
-                   <p>Te acompañamos en cada paso con asesoramiento profesional y cercano para cuidar tu salud.</p>
-   
-               </article>
-               <article class="card">
-                   <img class="atencion" src="productos.jpg" alt="">
-                   <h2>Productos de calidad garantizada</h2>
-                   <p>Trabajamos con laboratorios de confianza para ofrecerte medicamentos y productos seguros.</p>
-   
-               </article>
-                <article class="card">
-                   <img class="atencion" src="fondo.jpeg" alt="">
-                   <h2>Servicio 24hs.</h2>
-                   <p>Retirá en cualquier momento, las urgencias no esperan.</p>
-   
-               </article>
-               <article class="card">
-                   <img class="atencion" src="farmaFondo.jpg" alt="">
-                   <h2>Instalaciones de primera calidad.</h2>
-                   <p>Visita cualquiera de nuestras sucursales en todo el pais.</p>
-   
-               </article>
-           </section>
-           
-           
+      <section class="contenedor-pricipal">
+        <section class="conteiner-head">
+          <div class="logo">
+            <img src="../../Assets/Logo.png" alt="Farma System Logo" />
+            <h1>FARMA SYSTEM</h1>
+          </div>
+          <article class="eslogan">
+            <h2>Portal de Gestión Interna</h2>
+            <p>
+              Sistema de administración para el personal de la farmacia.
+              Gestiona facturas, empleados y operaciones diarias de forma
+              eficiente y segura.
+            </p>
+          </article>
+          <button class="boton" id="btn-iniciar-sesion" type="button">
+            Iniciar Sesión
+          </button>
         </section>
-       
-    </main>
 
-    
-</body>
+        <section class="contenedor-cards">
+          <article class="card">
+            <img class="atencion" src="../../Assets/fondo.jpeg" alt="" />
+            <h2>Gestión de Ventas</h2>
+            <p>
+              Registrar y consultar ventas, generar reportes y administrar el
+              historial completo de operaciones del negocio.
+            </p>
+          </article>
+          <article class="card">
+            <img class="atencion" src="../../Assets/farmaFondo.jpg" alt="" />
+            <h2>Gestión de Personal</h2>
+            <p>
+              Administrar altas, bajas, modificaciones y consultar información
+              del equipo de trabajo de manera centralizada.
+            </p>
+          </article>
+        </section>
+      </section>
+    </main>
+    <div id="modal-container"></div>
+    <script src="home.js"></script>
+  </body>
 </html>
