@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="userHome.css">
+    <link rel="stylesheet" href="../Navbar/navbar.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Bienvenido a Farma System</h1>
+            <div class="info-usuario">
+                <h1>Usuario</h1>
+                <img src="../../Assets/Images/user.png" class="info-usuario" alt="Foto Perfil Usuario"> 
+            </div>
+       </div>
+    </header>
+    
+    <main>
+
+         <aside class="sidebar">
+        <header class="sidebar-header">
+            <!--Sidebar Header-->
+            <a href="#" class="header-logo">
+                <img src="../../Assets/Images/Logo.png" alt="Farma System">
+            </a>
+            <button class="sidebar-toggler">
+                <span class="material-symbols-rounded">chevron_backward</span>
+            </button>
+        </header>
+
+        <nav class="sidebar-nav">
+             <!-- Primary Top Nav -->
+            <ul class="nav-list primary-nav">
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="material-symbols-rounded nav-icon">home</span>
+                        <span class="nav-label">Inicio</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                         <li class="nav-item">
+                            <a class="nav-link dropdown-tittle">Inicio</a>
+                        </li> 
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="material-symbols-rounded nav-icon">search</span>
+                        <span class="nav-label">Consultas</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                         <li class="nav-item">
+                            <a class="nav-link dropdown-tittle">Consultas</a>
+                        </li> 
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="material-symbols-rounded nav-icon">paid</span>
+                        <span class="nav-label">Ventas</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                         <li class="nav-item">
+                            <a class="nav-link dropdown-tittle">Ventas</a>
+                        </li> 
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="material-symbols-rounded nav-icon">dashboard</span>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                         <li class="nav-item">
+                            <a class="nav-link dropdown-tittle">Dashboard</a>
+                        </li> 
+                    </ul>
+                </li>
+
+                 <li class="nav-item dropdown-container">
+                    <a href="#" class="nav-link dropdown-toggle">
+                        <span class="material-symbols-rounded nav-icon">help</span>
+                        <span class="nav-label">Soporte</span>
+                         <span class="dropdown-icon  material-symbols-rounded nav-icon">keyboard_arrow_down</span>
+                    </a>
+                    <!--Dropdown Menu-->
+                    <ul class="dropdown-menu">
+                         <li class="nav-item">
+                            <a class="nav-link dropdown-tittle">Soporte</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link dropdown-link">Alta</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link dropdown-link">Baja</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link dropdown-link">Modificar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link dropdown-link">Consultar</a>
+                        </li>
+                        
+                    </ul>
+                </li>
+
+               
+            </ul>
+            <!-- Secondary Bottom Nav -->
+            <ul class="nav-list secondary-nav">
+                <li class="nav-item dropdown-container">
+                    <a href="#" class="nav-link dropdown-toggle">
+                        <span class="material-symbols-rounded nav-icon">info</span>
+                        <span class="nav-label">Acerca de</span>
+                        <span class="dropdown-icon  material-symbols-rounded nav-icon">keyboard_arrow_down</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                         <li class="nav-item">
+                            <a  class="nav-link dropdown-tittle">Acerca de</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link dropdown-link">Integrantes</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="material-symbols-rounded nav-icon">logout</span>
+                        <span class="nav-label">Salir</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                         <li class="nav-item">
+                            <a class="nav-link dropdown-tittle">Salir</a>
+                        </li> 
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+
+        <div class="info-card">
+            <div class="card">
+                <!-- Icon: ventas (carrito) -->
+                <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="20" r="1"></circle>
+      <circle cx="18" cy="20" r="1"></circle>
+      <path d="M1 1h4l2.68 12.39a2 2 0 0 0 2 1.61h7.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+    <span class="label">Ventas del día</span>
+    <span class="value">$0,00</span>
+  </div>
+  
+  <div class="card">
+    <!-- Icon: recaudacion (dinero/billetera) -->
+    <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+      <path d="M16 3v4"></path>
+      <circle cx="12" cy="14" r="2"></circle>
+    </svg>
+    <span class="label">Recaudación Semanal</span>
+    <span class="value">$0,00</span>
+  </div>
+  <div class="card">
+      <!-- Icon: stock bajo (caja/alert) -->
+      <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 16V8a2 2 0 0 0-1-1.732L13 2.18a2 2 0 0 0-2 0L4 6.268A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.732l7 4.088a2 2 0 0 0 2 0l7-4.088A2 2 0 0 0 21 16z"></path>
+      <path d="M12 9v6"></path>
+      <circle cx="12" cy="18" r="0.5"></circle>
+    </svg>
+    <span class="label">Stock Bajo</span>
+    <span class="value">0</span>
+  </div>
+  
+  <div class="card">
+      <!-- Icon: clientes (usuarios) -->
+      <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M7 21v-2a4 4 0 0 1 3-3.87"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span class="label">Clientes Obras Sociales</span>
+        <span class="value">0</span>
+    </div>
+    
+    
+    <div class="card">
+        <!-- Icon: proximos vencimientos (calendario) -->
+        <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <path d="M16 2v4M8 2v4M3 10h18"></path>
+        </svg>
+        <span class="label">Próximos Vencimientos</span>
+        <span class="value">0</span>
+    </div>
+    
+    <div class="card">
+        <!-- Icon: recetas pendientes (clipboard) -->
+        <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 2h6a2 2 0 0 1 2 2v2H7V4a2 2 0 0 1 2-2z"></path>
+            <rect x="7" y="8" width="10" height="12" rx="2"></rect>
+            <path d="M9 12h6"></path>
+        </svg>
+        <span class="label">Recetas Pendientes</span>
+        <span class="value">0</span>
+    </div>
+
+
+
+</div>
+<div class="card action-card ventas">
+    <span class="label">Menu Ventas</span>
+    <button class="button icon-button">
+        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3">
+            <path d="M120-320v-80h280v80H120Zm0-160v-80h440v80H120Zm0-160v-80h440v80H120Zm520 480v-160H480v-80h160v-160h80v160h160v80H720v160h-80Z"/>
+        </svg>
+    </button>
+</div>
+
+            </button>
+        </div>
+</div>
+
+</main>
+<script src="../Navbar/navbar.js"></script>
+</body>
+</html>
