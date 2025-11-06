@@ -16,10 +16,10 @@ body{
 
 .sidebar{
     position:fixed;
-    top:0;
+    top:60px;
     left:0;
     width: 260px;
-    height: 100%;
+    height: calc(100% - 60px);
     background: #151A2E;
     transition: all 0.4s ease;
 }
