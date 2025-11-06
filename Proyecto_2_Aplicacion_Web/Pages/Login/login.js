@@ -13,11 +13,9 @@ loginBtn.addEventListener('click', ()=>{
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault(); 
 
-   // const usuario = document.getElementById("usuario").value;
-    //const contraseña = document.getElementById("contraseña").value;
+    const usuario = document.getElementById("usuario").value;
+    const contraseña = document.getElementById("contraseña").value;
 
-    const usuario = "admin";
-    const contraseña = "admin123";
     
     try {
         const respuesta = await fetch("https://auth-api-production-1503.up.railway.app/api/User/login", {

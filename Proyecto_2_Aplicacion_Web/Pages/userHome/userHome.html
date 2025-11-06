@@ -147,7 +147,7 @@
 
 
         <div class="info-card">
-            <div class="card">
+            <div class="card" >
                 <!-- Icon: ventas (carrito) -->
                 <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="9" cy="20" r="1"></circle>
@@ -155,10 +155,10 @@
       <path d="M1 1h4l2.68 12.39a2 2 0 0 0 2 1.61h7.72a2 2 0 0 0 2-1.61L23 6H6"></path>
     </svg>
     <span class="label">Ventas del día</span>
-    <span class="value">$0,00</span>
+    <span class="value" id="ventas"></span>
   </div>
   
-  <div class="card">
+  <div class="card" >
     <!-- Icon: recaudacion (dinero/billetera) -->
     <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
       <rect x="2" y="7" width="20" height="14" rx="2"></rect>
@@ -166,7 +166,7 @@
       <circle cx="12" cy="14" r="2"></circle>
     </svg>
     <span class="label">Recaudación Semanal</span>
-    <span class="value">$0,00</span>
+    <span class="value" id="recaudacion"></span>
   </div>
   <div class="card">
       <!-- Icon: stock bajo (caja/alert) -->
@@ -230,5 +230,6 @@
 
 </main>
 <script src="../Navbar/navbar.js"></script>
+<script src="userHome.js"></script>
 </body>
 </html>

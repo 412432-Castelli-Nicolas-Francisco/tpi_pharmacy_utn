@@ -49,6 +49,17 @@ document
         const basePath = fetchUrl.substring(0, fetchUrl.lastIndexOf("/") + 1); // e.g. ../../Pages/Login/
         const baseResolved = new URL(basePath, window.location.href).href;
 
+        const scriptUrl = new URL("login.js", baseResolved).href;
+
+        // Evitar duplicados
+        const existingScript = document.querySelector(`script[src="${scriptUrl}"]`);
+        if (existingScript) existingScript.remove();
+
+        const scriptEl = document.createElement("script");
+        scriptEl.src = scriptUrl;
+        scriptEl.defer = true;
+        document.body.appendChild(scriptEl);
+
         // Extraer y añadir <link rel="stylesheet"> del HTML recuperado (si los hay)
         const linkMatches =
           html.match(/<link[^>]*rel=["']stylesheet["'][^>]*>/gi) || [];
@@ -102,4 +113,8 @@ document
           });
         }
       });
+ 
   });
+
+
+

@@ -1,7 +1,7 @@
+const ventas = document.getElementById("ventas");
+const recaudacion = document.getElementById("recaudacion");
 
-const contenido = document.getElementById('contenido');
 
-const boton = document.getElementById('boton');
 
 const token = document.cookie
 .split('; ')
@@ -27,18 +27,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         "Authorization": `Bearer ${token}`
         }})
     const contentData = await content.json();
-    contenido.innerText = JSON.stringify(contentData, null, 2);
+    console.log(contentData);
+    
     
    
     const facturasDiarias = contentData.filter(factura => { 
-        return factura.fecha.split("T")[0] === new Date().toISOString().split('T')[0];
+        const fechaFactura = new Date(factura.fecha);
+        const fechaHoy = new Date();
+        return fechaFactura.toDateString() === fechaHoy.toDateString();
+       
         
     })
+    console.log("Facturas del día:", facturasDiarias);
    const totalDiario = facturasDiarias.reduce((acc, factura) => acc + factura.total, 0);
    console.log("Total de facturas del día:", totalDiario);
 
    //Inserta el total diario en el HTML*********************************************************************************
-    
+    ventas.innerText = `$${totalDiario.toFixed(2)}`; 
+
     const FacturasUltimos7Dias = contentData.filter(factura => {
         const fechaFactura = new Date(factura.fecha);
         const fechaHace7Dias = new Date();
@@ -48,7 +54,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const totalUltimos7Dias = FacturasUltimos7Dias.reduce((acc, factura) => acc + factura.total, 0);
 
     //Inserta el total de los últimos 7 días en el HTML***********************************************************************
-
+        recaudacion.innerText = `$${totalUltimos7Dias.toFixed(2)}`;
     
 
 
