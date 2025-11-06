@@ -16,10 +16,10 @@ body{
 
 .sidebar{
     position:fixed;
-    top:0;
+    top:60px;
     left:0;
     width: 260px;
-    height: 100%;
+    height: calc(100% - 60px);
     background: #151A2E;
     transition: all 0.4s ease;
 }
@@ -149,12 +149,18 @@ body{
     transition: transform 0.4s ease, opacity 0.3s 0.2s ease;
 }
 
-.sidebar.collapsed .dropdown-container .dropdown-icon {
-    transition: opacity 0.3s 0s;
-}
-
+/* Asegura rotación solo cuando está abierto (estado expandido) */
 .sidebar-nav .dropdown-container.open .dropdown-icon {
     transform: rotate(180deg);
+}
+
+/* Ocultar y resetear la flecha cuando el sidebar está colapsado */
+.sidebar.collapsed .dropdown-container .dropdown-icon {
+    opacity: 0;
+    pointer-events: none;
+    transform: rotate(0deg);
+    width: 0;
+    margin: 0;
 }
 
 .sidebar-nav .dropdown-menu{
@@ -174,9 +180,9 @@ body{
     overflow-y: unset;
     pointer-events: none;
     background: #151A2E;
-    padding-right: 0 19px 10px 0;
+    padding: 0 19px 10px 0; /* antes: padding-right: 0 19px 10px 0; */
     border-radius: 0 10px 10px 0;
-    transition: 0s;;
+    transition: 0s; /* antes había dos ; */
 }
 
 .sidebar.collapsed .dropdown-menu:has(.dropdown-link) {
@@ -185,7 +191,7 @@ body{
 }
 
 .sidebar.collapsed .nav-item:hover .dropdown-menu{
-    opacity: 01;
+    opacity: 1; /* antes: 01 */
     pointer-events: auto;
     transform: translateY(12px);
     transition: 0.4s ease;

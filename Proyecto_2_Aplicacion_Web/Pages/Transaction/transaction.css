@@ -1,0 +1,206 @@
+*{
+    margin:0;
+    padding:0;
+
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+}
+
+body{
+    min-height: 100vh;
+    background-image: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%);
+    display: flex;
+    justify-content: center;
+    
+}
+
+main.table, .detalle-venta{
+    width: 82vw;
+    height: 90vh;
+    background-color: #fff5;
+
+    backdrop-filter: blur(7px);
+    box-shadow: 0 .4rem .8rem #0005;
+    border-radius: .8rem;
+
+    overflow: hidden;
+}
+
+.detalle-venta{
+    width: 75vw;
+    height: 65vh;
+    background-color: #fff;
+  
+    box-shadow: 0 .4rem .8rem #0005;
+    border-radius: .8rem;
+
+    overflow: hidden;
+}
+
+.table-header, .table-header-detalles{
+    width: 100%;
+    height: 10%;
+    background-color: #fff4;
+    padding: .8rem 1rem;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-header .input-group{
+    width: 25%;
+    height: 100%;
+    background-color: #fff5;
+    padding: 0.8rem;
+    border-radius: 2rem;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    transition: all .4s ease;
+}
+
+
+.table-header .input-group:hover{
+    width: 30%;
+    background-color: #fff8;
+    box-shadow:0 .1rem .4rem #0002;
+}
+
+.table-header .input-group img{
+    width: 46px;
+    height: 46px;
+}
+
+.table-header .input-group input{
+    font-size: 24px;
+    width: 100%;
+    padding: 0 .5rem 0 .3rem;
+    background-color: transparent;
+    border: none;
+    outline: none;
+}
+
+.table-body{
+    width: 95%;
+    max-height: calc(89% - 1.6rem);
+    background-color: #fffb;
+    
+    margin: 3rem auto;
+    border-radius: .6rem;
+ 
+    overflow: auto;
+}
+
+.table-body-detalles{
+    width: 95%;
+    max-height: calc(89% - 1.6rem);
+    background-color: #0002;
+    margin: 1rem auto;
+    border-radius: .6rem;
+ 
+    overflow: auto;
+}
+
+
+.table-body::-webkit-scrollbar, .table-body-detalles::-webkit-scrollbar{
+    width: 0.5rem;
+    height: 0.5rem;
+}
+.table-body::-webkit-scrollbar-thumb, .table-body-detalles::-webkit-scrollbar-thumb{
+    border-radius: 0.5rem;
+    background-color: #0004;
+    visibility: hidden;
+}
+
+.table-body:hover::-webkit-scrollbar-thumb, .table-body-detalles:hover::-webkit-scrollbar-thumb{
+    visibility: visible;
+}
+
+table, .table-detalles{
+    width: 100%;
+}
+
+table, th, td, .table-detalles, .table-detalles th, .table-detalles td{
+    border-collapse: collapse;
+    padding: 1rem;
+    text-align: left;   
+}
+
+thead th, .table-detalles thead th{
+    position:sticky;
+    top: 0;
+    background-color: #d5d1defe;
+}
+
+tbody tr:nth-child(even), .table-detalles tbody tr:nth-child(even){
+    background-color: #0000000b;
+}
+
+tbody tr:hover, .table-detalles tbody tr:hover{
+    background-color: #fff6;
+    cursor: pointer;
+}
+
+.table-body button{
+    box-shadow:0 .1rem .4rem #0002;
+    background-color: #7ea7aa;
+    color: #fff;
+    border: none;
+    height: auto;
+    width: auto;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+
+.table-body button:hover{
+    outline: 1px solid #128230;
+    background-color: #45dfd2;
+}
+
+@media (max-width: 1000px) {
+    td:not(:first-of-type){
+        min-width: 12.1rem;
+    }
+}
+
+/* Detalles de Ventas */
+
+/* pequeños estilos para botones */
+
+button{
+  box-shadow:0 .1rem .4rem #0002;
+    background-color: #7ea7aa;
+    color: #fff;
+    border: none;
+    height: auto;
+    width: auto;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+button:hover{
+    outline: 1px solid #128230;
+    background-color: #45dfd2;
+}
+
+button:focus {
+  outline: 2px solid #ffbf47;
+  outline-offset: 2px;
+}
+
+.detalle-venta{
+    display: none !important;
+    position: fixed;   
+    top: 50%;         
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}

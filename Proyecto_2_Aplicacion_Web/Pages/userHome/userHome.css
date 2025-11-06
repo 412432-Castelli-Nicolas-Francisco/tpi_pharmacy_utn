@@ -75,9 +75,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
   column-gap: 48px;
-  row-gap: 12px;
+  row-gap: 30px;
   align-items: start;
-  padding: 8px 0;                       /* espacio arriba/abajo (opcional) */
+  padding: 80px 0;
 }
 
 /* tarjeta: mantengo la estructura pero aumento paddings y tamaños */
@@ -97,6 +97,7 @@
 .info-card .card:hover{
   transform: translateY(-3px);
   box-shadow: 0 12px 30px rgba(11,110,168,0.12);
+  z-index: 1;
 }
 
 /* texto: agrando fuentes */
