@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }}
     )
     const data = await respuesta.json();
+    console.log("Sucursales del empleado:", data);
 
 
      try {
