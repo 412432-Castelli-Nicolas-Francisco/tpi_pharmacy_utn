@@ -1,4 +1,3 @@
-import { fetchGet } from "../Utils/fetch.js";
 
 const ventas = document.getElementById("ventas");
 const recaudacion = document.getElementById("recaudacion");
@@ -10,8 +9,7 @@ const token = document.cookie
 
   
   document.addEventListener("DOMContentLoaded", async () => {
-  //const sucursales = fetchGet("https://pharm-api-production.up.railway.app/api/Empleados/mis-sucursales", token)
-  const respuesta = await fetch(
+ const respuesta = await fetch(
     "https://pharm-api-production.up.railway.app/api/Empleados/mis-sucursales",
     {
       headers: {
@@ -21,7 +19,7 @@ const token = document.cookie
   );
   const data = await respuesta.json();
   console.log("Sucursales del empleado:", sucursales);
-
+ 
   try {
     const facturas = await fetch(
       "https://pharm-api-production.up.railway.app/api/Facturas/mis-facturas",
@@ -74,14 +72,6 @@ const token = document.cookie
         },
       }
     );
-
-
-
-
-
-
-
-
 
   } catch (error) {
     console.error("Error:", error);

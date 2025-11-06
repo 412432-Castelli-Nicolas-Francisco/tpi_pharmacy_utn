@@ -1,4 +1,3 @@
-//import { fetchPost } from "../Utils/fetch.js";
 
 const container = document.querySelector(".container");
 const registerBtn = document.querySelector(".register-btn");
@@ -21,8 +20,6 @@ loginForm.addEventListener("submit", async (e) => {
   const contraseña = document.getElementById("contraseña").value;
 
   try {
-   // const response = fetchPost("https://auth-api-production-1503.up.railway.app/api/User/login", {username: usuario, password: contraseña});
-
     const respuesta = await fetch(
       "https://auth-api-production-1503.up.railway.app/api/User/login",
       {
