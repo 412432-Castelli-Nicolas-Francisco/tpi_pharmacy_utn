@@ -1,3 +1,5 @@
+//import { fetchPost } from "../Utils/fetch.js";
+
 const container = document.querySelector(".container");
 const registerBtn = document.querySelector(".register-btn");
 const loginBtn = document.querySelector(".login-btn");
@@ -19,6 +21,8 @@ loginForm.addEventListener("submit", async (e) => {
   const contraseña = document.getElementById("contraseña").value;
 
   try {
+   // const response = fetchPost("https://auth-api-production-1503.up.railway.app/api/User/login", {username: usuario, password: contraseña});
+
     const respuesta = await fetch(
       "https://auth-api-production-1503.up.railway.app/api/User/login",
       {
@@ -32,13 +36,12 @@ loginForm.addEventListener("submit", async (e) => {
 
     if (!respuesta.ok) {
       alert("Usuario o contraseña incorrectos");
-      window.location.href = "/login.html";
       return;
     }
 
     const data = await respuesta.json();
 
-    document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax`;
+    document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax; secure; `;
 
     window.location.href = "../UserHome/userHome.html";
   } catch (error) {
