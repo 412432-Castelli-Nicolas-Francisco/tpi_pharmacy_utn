@@ -3,6 +3,19 @@ const registerBtn = document.querySelector(".register-btn");
 const loginBtn = document.querySelector(".login-btn");
 const loginForm = document.querySelector(".form-box.login");
 const registerForm = document.querySelector(".form-box.register");
+const errorEl = document.querySelector('.form-box.login .error p');
+const inputs = document.querySelectorAll('#usuario, #contraseña');
+function showError(text){
+  errorEl.textContent = text;
+  errorEl.style.visibility = 'visible';
+}
+function hideError(){
+    errorEl.style.visibility = 'hidden';
+}
+inputs.forEach(i => {
+  i.addEventListener('input', hideError);
+ i.addEventListener('focus', hideError);
+});
 
 if (registerBtn) {
   registerBtn.addEventListener("click", () => {
@@ -12,6 +25,7 @@ if (registerBtn) {
       registerForm.style.visibility = "";
       registerForm.style.display = "";
     }
+    registerBtn.addEventListener("click", hideError);
   });
 }
 
@@ -19,6 +33,7 @@ if (loginBtn) {
   loginBtn.addEventListener("click", () => {
     if (container) container.classList.remove("active");
   });
+  loginBtn.addEventListener("click", hideError);
 }
 // Mobile toggle functionality
 const showRegisterMobile = document.querySelector(".show-register-mobile");
@@ -88,8 +103,8 @@ loginForm.addEventListener("submit", async (e) => {
         body: JSON.stringify({ username: usuario, password: contraseña })});
         
         if (!respuesta.ok) {
-            alert("Usuario o contraseña incorrectos");
-            window.location.href = "/login.html";
+            showError("Usuario o contraseña incorrectos.");
+            console.log("Login fallido", respuesta.status);
             return;
         }
         
