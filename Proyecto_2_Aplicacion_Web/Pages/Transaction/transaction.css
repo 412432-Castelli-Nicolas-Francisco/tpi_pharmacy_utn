@@ -12,6 +12,7 @@ html, body {
     height: 100%;
     overflow: hidden; /* Evita el scroll del body */
     background: #f8f9fa;
+    position: relative;
 }
 
 .container {
@@ -19,6 +20,7 @@ html, body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    position: relative;
 }
 
 /* ============================================
@@ -469,6 +471,7 @@ tbody tr.deleted {
    MODAL DE DETALLES
    ============================================ */
 .modal-overlay {
+    display: none !important;
     position: fixed;
     top: 0;
     left: 0;
