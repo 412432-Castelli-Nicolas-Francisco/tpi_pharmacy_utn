@@ -20,8 +20,7 @@
     </header>
     
     <main>
-
-         <aside class="sidebar">
+        <aside class="sidebar">
         <header class="sidebar-header">
             <!--Sidebar Header-->
             <a href="#" class="header-logo">
@@ -59,15 +58,19 @@
                     </ul>
                 </li>
 
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
+                <li class="nav-item dropdown-container">
+                    <a href="#" class="nav-link dropdown-toggle">
                         <span class="material-symbols-rounded nav-icon">paid</span>
                         <span class="nav-label">Ventas</span>
+                        <span class="dropdown-icon  material-symbols-rounded nav-icon">keyboard_arrow_down</span>
                     </a>
                     <ul class="dropdown-menu">
                          <li class="nav-item">
                             <a class="nav-link dropdown-tittle">Ventas</a>
                         </li> 
+                        <li class="nav-item">
+                            <a href="#" class="nav-link dropdown-link">Consultar Ventas</a>
+                        </li>
                     </ul>
                 </li>
 
@@ -87,7 +90,7 @@
                     <a href="#" class="nav-link dropdown-toggle">
                         <span class="material-symbols-rounded nav-icon">help</span>
                         <span class="nav-label">Soporte</span>
-                         <span class="dropdown-icon  material-symbols-rounded nav-icon">keyboard_arrow_down</span>
+                        <span class="dropdown-icon  material-symbols-rounded nav-icon">keyboard_arrow_down</span>
                     </a>
                     <!--Dropdown Menu-->
                     <ul class="dropdown-menu">
@@ -95,18 +98,8 @@
                             <a class="nav-link dropdown-tittle">Soporte</a>
                         </li>
                         <li class="nav-item">
-                            <a href="#" class="nav-link dropdown-link">Alta</a>
+                            <a href="#" class="nav-link dropdown-link">ABMC Soporte</a>
                         </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link dropdown-link">Baja</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link dropdown-link">Modificar</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link dropdown-link">Consultar</a>
-                        </li>
-                        
                     </ul>
                 </li>
 
@@ -145,10 +138,9 @@
         </nav>
     </aside>
 
-
-        <div class="info-card">
-            <div class="card" >
-                <!-- Icon: ventas (carrito) -->
+    <div class="info-card">
+        <div class="card">
+            <!-- Icon: ventas (carrito) -->
                 <svg class="icon badge" aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="9" cy="20" r="1"></circle>
       <circle cx="18" cy="20" r="1"></circle>
@@ -230,6 +222,6 @@
 
 </main>
 <script src="../Navbar/navbar.js"></script>
-<script src="userHome.js"></script>
+<script type="module" src="userHome.js"></script>
 </body>
 </html>

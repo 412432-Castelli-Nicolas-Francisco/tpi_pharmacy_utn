@@ -10,14 +10,9 @@
 <body>
 
 	<div class="container">
-		<div class="mobile-header">
-            <div class="logo">
-				<img src="../../Assets//Images/Logo.png" alt="Farma System Logo" />
-			</div>
-        </div>
 		<!-- Login Form -->
-		 <div class="form-box login active-mobile">
-			<form action="#">
+		 <div class="form-box login">
+			<form id="loginForm" method="POST" >
 				<h1>Iniciar Sesión</h1>
 				<div class="input-box">
 					<input id="usuario" type="text" placeholder="Usuario" required>
@@ -30,36 +25,26 @@
 				<div class="forgot-link">
 					<a href="#">¿Olvidaste tu contraseña?</a>
 				</div>
-				<button type="submit" class="btn">Iniciar Sesión</button>
-				<!-- Link para mobile -->
-                <div class="mobile-toggle-link">
-                    ¿No tienes cuenta? <a class="show-register-mobile">Regístrate aquí</a>
-                </div>
-				<div class="error">
-					<p></p>
-				</div>
+				<button  type="submit" class="btn">Iniciar Sesión</button>
 			</form>
 		 </div>
 		 <!-- Register Form -->
 		 <div class="form-box register">
-			<form action="#">
+			<form action="#" id="registerForm">
 				<h1>Registrate</h1>
-				<div class="input-box">
-					<input type="text" placeholder="Usuario" required>
+				<div class="input-box ">
+					<input id="newUsuario" type="text" placeholder="Usuario" required>
 					<i class="fa-solid fa-user"></i>
 				</div>
 				<div class="input-box">
-					<input type="email" placeholder="Correo Electrónico" required>
+					<input id="email" type="email" placeholder="Correo Electrónico" required>
 					<i class="fa-solid fa-envelope"></i>
 				</div>
 				<div class="input-box">
-					<input type="password" placeholder="Contraseña" required>
+					<input id="newContraseña" type="password" placeholder="Contraseña" required>
 					<i class="fa-solid fa-lock"></i>
 				</div>
 				<button type="submit" class="btn">Registrarse</button>
-				<div class="error">
-					<p></p>
-				</div>
 			</form>
 		 </div>
 		 <!-- Toggle Box  -->
@@ -81,6 +66,6 @@
 		 
 
 	</div>
-	<script src="login.js"></script>
+	<script type="module" src="login.js"></script>
 </body>
 </html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="transaction.css">
+</head>
+<body>
+    <main class="table">
+        <section class="table-header">
+            <h1>Registro de Ventas</h1>
+            <div class="input-group">
+                <input type="text" placeholder="Buscar...">
+                <img src="../../Assets/Images/search.png" alt="">
+            </div>
+        </section>
+        <section class="table-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nro Factura</th>
+                        <th>Cliente</th>
+                        <th>Sucursal</th>
+                        <th>Empleado</th>
+                        <th>Fecha Venta</th>
+                        <th>Método de Pago</th>
+                        <th>Importe</th>
+                        <th>Info</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    <!-- Filas inyectadas por JS -->
+                </tbody>
+            </table>
+        </section>
+
+
+
+     <div class="detalle-venta" id="detalle">
+         <section id="details-view" class="oculto" aria-hidden="true" aria-labelledby="details-title">
+      <header class="table-header-detalles">
+        <h1 id="details-title">Detalles de Ventas</h1>
+        <div class="details-meta">
+          <span id="details-client"></span> 
+          <span id="details-date"></span> 
+          <strong id="details-total"></strong>
+        </div>
+        <button id="back-btn" class="button">← Volver a Ventas</button>
+      </header>
+
+      <section class="table-body">
+        <table id="details-table">
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>Producto</th>
+              <th>Precio Unitario</th>
+              <th>Cantidad</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="bodyDetalle">
+            <!-- Filas inyectadas por JS -->
+          </tbody>
+        </table>
+      </section>
+    </section>
+
+     </div>
+
+
+
+
+    </main>
+
+    <script src="transaction.js"></script>
+</body>
+</html>
