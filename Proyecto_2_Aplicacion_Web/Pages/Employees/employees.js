@@ -111,6 +111,8 @@ function obtenerFormEmpleado(btnText) {
                     // Solo cerrar si el click es directamente en el overlay, no en la card/login
                     if (e.target === overlay) {
                         modalContainer.innerHTML = "";
+                        // Ocultar el contenedor del modal para evitar un contenedor vacío visible
+                        modalContainer.style.display = "none";
                     }
                 });
             }
