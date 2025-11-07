@@ -3,18 +3,22 @@ const registerBtn = document.querySelector(".register-btn");
 const loginBtn = document.querySelector(".login-btn");
 const loginForm = document.querySelector(".form-box.login");
 const registerForm = document.querySelector(".form-box.register");
-const errorEl = document.querySelector('.form-box.login .error p');
+const errorElLogin = document.querySelector('.form-box.login .error p');
+const errorElRegister = document.querySelector('.form-box.register .error p');
 const inputs = document.querySelectorAll('#usuario, #contraseña');
-function showError(text){
+
+function showError(text, errorEl) {
   errorEl.textContent = text;
   errorEl.style.visibility = 'visible';
 }
-function hideError(){
-    errorEl.style.visibility = 'hidden';
+
+function hideError(errorEl) {
+  errorEl.style.visibility = 'hidden';
 }
+
 inputs.forEach(i => {
-  i.addEventListener('input', hideError);
- i.addEventListener('focus', hideError);
+  i.addEventListener('input', () => hideError(errorElLogin));
+  i.addEventListener('focus', () => hideError(errorElLogin));
 });
 
 if (registerBtn) {
@@ -25,7 +29,7 @@ if (registerBtn) {
       registerForm.style.visibility = "";
       registerForm.style.display = "";
     }
-    registerBtn.addEventListener("click", hideError);
+    registerBtn.addEventListener("click", () => hideError(errorElRegister));
   });
 }
 
@@ -33,8 +37,9 @@ if (loginBtn) {
   loginBtn.addEventListener("click", () => {
     if (container) container.classList.remove("active");
   });
-  loginBtn.addEventListener("click", hideError);
+  loginBtn.addEventListener("click", () => hideError(errorElLogin));
 }
+
 // Mobile toggle functionality
 const showRegisterMobile = document.querySelector(".show-register-mobile");
 const showLoginMobile = document.querySelector(".show-login-mobile");
@@ -88,44 +93,46 @@ if (showLoginMobile) {
 }
 
 loginForm.addEventListener("submit", async (e) => {
-    e.preventDefault(); 
+  e.preventDefault();
+  const usuario = document.getElementById("usuario").value;
+  const contraseña = document.getElementById("contraseña").value;
+  try {
+    const respuesta = await fetch("https://auth-api-production-1503.up.railway.app/api/User/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username: usuario, password: contraseña })
+    });
 
-    const usuario = document.getElementById("usuario").value;
-    const contraseña = document.getElementById("contraseña").value;
-
-    
-    try {
-        const respuesta = await fetch("https://auth-api-production-1503.up.railway.app/api/User/login", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ username: usuario, password: contraseña })});
-        
-        if (!respuesta.ok) {
-            showError("Usuario o contraseña incorrectos.");
-            console.log("Login fallido", respuesta.status);
-            return;
-        }
-        
-        const data = await respuesta.json();
-        console.log("Login OK", data.token);
-        
-        document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax`;
-        
-            window.location.href = "../DashBoard/dashboard.html";
-
-    
-} catch (error) {
-    console.error("Error en la solicitud:", error);
+    if (!respuesta.ok) {
+      showError("Usuario o contraseña incorrectos.", errorElLogin);
+      return;
     }
+
+    const data = await respuesta.json();
+    console.log("Login OK", data.token);
+
+    document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax`;
+
+    window.location.href = "../DashBoard/dashboard.html";
+
+  } catch (error) {
+    console.error("Error en la solicitud:", error);
+  }
 });
 
 registerForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  console.log("Registro enviado");
   const usuario = document.getElementById("newUsuario").value;
   const contraseña = document.getElementById("newContraseña").value;
   const email = document.getElementById("email").value;
+  if (contraseña.length < 3) {
+    console.log("estilo error");
+    showError("La contraseña debe tener al menos 3 caracteres.", errorElRegister);
+    return;
+  }
   try {
     const respuesta = await fetch(
       "https://auth-api-production-1503.up.railway.app/api/User/register",
@@ -142,7 +149,7 @@ registerForm.addEventListener("submit", async (e) => {
       }
     );
     if (!respuesta.ok) {
-      alert("Error al registrar el usuario");
+      showError("Error al registrar el usuario.", errorElRegister);
       return;
     }
     const data = await respuesta.json();

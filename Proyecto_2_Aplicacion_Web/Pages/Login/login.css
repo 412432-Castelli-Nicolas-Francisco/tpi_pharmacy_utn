@@ -55,7 +55,7 @@ form {
   z-index: 1;
   transition: 0.6s ease-in-out 1.2s, visibility 0s 1s;
 }
-.form-box.login p{
+.form-box.login p, .form-box.register p {
   margin-top: 10px;
   color: rgb(221, 48, 48);
   visibility: hidden;
