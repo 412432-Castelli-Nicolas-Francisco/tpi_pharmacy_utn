@@ -12,7 +12,7 @@ services:
       SA_PASSWORD: Root123!
       MSSQL_PID: Express
     ports:
-      - "1434:1433"
+      - "1436:1433"
     volumes:
       - auth_db_data:/var/opt/mssql
     networks:
