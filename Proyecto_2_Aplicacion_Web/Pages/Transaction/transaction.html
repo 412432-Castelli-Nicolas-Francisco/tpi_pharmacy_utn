@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro de Ventas</title>
+  <title>Gestión de Ventas</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
         integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet"
+  <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
   <link rel="stylesheet" href="transaction.css">
   <link rel="stylesheet" href="../../Utils-Css/index.css">
@@ -21,7 +21,6 @@
         <h2>Farma System</h2>
       </div>
 
-      
       <div class="datetime-container">
         <div class="datetime-icon">
           <i class="fas fa-clock"></i>
@@ -62,7 +61,7 @@
           </a>
           <ul class="dropdown-menu">
             <li class="nav-item">
-              <a href="../Transaction/transaction.html" class="nav-link dropdown-link">Consultar Ventas</a>
+              <a href="../Transaction/transaction.html" class="nav-link dropdown-link">Gestionar Ventas</a>
             </li>
           </ul>
         </li>
@@ -75,7 +74,7 @@
           </a>
           <ul class="dropdown-menu">
             <li class="nav-item">
-              <a href="#" class="nav-link dropdown-link">ABMC Empleados</a>
+              <a href="../Employees/employee.html" class="nav-link dropdown-link">Gestionar Empleados</a>
             </li>
           </ul>
         </li>
@@ -104,14 +103,18 @@
       </ul>
     </div>
 
-    <div class="main table">
+    <!-- CONTENIDO PRINCIPAL CON ALTURA CONTROLADA -->
+    <main class="main table">
       <section class="table-header">
-        <h1>Registro de Ventas</h1>
-        <div class="input-group">
-          <input type="text" placeholder="Buscar...">
-          <img src="../../Assets/Images/search.png" alt="">
+        <h1>Gestión de Ventas</h1>
+        <div class="header-actions">
+          <button class="button button-primary" id="btn-nueva-venta">
+            <i class="fas fa-plus"></i> Nueva Venta
+          </button>
         </div>
       </section>
+
+      <!-- CONTENEDOR CON SCROLL CONTROLADO -->
       <section class="table-body">
         <table>
           <thead>
@@ -123,11 +126,11 @@
               <th>Fecha Venta</th>
               <th>Método de Pago</th>
               <th>Importe</th>
-              <th>Info</th>
+              <th>Acciones</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
+          <tbody id="tabla-ventas-body">
+            <tr data-id="1">
               <td>1</td>
               <td>Juan Pérez</td>
               <td>Sucursal Centro</td>
@@ -135,68 +138,369 @@
               <td>2024-06-15</td>
               <td>Efectivo</td>
               <td><strong>$150.00</strong></td>
-              <td><button class="button" data-id="1">Ver Detalles</button></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="1" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="1" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="1" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
-            <tr>
+            <tr data-id="2">
               <td>2</td>
-              <td>Juan Pérez</td>
-              <td>Sucursal Centro</td>
-              <td>Maria Rodriguez</td>
-              <td>2024-06-15</td>
-              <td>Efectivo</td>
-              <td><strong>$150.00</strong></td>
-              <td><button class="button" data-id="2">Ver Detalles</button></td>
+              <td>Ana García</td>
+              <td>Sucursal Norte</td>
+              <td>Carlos López</td>
+              <td>2024-06-16</td>
+              <td>Tarjeta</td>
+              <td><strong>$325.50</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="2" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="2" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="2" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
-            <tr>
+            <tr data-id="3">
               <td>3</td>
-              <td>Juan Pérez</td>
-              <td>Sucursal Centro</td>
-              <td>Maria Rodriguez</td>
-              <td>2024-06-15</td>
-              <td>Efectivo</td>
-              <td><strong>$150.00</strong></td>
-              <td><button class="button" data-id="3">Ver Detalles</button></td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
-            <tr>
+
+            <tr data-id="4">
               <td>4</td>
-              <td>Juan Pérez</td>
-              <td>Sucursal Centro</td>
-              <td>Maria Rodriguez</td>
-              <td>2024-06-15</td>
-              <td>Efectivo</td>
-              <td><strong>$150.00</strong></td>
-              <td><button class="button" data-id="4">Ver Detalles</button></td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
-            <tr>
+
+
+            <tr data-id="5">
               <td>5</td>
-              <td>Juan Pérez</td>
-              <td>Sucursal Centro</td>
-              <td>Maria Rodriguez</td>
-              <td>2024-06-15</td>
-              <td>Efectivo</td>
-              <td><strong>$150.00</strong></td>
-              <td><button class="button" data-id="5">Ver Detalles</button></td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+
+            <tr data-id="6">
+              <td>6</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+
+            <tr data-id="7">
+              <td>7</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+
+            <tr data-id="8">
+              <td>8</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+
+            <tr data-id="9">
+              <td>9</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-id="10">
+              <td>10</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-id="11">
+              <td>3</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+
+            <tr data-id="12">
+              <td>12</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-id="13">
+              <td>13</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-id="14">
+              <td>14</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr data-id="15">
+              <td>15</td>
+              <td>Pedro Martínez</td>
+              <td>Sucursal Sur</td>
+              <td>Laura Fernández</td>
+              <td>2024-06-17</td>
+              <td>Transferencia</td>
+              <td><strong>$480.00</strong></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="button button-info btn-detalles" data-id="3" title="Ver Detalles">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="button button-warning btn-editar" data-id="3" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="button button-danger btn-eliminar" data-id="3" title="Eliminar">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
       </section>
 
-
-
-      <div class="detalle-venta">
-        <section id="details-view" class="oculto" aria-hidden="true" aria-labelledby="details-title">
+      <!-- MODAL DE DETALLES -->
+      <div class="modal-overlay" id="modal-detalles" style="display: none;">
+        <div class="modal-content detalle-venta">
           <header class="table-header-detalles">
-            <h1 id="details-title">Detalles de Ventas</h1>
-            <div class="details-meta">
-              <span id="details-client"></span>
-              <span id="details-date"></span>
-              <strong id="details-total"></strong>
+            <div class="details-info">
+              <h2 id="details-title">Detalles de Venta #<span id="details-numero"></span></h2>
+              <div class="details-meta">
+                <span id="details-client"></span>
+                <span id="details-date"></span>
+                <strong id="details-total"></strong>
+              </div>
             </div>
-            <button id="back-btn" class="button">← Volver a Ventas</button>
+            <button id="back-btn" class="button button-secondary">
+              <i class="fas fa-arrow-left"></i> Volver
+            </button>
           </header>
 
-          <section class="table-body">
-            <table id="details-table">
+          <section class="table-body-detalles">
+            <table class="table-detalles">
               <thead>
                 <tr>
                   <th>Nro detalle</th>
@@ -206,16 +510,19 @@
                   <th>Subtotal</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="details-table-body">
                 <!-- Filas inyectadas por JS -->
               </tbody>
             </table>
           </section>
-        </section>
+        </div>
       </div>
-    </div>
-    <script src="../../Utils-Js/layout.js"></script>
-    <script src="../DashBoard/dashboard.js"></script>
+    </main>
+  </div>
+
+  <script src="../../Utils-Js/layout.js"></script>
+  <script src="../DashBoard/dashboard.js"></script>
+  <script src="transaction.js"></script>
 </body>
 
 </html>

@@ -54,6 +54,7 @@ html {
     gap: 20px;
     z-index: 1000;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    cursor: none;
 }
 
 /* Botón Hamburguesa */
@@ -123,6 +124,7 @@ html {
     letter-spacing: -0.5px;
     font-size: 26px;
     font-weight: 700;
+    cursor: none;
 }
 
 /* DateTime Container */
@@ -143,10 +145,6 @@ html {
     transition: all 0.3s ease;
 }
 
-.datetime-container:hover {
-    border-color: var(--primary-color);
-    box-shadow: 0 3px 12px rgba(41, 155, 99, 0.12);
-}
 
 .datetime-icon {
     font-size: 22px;
@@ -163,6 +161,7 @@ html {
     align-items: center;
     gap: 16px;
     min-width: 0;
+    cursor: none;
 }
 
 .time-display {
@@ -211,7 +210,7 @@ html {
     height: 45px;
     border-radius: 50%;
     overflow: hidden;
-    cursor: pointer;
+    cursor: none;
     transition: transform 0.3s ease;
 }
 
