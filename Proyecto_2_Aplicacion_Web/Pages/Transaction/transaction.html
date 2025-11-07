@@ -19,7 +19,7 @@
             <table>
                 <thead>
                     <tr>
-                        <th>id</th>
+                        <th>Nro Factura</th>
                         <th>Cliente</th>
                         <th>Sucursal</th>
                         <th>Empleado</th>
@@ -29,64 +29,15 @@
                         <th>Info</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Juan Pérez</td>
-                        <td>Sucursal Centro</td>
-                        <td>Maria Rodriguez</td>
-                        <td>2024-06-15</td>
-                        <td>Efectivo</td>
-                        <td><strong>$150.00</strong></td> 
-                        <td><button class="button" data-id="1">Ver Detalles</button></td>
-                    </tr>
-                     <tr>
-                        <td>2</td>
-                        <td>Juan Pérez</td>
-                        <td>Sucursal Centro</td>
-                        <td>Maria Rodriguez</td>
-                        <td>2024-06-15</td>
-                        <td>Efectivo</td>
-                        <td><strong>$150.00</strong></td> 
-                        <td><button class="button" data-id="2">Ver Detalles</button></td>
-                    </tr>
-                     <tr>
-                        <td>3</td>
-                        <td>Juan Pérez</td>
-                        <td>Sucursal Centro</td>
-                        <td>Maria Rodriguez</td>
-                        <td>2024-06-15</td>
-                        <td>Efectivo</td>
-                        <td><strong>$150.00</strong></td> 
-                        <td><button class="button" data-id="3">Ver Detalles</button></td>
-                    </tr>
-                     <tr>
-                        <td>4</td>
-                        <td>Juan Pérez</td>
-                        <td>Sucursal Centro</td>
-                        <td>Maria Rodriguez</td>
-                        <td>2024-06-15</td>
-                        <td>Efectivo</td>
-                        <td><strong>$150.00</strong></td> 
-                        <td><button class="button" data-id="4">Ver Detalles</button></td>
-                    </tr>
-                     <tr>
-                        <td>5</td>
-                        <td>Juan Pérez</td>
-                        <td>Sucursal Centro</td>
-                        <td>Maria Rodriguez</td>
-                        <td>2024-06-15</td>
-                        <td>Efectivo</td>
-                        <td><strong>$150.00</strong></td> 
-                        <td><button class="button" data-id="5">Ver Detalles</button></td>
-                    </tr>
+                <tbody id="tbody">
+                    <!-- Filas inyectadas por JS -->
                 </tbody>
             </table>
         </section>
 
 
 
-     <div class="detalle-venta">
+     <div class="detalle-venta" id="detalle">
          <section id="details-view" class="oculto" aria-hidden="true" aria-labelledby="details-title">
       <header class="table-header-detalles">
         <h1 id="details-title">Detalles de Ventas</h1>
@@ -109,7 +60,7 @@
               <th>Subtotal</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="bodyDetalle">
             <!-- Filas inyectadas por JS -->
           </tbody>
         </table>
@@ -122,5 +73,7 @@
 
 
     </main>
+
+    <script src="transaction.js"></script>
 </body>
 </html>

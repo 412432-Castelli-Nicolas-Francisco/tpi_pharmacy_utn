@@ -141,7 +141,6 @@ tbody tr:nth-child(even), .table-detalles tbody tr:nth-child(even){
 
 tbody tr:hover, .table-detalles tbody tr:hover{
     background-color: #fff6;
-    cursor: pointer;
 }
 
 .table-body button{
@@ -197,7 +196,7 @@ button:focus {
 }
 
 .detalle-venta{
-    display: none !important;
+    display: none;
     position: fixed;   
     top: 50%;         
     left: 50%;

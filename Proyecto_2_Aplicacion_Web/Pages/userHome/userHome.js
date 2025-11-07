@@ -18,7 +18,7 @@ const token = document.cookie
     }
   );
   const data = await respuesta.json();
-  console.log("Sucursales del empleado:", sucursales);
+  console.log("Sucursales del empleado:", data);
  
   try {
     const facturas = await fetch(
@@ -48,7 +48,7 @@ const token = document.cookie
     //Inserta el total diario en el HTML*********************************************************************************
     ventas.innerText = `$${totalDiario.toFixed(2)}`;
 
-    const FacturasUltimos7Dias = contentData.filter((factura) => {
+    const FacturasUltimos7Dias = facturasData.filter((factura) => {
       const fechaFactura = new Date(factura.fecha);
       const fechaHace7Dias = new Date();
       fechaHace7Dias.setDate(fechaHace7Dias.getDate() - 7);
@@ -64,14 +64,14 @@ const token = document.cookie
     recaudacion.innerText = `$${totalUltimos7Dias.toFixed(2)}`;
 
     //Fetch para grafico de ventas con obra social *****************************************************************************************
-    const facturasParaGrafico = await fetch(
+    /*const facturasParaGrafico = await fetch(
       "https://pharm-api-production.up.railway.app/api/", //cambiar ruta para porcentajes de grafico facturas pagadas con obrasoscial
       {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       }
-    );
+    );*/
 
   } catch (error) {
     console.error("Error:", error);
