@@ -1,206 +1,640 @@
-*{
-    margin:0;
-    padding:0;
-
+* {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    font-family: 'Poppins', sans-serif;
 }
 
-body{
-    min-height: 100vh;
-    background-image: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%);
-    display: flex;
-    justify-content: center;
-    
+/* Remover el fondo degradado y usar el del body base */
+body {
+    background: #f8f9fa;
 }
 
-main.table, .detalle-venta{
-    width: 82vw;
-    height: 90vh;
-    background-color: #fff5;
-
-    backdrop-filter: blur(7px);
-    box-shadow: 0 .4rem .8rem #0005;
-    border-radius: .8rem;
-
-    overflow: hidden;
-}
-
-.detalle-venta{
-    width: 75vw;
-    height: 65vh;
-    background-color: #fff;
-  
-    box-shadow: 0 .4rem .8rem #0005;
-    border-radius: .8rem;
-
-    overflow: hidden;
-}
-
-.table-header, .table-header-detalles{
+/* ============================================
+   CONTENEDOR PRINCIPAL - ANCHO COMPLETO
+   ============================================ */
+main.table {
     width: 100%;
-    height: 10%;
-    background-color: #fff4;
-    padding: .8rem 1rem;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.table-header .input-group{
-    width: 25%;
-    height: 100%;
-    background-color: #fff5;
-    padding: 0.8rem;
-    border-radius: 2rem;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    transition: all .4s ease;
-}
-
-
-.table-header .input-group:hover{
-    width: 30%;
-    background-color: #fff8;
-    box-shadow:0 .1rem .4rem #0002;
-}
-
-.table-header .input-group img{
-    width: 46px;
-    height: 46px;
-}
-
-.table-header .input-group input{
-    font-size: 24px;
-    width: 100%;
-    padding: 0 .5rem 0 .3rem;
-    background-color: transparent;
-    border: none;
-    outline: none;
-}
-
-.table-body{
-    width: 95%;
-    max-height: calc(89% - 1.6rem);
-    background-color: #fffb;
-    
-    margin: 3rem auto;
-    border-radius: .6rem;
- 
-    overflow: auto;
-}
-
-.table-body-detalles{
-    width: 95%;
-    max-height: calc(89% - 1.6rem);
-    background-color: #0002;
-    margin: 1rem auto;
-    border-radius: .6rem;
- 
-    overflow: auto;
-}
-
-
-.table-body::-webkit-scrollbar, .table-body-detalles::-webkit-scrollbar{
-    width: 0.5rem;
-    height: 0.5rem;
-}
-.table-body::-webkit-scrollbar-thumb, .table-body-detalles::-webkit-scrollbar-thumb{
-    border-radius: 0.5rem;
-    background-color: #0004;
-    visibility: hidden;
-}
-
-.table-body:hover::-webkit-scrollbar-thumb, .table-body-detalles:hover::-webkit-scrollbar-thumb{
-    visibility: visible;
-}
-
-table, .table-detalles{
-    width: 100%;
-}
-
-table, th, td, .table-detalles, .table-detalles th, .table-detalles td{
-    border-collapse: collapse;
-    padding: 1rem;
-    text-align: left;   
-}
-
-thead th, .table-detalles thead th{
-    position:sticky;
-    top: 0;
-    background-color: #d5d1defe;
-}
-
-tbody tr:nth-child(even), .table-detalles tbody tr:nth-child(even){
-    background-color: #0000000b;
-}
-
-tbody tr:hover, .table-detalles tbody tr:hover{
-    background-color: #fff6;
-    cursor: pointer;
-}
-
-.table-body button{
-    box-shadow:0 .1rem .4rem #0002;
-    background-color: #7ea7aa;
-    color: #fff;
-    border: none;
     height: auto;
-    width: auto;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background-color 0.3s ease;
+    min-height: calc(100vh - var(--topbar-height));
+    background-color: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+    padding: 0;
+    animation: fadeIn 0.5s ease-out;
 }
 
-.table-body button:hover{
-    outline: 1px solid #128230;
-    background-color: #45dfd2;
-}
-
-@media (max-width: 1000px) {
-    td:not(:first-of-type){
-        min-width: 12.1rem;
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
-/* Detalles de Ventas */
+/* ============================================
+   HEADER DE LA TABLA - MODERNO
+   ============================================ */
+.table-header {
+    width: 100%;
+    height: auto;
+    background: linear-gradient(135deg, #fff 0%, #f8fdfb 100%);
+    padding: 28px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    border: 1px solid rgba(41, 155, 99, 0.08);
+    position: relative;
+    overflow: hidden;
+    animation: slideDown 0.6s ease-out;
+}
 
-/* pequeños estilos para botones */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
-button{
-  box-shadow:0 .1rem .4rem #0002;
-    background-color: #7ea7aa;
+/* Efecto de brillo en el header */
+.table-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(41, 155, 99, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.table-header:hover::before {
+    left: 100%;
+}
+
+.table-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0;
+    letter-spacing: -0.5px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Subrayado animado para el título */
+.table-header h1::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+}
+
+.table-header:hover h1::after {
+    width: 60px;
+}
+
+/* ============================================
+   INPUT DE BÚSQUEDA - ULTRA MODERNO
+   ============================================ */
+.table-header .input-group {
+    width: 380px;
+    height: 52px;
+    background-color: #fff;
+    padding: 0 22px;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 2px solid rgba(41, 155, 99, 0.15);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 2px 12px rgba(41, 155, 99, 0.05);
+}
+
+.table-header .input-group:hover {
+    background-color: #fff;
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 20px rgba(41, 155, 99, 0.15);
+    transform: translateY(-2px);
+}
+
+.table-header .input-group:focus-within {
+    background-color: #fff;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px var(--primary-light), 0 8px 24px rgba(41, 155, 99, 0.2);
+    transform: translateY(-2px);
+}
+
+.table-header .input-group img {
+    width: 22px;
+    height: 22px;
+    opacity: 0.5;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.table-header .input-group:focus-within img,
+.table-header .input-group:hover img {
+    opacity: 1;
+    transform: scale(1.1);
+    filter: brightness(0) saturate(100%) invert(48%) sepia(79%) saturate(744%) hue-rotate(115deg) brightness(91%) contrast(87%);
+}
+
+.table-header .input-group input {
+    font-size: 15px;
+    width: 100%;
+    background-color: transparent;
+    border: none;
+    outline: none;
+    color: #2d3748;
+    font-weight: 500;
+}
+
+.table-header .input-group input::placeholder {
+    color: #a0aec0;
+    font-weight: 400;
+    transition: color 0.3s ease;
+}
+
+.table-header .input-group:focus-within input::placeholder {
+    color: #cbd5e0;
+}
+
+/* ============================================
+   CUERPO DE LA TABLA - DISEÑO PREMIUM
+   ============================================ */
+.table-body {
+    width: 100%;
+    max-height: none;
+    background-color: #fff;
+    margin: 0;
+    border-radius: 16px;
+    overflow: auto;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    animation: slideUp 0.7s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   SCROLLBAR PERSONALIZADO - ELEGANTE
+   ============================================ */
+.table-body::-webkit-scrollbar,
+.table-body-detalles::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.table-body::-webkit-scrollbar-track,
+.table-body-detalles::-webkit-scrollbar-track {
+    background: #f7fafc;
+    border-radius: 10px;
+}
+
+.table-body::-webkit-scrollbar-thumb,
+.table-body-detalles::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--primary-light), var(--primary-color));
+    transition: all 0.3s ease;
+    border: 2px solid #f7fafc;
+}
+
+.table-body::-webkit-scrollbar-thumb:hover,
+.table-body-detalles::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--primary-color), var(--primary-dark));
+    border-color: #edf2f7;
+}
+
+/* ============================================
+   TABLA - DISEÑO MODERNO
+   ============================================ */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+table th,
+table td {
+    padding: 18px 24px;
+    text-align: left;
+    font-size: 14px;
+}
+
+/* ============================================
+   ENCABEZADOS DE TABLA - ELEGANTES
+   ============================================ */
+thead th {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(180deg, #f8f9fa 0%, #f1f3f5 100%);
+    color: #495057;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--primary-color);
+    z-index: 10;
+    transition: all 0.3s ease;
+}
+
+thead th:first-child {
+    border-top-left-radius: 16px;
+}
+
+thead th:last-child {
+    border-top-right-radius: 16px;
+}
+
+/* Efecto hover en headers */
+thead th:hover {
+    background: linear-gradient(180deg, var(--primary-light) 0%, #e8f5ef 100%);
+    color: var(--primary-dark);
+}
+
+/* ============================================
+   FILAS DE LA TABLA - CON ANIMACIONES
+   ============================================ */
+tbody tr {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 1px solid #f1f3f5;
+    animation: fadeInRow 0.5s ease-out backwards;
+}
+
+@keyframes fadeInRow {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Stagger animation para las filas */
+tbody tr:nth-child(1) { animation-delay: 0.1s; }
+tbody tr:nth-child(2) { animation-delay: 0.15s; }
+tbody tr:nth-child(3) { animation-delay: 0.2s; }
+tbody tr:nth-child(4) { animation-delay: 0.25s; }
+tbody tr:nth-child(5) { animation-delay: 0.3s; }
+tbody tr:nth-child(6) { animation-delay: 0.35s; }
+tbody tr:nth-child(7) { animation-delay: 0.4s; }
+tbody tr:nth-child(8) { animation-delay: 0.45s; }
+tbody tr:nth-child(9) { animation-delay: 0.5s; }
+tbody tr:nth-child(10) { animation-delay: 0.55s; }
+
+tbody tr:hover {
+    background: linear-gradient(90deg, var(--primary-light) 0%, rgba(232, 245, 239, 0.3) 100%);
+    cursor: pointer;
+    transform: translateX(4px);
+    box-shadow: -4px 0 0 var(--primary-color);
+}
+
+tbody td {
+    color: #4a5568;
+    font-weight: 500;
+    position: relative;
+}
+
+/* Efecto de resaltado en celdas al hover */
+tbody tr:hover td {
+    color: #2d3748;
+}
+
+/* ============================================
+   BOTONES EN LA TABLA - MODERNOS
+   ============================================ */
+.table-body button {
+    box-shadow: 0 2px 8px rgba(41, 155, 99, 0.2);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
     color: #fff;
     border: none;
     height: auto;
-    width: auto;
-    padding: 10px 20px;
-    border-radius: 5px;
+    padding: 10px 24px;
+    border-radius: 10px;
     cursor: pointer;
-    font-size: 16px;
-    transition: background-color 0.3s ease;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.3px;
 }
-button:hover{
-    outline: 1px solid #128230;
-    background-color: #45dfd2;
+
+/* Efecto ripple en botones */
+.table-body button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.table-body button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.table-body button:hover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #1a6b42 100%);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(41, 155, 99, 0.35);
+}
+
+.table-body button:active {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 4px 12px rgba(41, 155, 99, 0.3);
+}
+
+/* ============================================
+   MODAL DE DETALLES - PREMIUM
+   ============================================ */
+.detalle-venta {
+    width: 80vw;
+    max-width: 1000px;
+    height: auto;
+    max-height: 85vh;
+    background-color: #fff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    overflow: hidden;
+    display: none !important;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    animation: modalAppear 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.table-header-detalles {
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    padding: 24px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+}
+
+.table-header-detalles h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.table-body-detalles {
+    width: 95%;
+    max-height: calc(85vh - 100px);
+    background-color: #f8f9fa;
+    margin: 20px auto;
+    border-radius: 12px;
+    overflow: auto;
+}
+
+.table-detalles {
+    width: 100%;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.table-detalles th,
+.table-detalles td {
+    padding: 16px 20px;
+    text-align: left;
+}
+
+.table-detalles thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f1f3f5;
+    color: #495057;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.table-detalles tbody tr {
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.table-detalles tbody tr:hover {
+    background-color: var(--primary-light);
+}
+
+/* ============================================
+   BOTONES GENERALES - ELEGANTES
+   ============================================ */
+button {
+    box-shadow: 0 2px 8px rgba(41, 155, 99, 0.2);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+button:hover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #1a6b42 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(41, 155, 99, 0.35);
+}
+
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(41, 155, 99, 0.3);
 }
 
 button:focus {
-  outline: 2px solid #ffbf47;
-  outline-offset: 2px;
+    outline: none;
+    box-shadow: 0 0 0 4px var(--primary-light), 0 6px 16px rgba(41, 155, 99, 0.35);
 }
 
-.detalle-venta{
-    display: none !important;
-    position: fixed;   
-    top: 50%;         
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+@media (max-width: 1200px) {
+    .table-header h1 {
+        font-size: 28px;
+    }
+    
+    .table-header .input-group {
+        width: 320px;
+    }
+}
+
+@media (max-width: 992px) {
+    .table-header {
+        padding: 24px 20px;
+    }
+    
+    .table-header h1 {
+        font-size: 24px;
+    }
+    
+    .table-header .input-group {
+        width: 280px;
+        height: 48px;
+    }
+    
+    table th,
+    table td {
+        padding: 14px 16px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .table-header {
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+        align-items: flex-start;
+    }
+    
+    .table-header h1 {
+        font-size: 22px;
+    }
+    
+    .table-header .input-group {
+        width: 100%;
+    }
+    
+    table th,
+    table td {
+        padding: 12px;
+        font-size: 12px;
+    }
+    
+    .table-body button {
+        padding: 8px 16px;
+        font-size: 12px;
+    }
+    
+    .detalle-venta {
+        width: 95vw;
+        max-height: 90vh;
+    }
+}
+
+@media (max-width: 480px) {
+    .table-header h1 {
+        font-size: 20px;
+    }
+    
+    thead th {
+        font-size: 10px;
+        padding: 12px 8px;
+    }
+    
+    tbody td {
+        font-size: 11px;
+        padding: 10px 8px;
+    }
+    
+    .table-body button {
+        padding: 6px 12px;
+        font-size: 11px;
+    }
+}
+
+/* ============================================
+   UTILIDADES Y EFECTOS ADICIONALES
+   ============================================ */
+
+/* Skeleton loading para cuando cargue la tabla */
+@keyframes shimmer {
+    0% {
+        background-position: -1000px 0;
+    }
+    100% {
+        background-position: 1000px 0;
+    }
+}
+
+.loading-row {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite;
+}
+
+/* Badge/Tag styles para status */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.efectivo {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-badge.tarjeta {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-badge.transferencia {
+    background-color: #fff3cd;
+    color: #856404;
 }
