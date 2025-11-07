@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medicamentos y Vendedor por Estacion</title>
+    <link rel="stylesheet" href="Shared/cards.css">
+    <link rel="stylesheet" href="med_vend_estacion.css">
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Reporte de Medicamentos y Vendedores por Estacion</h1>
+        <p>
+          Consulta el top 5 de medicamentos mas vendidos y vendedores con mas
+          ventas por estacion
+        </p>
+      </div>
+      <div class="filtros-panel">
+        <div class="form-group">
+          <label for="obraSocial">Obra Social</label>
+          <select id="obraSocial">
+            <option value="">Todas</option>
+            <option value="OSDE">OSDE</option>
+            <option value="Swiss Medical">Swiss Medical</option>
+            <option value="Galeno">Galeno</option>
+            <option value="PAMI">PAMI</option>
+            <option value="Medicus">Medicus</option>
+          </select>
+        </div>
+      </div>
+      <div class="cards-grid">
+        <div class="card" id="card-1">
+          <div class="icon"><i class="fa-solid fa-chart-line"></i></div>
+          <h3>Ventas</h3>
+        </div>
+        <div class="card" id="card-2">
+          <div class="icon"><i class="fa-solid fa-users"></i></div>
+          <h3>Usuarios</h3>
+        </div>
+        <div class="card" id="card-3"></div>
+        <div class="card" id="card-4"></div>
+    </div>
+  </body>
+</html>
