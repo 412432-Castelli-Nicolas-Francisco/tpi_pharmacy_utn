@@ -39,7 +39,7 @@ loginForm.addEventListener("submit", async (e) => {
 
     document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax; secure; `;
 
-    window.location.href = "../UserHome/userHome.html";
+    window.location.href = "../DashBoard/dashboard.html";
   } catch (error) {
     console.error("Error en la solicitud:", error);
   }

@@ -403,3 +403,10 @@ function updateDateTime() {
         
         // Actualizar cada segundo
         setInterval(updateDateTime, 1000);
+
+
+
+// ============================================
+// LOGICA DE DATOS
+// ============================================
+
