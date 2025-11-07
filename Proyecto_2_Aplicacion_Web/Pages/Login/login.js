@@ -5,7 +5,8 @@ const loginForm = document.querySelector(".form-box.login");
 const registerForm = document.querySelector(".form-box.register");
 const errorElLogin = document.querySelector('.form-box.login .error p');
 const errorElRegister = document.querySelector('.form-box.register .error p');
-const inputs = document.querySelectorAll('#usuario, #contraseña');
+const loginInputs = document.querySelectorAll('#usuario, #contraseña');
+const registerInputs = document.querySelectorAll('#newUsuario, #newContraseña, #email');
 
 function showError(text, errorEl) {
   errorEl.textContent = text;
@@ -16,9 +17,14 @@ function hideError(errorEl) {
   errorEl.style.visibility = 'hidden';
 }
 
-inputs.forEach(i => {
+loginInputs.forEach(i => {
   i.addEventListener('input', () => hideError(errorElLogin));
   i.addEventListener('focus', () => hideError(errorElLogin));
+});
+
+registerInputs.forEach(i => {
+  i.addEventListener('input', () => hideError(errorElRegister));
+  i.addEventListener('focus', () => hideError(errorElRegister));
 });
 
 if (registerBtn) {
@@ -29,7 +35,7 @@ if (registerBtn) {
       registerForm.style.visibility = "";
       registerForm.style.display = "";
     }
-    registerBtn.addEventListener("click", () => hideError(errorElRegister));
+    registerBtn.addEventListener("click", () => hideError(errorElLogin));
   });
 }
 
@@ -37,7 +43,7 @@ if (loginBtn) {
   loginBtn.addEventListener("click", () => {
     if (container) container.classList.remove("active");
   });
-  loginBtn.addEventListener("click", () => hideError(errorElLogin));
+  loginBtn.addEventListener("click", () => hideError(errorElRegister));
 }
 
 // Mobile toggle functionality

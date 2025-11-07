@@ -59,6 +59,9 @@ form {
   margin-top: 10px;
   color: rgb(221, 48, 48);
   visibility: hidden;
+  line-height: 1.2em;
+  min-height: calc(2 * 1.2em);
+  margin-top: 10px;
 }
 
 .container.active .form-box {
