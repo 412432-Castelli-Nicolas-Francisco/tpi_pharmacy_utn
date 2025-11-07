@@ -52,7 +52,9 @@ document
         const scriptUrl = new URL("login.js", baseResolved).href;
 
         // Evitar duplicados
-        const existingScript = document.querySelector(`script[src="${scriptUrl}"]`);
+        const existingScript = document.querySelector(
+          `script[src="${scriptUrl}"]`
+        );
         if (existingScript) existingScript.remove();
 
         const scriptEl = document.createElement("script");
@@ -113,8 +115,4 @@ document
           });
         }
       });
- 
   });
-
-
-
