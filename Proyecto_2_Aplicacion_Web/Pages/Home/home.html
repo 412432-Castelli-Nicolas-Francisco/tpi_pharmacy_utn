@@ -1,59 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Farma System</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
-    />
-    <link rel="stylesheet" href="home.css" />
-  </head>
-  <body>
-    <main class="main">
-      <section class="contenedor-pricipal">
-        <section class="conteiner-head">
-          <div class="logo">
-            <img src="../../Assets/Logo.png" alt="Farma System Logo" />
-            <h1>FARMA SYSTEM</h1>
-          </div>
-          <article class="eslogan">
-            <h2>Portal de Gestión Interna</h2>
-            <p>
-              Sistema de administración para el personal de la farmacia.
-              Gestiona facturas, empleados y operaciones diarias de forma
-              eficiente y segura.
-            </p>
-          </article>
-          <button class="boton" id="btn-iniciar-sesion" type="button">
-            Iniciar Sesión
-          </button>
-        </section>
 
-        <section class="contenedor-cards">
-          <article class="card">
-            <img class="atencion" src="../../Assets/fondo.jpeg" alt="" />
-            <h2>Gestión de Ventas</h2>
-            <p>
-              Registrar y consultar ventas, generar reportes y administrar el
-              historial completo de operaciones del negocio.
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farma System</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+
+<body>
+ <nav class="navbar">
+        <div class="logo">Farma System</div>
+    </nav>
+
+    <section class="hero">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        
+        <div class="hero-content">
+            <h1>Gestión inteligente para farmacias</h1>
+            <p class="subtitle">Ventas, inventario y empleados en una sola plataforma</p>
+            <p class="description">
+               Toma decisiones inteligentes con datos en tiempo real. Evita quiebres de stock, automatiza reportes y aumenta tus ventas.
             </p>
-          </article>
-          <article class="card">
-            <img class="atencion" src="../../Assets/farmaFondo.jpg" alt="" />
-            <h2>Gestión de Personal</h2>
-            <p>
-              Administrar altas, bajas, modificaciones y consultar información
-              del equipo de trabajo de manera centralizada.
-            </p>
-          </article>
-        </section>
-      </section>
-    </main>
-    <div id="modal-container"></div>
-    <script src="home.js"></script>
-  </body>
+            <div class="cta-buttons">
+                <button class="btn-secondary" onclick="alert('Registro')">Registrarse</button>
+                <button class="btn-primary" onclick="alert('Iniciar sesión')">Iniciar Sesión</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3 class="feature-title">Rápido y Eficiente</h3>
+            <p class="feature-text">Optimizado para darte resultados instantáneos sin complicaciones</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3 class="feature-title">Intuitivo</h3>
+            <p class="feature-text">Interfaz diseñada para que todo sea simple y directo</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3 class="feature-title">Seguro</h3>
+            <p class="feature-text">Tus datos protegidos con la mejor tecnología</p>
+        </div>
+    </section>
+  <script src="home.js"></script>
+</body>
+
 </html>
