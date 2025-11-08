@@ -469,9 +469,10 @@ tbody tr.deleted {
    MODAL DE DETALLES
    ============================================ */
 .modal-overlay {
+    display: flex;
     position: fixed;
-    top: 0;
-    left: 0;
+    top: 0%;
+    left: 0%;
     width: 100vw;
     height: 100vh;
     background: rgba(0, 0, 0, 0.6);
@@ -482,6 +483,7 @@ tbody tr.deleted {
     align-items: center;
     animation: fadeInOverlay 0.3s ease-out;
 }
+
 
 @keyframes fadeInOverlay {
     from {

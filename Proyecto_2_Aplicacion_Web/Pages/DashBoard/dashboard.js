@@ -419,13 +419,12 @@ setInterval(updateDateTime, 1000);
 // LOGICA DE DATOS
 // ============================================
 
-const ingresosDiarios = document.getElementById("ingresoDiario");
-const ingresosSemanales = document.getElementById("ingresosSemanales");
+
 
 const token = document.cookie
-  .split("; ")
-  .find((row) => row.startsWith("token="))
-  .split("=")[1];
+.split("; ")
+.find((row) => row.startsWith("token="))
+.split("=")[1];
 
 document.addEventListener("DOMContentLoaded", async () => {
   
@@ -460,8 +459,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       (acc, factura) => acc + factura.total,
       0
     );
-
-    ingresosDiarios.innerText = `$${totalDiario.toFixed(2)}`;
+    const ingresosDiarios = document.getElementById("ingresos")
+    //ingresosDiarios.innerHTML = `$${totalDiario.toFixed(2)}`;
 
     const FacturasUltimos7Dias = facturasData.filter((factura) => {
       const fechaFactura = new Date(factura.fecha);
@@ -474,8 +473,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       (acc, factura) => acc + factura.total,
       0
     );
-
-    ingresosSemanales.innerText = `$${totalUltimos7Dias.toFixed(2)}`;
+    
+    const ingresosSemanales = document.getElementById("ingresosSemanales");
+    //ingresosSemanales.innerText = `$${totalUltimos7Dias.toFixed(2)}`;
     /////////////////////////////
     //  STOCK BAJO /////////
     ////////////////////////
@@ -493,13 +493,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     console.log("medicamentos", medicamentosData);
 
-    stock.innerHTML = `${medicamentosData.length}`;
+    //stock.innerHTML = `${medicamentosData.length}`;
 
     /////////////////////////////
     //  PROXIMOS VENCIMIENTOS  /////////
     ////////////////////////
-    const vencimientos = document.getElementById("vencimiento");
-
+    
     const medicamentosTodos = await fetch(
       "https://pharm-api-production.up.railway.app/api/medicamentos",
       {
@@ -508,22 +507,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         },
       }
     );
-
+    
     const medicamentosTodosData = await medicamentosTodos.json();
-
+    
     const hoy = new Date();
     
     const treintaDiasDespues = new Date();
     treintaDiasDespues.setDate(hoy.getDate() + 30);
-
+    
     const medicamentosFiltrados = medicamentosTodosData.filter((m) => {
       const fechaVenc = new Date(m.fechaVencimiento);
       return fechaVenc >= hoy && fechaVenc <= treintaDiasDespues;
     });
-
+    
     console.log("filtrados",medicamentosFiltrados.length);
     
-    vencimientos.innerHTML = `${medicamentosFiltrados.length}`;
+    const vencimientos = document.getElementById("vencimiento");
+    //vencimientos.innerHTML = `${medicamentosFiltrados.length}`;
 
     
     
