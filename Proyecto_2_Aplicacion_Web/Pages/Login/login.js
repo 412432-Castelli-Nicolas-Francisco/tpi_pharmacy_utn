@@ -28,9 +28,13 @@ function showAlert(type, message, timeout = 4500) {
 
 function hideAlert() {
   if (!alertEl) return;
-  alertEl.classList.add('hidden');
-  alertEl.setAttribute('aria-hidden', 'true');
-  alertEl.textContent = '';
+  alertEl.classList.add('hiding');
+  setTimeout(() => {
+    alertEl.classList.add('hidden');
+    alertEl.classList.remove('hiding');
+    alertEl.setAttribute('aria-hidden', 'true');
+    alertEl.textContent = '';
+  }, 220);
   clearTimeout(alertEl._hideTimeout);
 }
 

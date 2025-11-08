@@ -274,3 +274,17 @@ body {
 .alert:not(.hidden) {
   animation: alertIn 220ms ease;
 }
+/* Animación de salida */
+@keyframes alertOut {
+  from { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+  to { 
+    opacity: 0; 
+    transform: translateY(-8px); 
+  }
+}
+.alert.hiding {
+  animation: alertOut 220ms ease forwards;
+}
