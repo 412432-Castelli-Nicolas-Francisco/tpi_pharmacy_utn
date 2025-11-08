@@ -1,12 +1,38 @@
 const container = document.querySelector(".container");
 const registerBtn = document.querySelector(".register-btn");
 const loginBtn = document.querySelector(".login-btn");
-const loginForm = document.querySelector(".form-box.login");
-const registerForm = document.querySelector(".form-box.register");
-const errorElLogin = document.querySelector('.form-box.login .error p');
-const errorElRegister = document.querySelector('.form-box.register .error p');
+const loginForm = document.querySelector("#loginForm");
+const registerForm = document.querySelector("#registerForm");
+const alertEl = document.getElementById('alert');
 const loginInputs = document.querySelectorAll('#usuario, #contraseña');
 const registerInputs = document.querySelectorAll('#newUsuario, #newContraseña, #email');
+
+// Alert helpers (accesible: role=status, aria-live=polite en el HTML)
+function showAlert(type, message, timeout = 4500) {
+  if (!alertEl) {
+    // fallback: usar alert de navegador si no existe el contenedor
+    console.warn('Contenedor #alert no encontrado, usando alert()');
+    alert(message);
+    return;
+  }
+  alertEl.className = `alert ${type}`; // añade la clase del tipo (error, server, success, info)
+  alertEl.textContent = message;
+  alertEl.classList.remove('hidden');
+  alertEl.setAttribute('aria-hidden', 'false');
+
+  clearTimeout(alertEl._hideTimeout);
+  alertEl._hideTimeout = setTimeout(() => {
+    hideAlert();
+  }, timeout);
+}
+
+function hideAlert() {
+  if (!alertEl) return;
+  alertEl.classList.add('hidden');
+  alertEl.setAttribute('aria-hidden', 'true');
+  alertEl.textContent = '';
+  clearTimeout(alertEl._hideTimeout);
+}
 
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -22,33 +48,44 @@ loginForm.addEventListener("submit", async (e) => {
     });
 
     if (!respuesta.ok) {
-      showError("Usuario o contraseña incorrectos.", errorElLogin);
+      // manejar 401/400 como credenciales inválidas
+      if (respuesta.status === 401 || respuesta.status === 400) {
+        showAlert('error', 'Usuario o contraseña incorrectos.');
+        return;
+      }
+      // otros códigos -> mensaje genérico
+      showAlert('error', 'Ocurrió un error. Intente nuevamente.');
       return;
     }
 
     const data = await respuesta.json();
     console.log("Login OK", data.token);
 
+    // guardar token (ejemplo) y redirigir
     document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax`;
-
-    window.location.href = "../DashBoard/dashboard.html";
+    showAlert('success', 'Inicio de sesión correcto. Redirigiendo...', 1200);
+    setTimeout(() => {
+      window.location.href = "../DashBoard/dashboard.html";
+    }, 900);
 
   } catch (error) {
     console.error("Error en la solicitud:", error);
+    // network error o CORS -> servidor caído o no disponible
+    showAlert('server', 'El servidor no responde. Intente más tarde.');
   }
 });
 
 registerForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  console.log("Registro enviado");
-  const usuario = document.getElementById("newUsuario").value;
-  const contraseña = document.getElementById("newContraseña").value;
-  const email = document.getElementById("email").value;
-  if (contraseña.length < 3) {
-    console.log("estilo error");
-    showError("La contraseña debe tener al menos 3 caracteres.", errorElRegister);
+  const usuario = document.getElementById("newUsuario")?.value;
+  const contraseña = document.getElementById("newContraseña")?.value;
+  const email = document.getElementById("email")?.value;
+
+  if (!contraseña || contraseña.length < 3) {
+    showAlert('error', 'La contraseña debe tener al menos 3 caracteres.');
     return;
   }
+
   try {
     const respuesta = await fetch(
       "https://auth-api-production-1503.up.railway.app/api/User/register",
@@ -64,16 +101,24 @@ registerForm.addEventListener("submit", async (e) => {
         }),
       }
     );
+
     if (!respuesta.ok) {
-      showError("Error al registrar el usuario.", errorElRegister);
+      // mostrar mensaje adecuado
+      showAlert('error', 'Error al registrar el usuario.');
       return;
     }
+
     const data = await respuesta.json();
     console.log("Registro OK", data);
-    alert("Usuario registrado con éxito. Ahora puedes iniciar sesión.");
-    container.classList.remove("active");
+    showAlert('success', 'Usuario registrado con éxito. Ahora puedes iniciar sesión.', 3000);
+    // opcional: mover a tab login
+    setTimeout(() => {
+      switchTab('login');
+    }, 1000);
+
   } catch (error) {
     console.error("Error en la solicitud:", error);
+    showAlert('server', 'No se pudo conectar con el servidor. Intenta más tarde.');
   }
 });
 
@@ -107,12 +152,3 @@ function togglePassword(inputId) {
     input.type = input.type === 'password' ? 'text' : 'password';
 }
 
-document.getElementById('loginForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    alert('Iniciando sesión...');
-});
-
-document.getElementById('registerForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    alert('Creando cuenta...');
-});
