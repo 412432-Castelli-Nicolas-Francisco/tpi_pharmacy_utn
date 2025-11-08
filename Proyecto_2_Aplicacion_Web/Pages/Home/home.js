@@ -82,7 +82,6 @@ function handleLoginButton() {
               }
             }
           });
-<<<<<<< HEAD
 
           // No cargar login.js dinámicamente, inicializar la lógica aquí
           setTimeout(() => {
@@ -121,8 +120,5 @@ function handleLoginButton() {
 }
 handleLoginButton();
 window.addEventListener("resize", handleLoginButton);
-=======
-        }
-      });
-  });
->>>>>>> 0c38b1e80dff5620d838cc546f94fccbe53052de
+
+

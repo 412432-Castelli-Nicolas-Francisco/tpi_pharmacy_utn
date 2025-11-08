@@ -8,96 +8,6 @@ const errorElRegister = document.querySelector('.form-box.register .error p');
 const loginInputs = document.querySelectorAll('#usuario, #contraseña');
 const registerInputs = document.querySelectorAll('#newUsuario, #newContraseña, #email');
 
-function showError(text, errorEl) {
-  errorEl.textContent = text;
-  errorEl.style.visibility = 'visible';
-}
-
-function hideError(errorEl) {
-  errorEl.style.visibility = 'hidden';
-}
-
-loginInputs.forEach(i => {
-  i.addEventListener('input', () => hideError(errorElLogin));
-  i.addEventListener('focus', () => hideError(errorElLogin));
-});
-
-registerInputs.forEach(i => {
-  i.addEventListener('input', () => hideError(errorElRegister));
-  i.addEventListener('focus', () => hideError(errorElRegister));
-});
-
-if (registerBtn) {
-  registerBtn.addEventListener("click", () => {
-    if (container) container.classList.add("active");
-    // Mostrar el registro si tiene style inline display:none o visibility:hidden
-    if (registerForm) {
-      registerForm.style.visibility = "";
-      registerForm.style.display = "";
-    }
-    registerBtn.addEventListener("click", () => hideError(errorElLogin));
-  });
-}
-
-if (loginBtn) {
-  loginBtn.addEventListener("click", () => {
-    if (container) container.classList.remove("active");
-  });
-  loginBtn.addEventListener("click", () => hideError(errorElRegister));
-}
-
-// Mobile toggle functionality
-const showRegisterMobile = document.querySelector(".show-register-mobile");
-const showLoginMobile = document.querySelector(".show-login-mobile");
-
-if (showRegisterMobile) {
-  showRegisterMobile.addEventListener("click", (e) => {
-    e.preventDefault();
-    // animación: fade out del login, luego mostrar register con fade in
-    if (!loginForm || !registerForm) return;
-    if (registerForm.classList.contains("active-mobile")) return;
-    loginForm.classList.add("fade-out");
-    const onLoginFadeOut = () => {
-      loginForm.classList.remove("fade-out");
-      loginForm.classList.remove("active-mobile");
-      loginForm.removeEventListener("animationend", onLoginFadeOut);
-
-      registerForm.classList.add("active-mobile");
-      registerForm.classList.add("fade-in");
-      const onRegisterFadeIn = () => {
-        registerForm.classList.remove("fade-in");
-        registerForm.removeEventListener("animationend", onRegisterFadeIn);
-      };
-      registerForm.addEventListener("animationend", onRegisterFadeIn);
-    };
-    loginForm.addEventListener("animationend", onLoginFadeOut);
-  });
-}
-
-if (showLoginMobile) {
-  showLoginMobile.addEventListener("click", (e) => {
-    e.preventDefault();
-    // animación: fade out del register, luego mostrar login con fade in
-    if (!loginForm || !registerForm) return;
-    if (loginForm.classList.contains("active-mobile")) return;
-    registerForm.classList.add("fade-out");
-    const onRegisterFadeOut = () => {
-      registerForm.classList.remove("fade-out");
-      registerForm.classList.remove("active-mobile");
-      registerForm.removeEventListener("animationend", onRegisterFadeOut);
-
-      loginForm.classList.add("active-mobile");
-      loginForm.classList.add("fade-in");
-      const onLoginFadeIn = () => {
-        loginForm.classList.remove("fade-in");
-        loginForm.removeEventListener("animationend", onLoginFadeIn);
-      };
-      loginForm.addEventListener("animationend", onLoginFadeIn);
-    };
-    registerForm.addEventListener("animationend", onRegisterFadeOut);
-  });
-}
-
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const usuario = document.getElementById("usuario").value;
@@ -165,4 +75,44 @@ registerForm.addEventListener("submit", async (e) => {
   } catch (error) {
     console.error("Error en la solicitud:", error);
   }
+});
+
+
+function switchTab(tab) {
+    const tabs = document.querySelectorAll('.tab');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const title = document.getElementById('title');
+    const subtitle = document.getElementById('subtitle');
+
+    tabs.forEach(t => t.classList.remove('active'));
+
+    if (tab === 'login') {
+        tabs[0].classList.add('active');
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        title.textContent = 'Bienvenido';
+        subtitle.textContent = 'Ingresa tus credenciales para continuar';
+    } else {
+        tabs[1].classList.add('active');
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        title.textContent = 'Crear Cuenta';
+        subtitle.textContent = 'Completa los datos para registrarte';
+    }
+}
+
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    alert('Iniciando sesión...');
+});
+
+document.getElementById('registerForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    alert('Creando cuenta...');
 });

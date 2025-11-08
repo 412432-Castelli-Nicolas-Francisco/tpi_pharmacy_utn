@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acerca de - Farma System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="about.css">
+    <link rel="stylesheet" href="../../Utils-Css/index.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div class="logo">
+                <h2>Farma System</h2>
+            </div>
+
+            <div class="datetime-container">
+                <div class="datetime-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="datetime-content">
+                    <div class="time-display" id="time-display">00:00:00</div>
+                    <div class="date-display" id="date-display">Cargando...</div>
+                </div>
+            </div>
+
+            <span><strong>Admin</strong></span>
+            <div class="user">
+                <img src="../../Assets/Images/user.png" alt="Imagen de usuario">
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <ul class="nav-list primary-nav">
+                <li class="nav-item">
+                    <a href="../DashBoard/dashboard.html" class="nav-link">
+                        <i class="fas fa-th-large link-icon"></i>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="../Informe/informe.html" class="nav-link">
+                        <i class="fas fa-search link-icon"></i>
+                        <span class="nav-label">Consultas</span>
+                    </a>
+                </li>
+
+                <li class="nav-item dropdown-container">
+                    <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
+                        <i class="fas fa-dollar-sign link-icon"></i>
+                        <span class="nav-label">Ventas</span>
+                        <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li class="nav-item">
+                            <a href="../Transaction/transaction.html" class="nav-link dropdown-link">Gestionar
+                                Ventas</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item dropdown-container">
+                    <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
+                        <i class="fas fa-users link-icon"></i>
+                        <span class="nav-label">Empleados</span>
+                        <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li class="nav-item">
+                            <a href="../Employees/employee.html" class="nav-link dropdown-link">Gestionar Empleados</a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+
+            <ul class="nav-list secondary-nav">
+                <li class="nav-item dropdown-container">
+                    <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
+                        <i class="fas fa-question link-icon"></i>
+                        <span class="nav-label">Acerca de</span>
+                        <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li class="nav-item">
+                            <a href="about.html" class="nav-link dropdown-link">Integrantes</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a href="../Home/home.html" class="nav-link">
+                        <i class="fas fa-sign-out-alt link-icon"></i>
+                        <span class="nav-label">Cerrar Sesión</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <main class="main about-page">
+            <section class="page-header">
+                <div class="header-content">
+                    <i class="fas fa-users-cog header-icon"></i>
+                    <div>
+                        <h1>Acerca del Proyecto</h1>
+                        <p>Sistema de Gestión Farmacéutica - Farma System</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Información Académica -->
+            <section class="academic-info">
+                <div class="info-card university-card">
+                    <div class="card-header">
+                        <i class="fas fa-university"></i>
+                        <h2>Información Académica</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Universidad</span>
+                                <span class="info-value">Universidad Tecnológica Nacional</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Facultad</span>
+                                <span class="info-value">Facultad Regional Córdoba</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Carrera</span>
+                                <span class="info-value">Tecnicatura Universitaria en Programación</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Materia</span>
+                                <span class="info-value">Programación II</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Año Académico</span>
+                                <span class="info-value">2025</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Cuatrimestre</span>
+                                <span class="info-value">Segundo Cuatrimestre</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profesores -->
+                <div class="info-card professors-card">
+                    <div class="card-header">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <h2>Cuerpo Docente</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="professors-grid">
+                            <!-- Profesor 1 -->
+                            <div class="professor-card">
+                                <div class="professor-avatar">
+                                    <div class="avatar-wrapper">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                </div>
+                                <div class="professor-info-content">
+                                    <h3 class="professor-name">Prof. Martin Pollioto</h3>
+                                    <span class="role-badge titular">Profesor Titular</span>
+                                    <div class="professor-course">
+                                        <i class="fas fa-graduation-cap"></i>
+                                        <span>Curso 1W1</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Profesor 2 -->
+                            <div class="professor-card">
+                                <div class="professor-avatar">
+                                    <div class="avatar-wrapper">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                </div>
+                                <div class="professor-info-content">
+                                    <h3 class="professor-name">Prof. Oscar Botta</h3>
+                                    <span class="role-badge adjunto">Profesor Adjunto</span>
+                                    <div class="professor-course">
+                                        <i class="fas fa-graduation-cap"></i>
+                                        <span>Curso 1W1</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Profesor 3 -->
+                            <div class="professor-card">
+                                <div class="professor-avatar">
+                                    <div class="avatar-wrapper">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                </div>
+                                <div class="professor-info-content">
+                                    <h3 class="professor-name">Prof. Roger Martinez</h3>
+                                    <span class="role-badge ayudante">Profesor Ayudante</span>
+                                    <div class="professor-course">
+                                        <i class="fas fa-graduation-cap"></i>
+                                        <span>Curso 1W1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Equipo de Desarrollo -->
+            <section class="team-section">
+                <div class="section-header">
+                    <i class="fas fa-users"></i>
+                    <h2>Equipo de Desarrollo</h2>
+                </div>
+
+                <div class="team-grid">
+                    <!-- Integrante 1 -->
+                    <div class="team-card">
+                        <div class="card-avatar">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="avatar-status"></div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Castelli Nicolas</h3>
+                            <p class="role">Full Stack Developer</p>
+                            <p class="legajo">Legajo: 412432</p>
+                            <div class="skills">
+                                <span class="skill-tag">Frontend</span>
+                                <span class="skill-tag">Backend</span>
+                                <span class="skill-tag">Database</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Integrante 2 -->
+                    <div class="team-card">
+                        <div class="card-avatar">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="avatar-status"></div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Castro Rafael</h3>
+                            <p class="role">Frontend Developer</p>
+                            <p class="legajo">Legajo: 421272</p>
+                            <div class="skills">
+                                <span class="skill-tag">Frontend</span>
+                                <span class="skill-tag">UX/UI</span>
+                                <span class="skill-tag">CSS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Integrante 3 -->
+                    <div class="team-card">
+                        <div class="card-avatar">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="avatar-status"></div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Fernández Gonzalo</h3>
+                            <p class="role">Frontend Developer</p>
+                            <p class="legajo">Legajo: 421498</p>
+                            <div class="skills">
+                                <span class="skill-tag">Frontend</span>
+                                <span class="skill-tag">JavaScript</span>
+                                <span class="skill-tag">CSS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Integrante 4 -->
+
+                    <div class="team-card">
+                        <div class="card-avatar">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="avatar-status"></div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Moya Santiago</h3>
+                            <p class="role">Full Stack Developer</p>
+                            <p class="legajo">Legajo: 421674</p>
+                            <div class="skills">
+                                <span class="skill-tag">Frontend</span>
+                                <span class="skill-tag">Backend</span>
+                                <span class="skill-tag">JavaScript</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="team-card">
+                        <div class="card-avatar">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="avatar-status"></div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Pereyra Kevin</h3>
+                            <p class="role">Database Administrator</p>
+                            <p class="legajo">Legajo: 421859</p>
+                            <div class="skills">
+                                <span class="skill-tag">SQL</span>
+                                <span class="skill-tag">DATABASE</span>
+                                <span class="skill-tag">Optimization</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="team-card">
+                        <div class="card-avatar">
+                            <div class="avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="avatar-status"></div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Soria Molina Facundo</h3>
+                            <p class="role">Backend Developer</p>
+                            <p class="legajo">Legajo: 421496</p>
+                            <div class="skills">
+                                <span class="skill-tag">Backend</span>
+                                <span class="skill-tag">SQL</span>
+                                <span class="skill-tag">DOCKER</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Información del Proyecto -->
+            <section class="project-info">
+                <div class="info-card project-card">
+                    <div class="card-header">
+                        <i class="fas fa-project-diagram"></i>
+                        <h2>Sobre el Proyecto</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="project-description">
+                            Farma System es un sistema integral de gestión farmacéutica desarrollado como proyecto final
+                            de la materia Programación II. El sistema permite gestionar ventas,
+                            inventario,
+                            empleados y reportes de manera eficiente y moderna.
+                        </p>
+                        <div class="tech-stack">
+                            <h3>Tecnologías Utilizadas</h3>
+                            <div class="tech-tags">
+                                <span class="tech-tag"><i class="fab fa-html5"></i> HTML5</span>
+                                <span class="tech-tag"><i class="fab fa-css3-alt"></i> CSS3</span>
+                                <span class="tech-tag"><i class="fab fa-js"></i> JavaScript</span>
+                                <span class="tech-tag"><i class="fab fa-bootstrap"></i> Bootstrap</span>
+                                <span class="tech-tag"><i class="fas fa-database"></i> SQL Server</span>
+                                <span class="tech-tag"><i class="fab fa-docker"></i> Docker</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../../Utils-Js/layout.js"></script>
+    <script src="../DashBoard/dashboard.js"></script>
+</body>
+
+</html>
