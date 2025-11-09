@@ -1,3 +1,6 @@
+// Temporarily disabled for local front-end work.
+// To re-enable: remove the surrounding `if (false) { ... }` wrapper or restore from `backups/js/Pages/Employees/employee-ui.js`.
+if (false) {
 // UI logic for Pages/Employees/employee.html
 document.addEventListener("DOMContentLoaded", () => {
   initEmpleadoPantalla().catch(err => console.error(err));
@@ -113,10 +116,16 @@ async function cargarYRenderizarEmpleados() {
   const tbody = document.getElementById("tabla-ventas-body");
   tbody.innerHTML = ""; // limpiar cualquier fila estática
 
-  const request = await fetch("https://pharm-api-production.up.railway.app/api/Empleados", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const data = await request.json();
+  // Obtener datos: usar DEV_DATA cuando estemos en modo desarrollo
+  let data;
+  if (typeof window !== 'undefined' && window.DEV) {
+    data = (window.DEV_DATA && window.DEV_DATA.empleados) || [];
+  } else {
+    const request = await fetch("https://pharm-api-production.up.railway.app/api/Empleados", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    data = await request.json();
+  }
 
   data.forEach((empleado) => {
     const tr = document.createElement("tr");
@@ -150,24 +159,32 @@ async function cargarSelects() {
   const token = await obtenerToken();
   const headers = { headers: { Authorization: `Bearer ${token}` } };
 
-  const tiposEmpleadoFetch = fetch(
-    "https://pharm-api-production.up.railway.app/api/empleados/tipos-empleado",
-    headers
-  ).then((r) => r.json());
-  const tiposDocumentoFetch = fetch(
-    "https://pharm-api-production.up.railway.app/api/empleados/tipos-documento",
-    headers
-  ).then((r) => r.json());
-  const sucursalesFetch = fetch(
-    "https://pharm-api-production.up.railway.app/api/Sucursales",
-    headers
-  ).then((r) => r.json());
+  // Obtener datos para selects (usar DEV_DATA en desarrollo)
+  let tipoEmpleadoData, tipoDocumentoData, sucursalesData;
+  if (typeof window !== 'undefined' && window.DEV) {
+    tipoEmpleadoData = (window.DEV_DATA && window.DEV_DATA.tiposEmpleado) || [];
+    tipoDocumentoData = (window.DEV_DATA && window.DEV_DATA.tiposDocumento) || [];
+    sucursalesData = (window.DEV_DATA && window.DEV_DATA.sucursales) || [];
+  } else {
+    const tiposEmpleadoFetch = fetch(
+      "https://pharm-api-production.up.railway.app/api/empleados/tipos-empleado",
+      headers
+    ).then((r) => r.json());
+    const tiposDocumentoFetch = fetch(
+      "https://pharm-api-production.up.railway.app/api/empleados/tipos-documento",
+      headers
+    ).then((r) => r.json());
+    const sucursalesFetch = fetch(
+      "https://pharm-api-production.up.railway.app/api/Sucursales",
+      headers
+    ).then((r) => r.json());
 
-  const [tipoEmpleadoData, tipoDocumentoData, sucursalesData] = await Promise.all([
-    tiposEmpleadoFetch,
-    tiposDocumentoFetch,
-    sucursalesFetch,
-  ]);
+    [tipoEmpleadoData, tipoDocumentoData, sucursalesData] = await Promise.all([
+      tiposEmpleadoFetch,
+      tiposDocumentoFetch,
+      sucursalesFetch,
+    ]);
+  }
 
   // Limpiar y rellenar selects
   const tipoEmpleadoSelect = document.getElementById("codTipoEmpleado");
@@ -228,15 +245,20 @@ async function abrirModalEditar(codEmpleado) {
 
   await cargarSelects();
 
-  const res = await fetch(
-    `https://pharm-api-production.up.railway.app/api/Empleados/${codEmpleado}`,
-    { headers: { Authorization: `Bearer ${token}` } }
-  );
-  if (!res.ok) {
-    alert("No se pudo cargar el empleado.");
-    return;
+  let empleado;
+  if (typeof window !== 'undefined' && window.DEV) {
+    empleado = (window.DEV_DATA && (window.DEV_DATA.empleados || []).find(e => e.codEmpleado === Number(codEmpleado))) || {};
+  } else {
+    const res = await fetch(
+      `https://pharm-api-production.up.railway.app/api/Empleados/${codEmpleado}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!res.ok) {
+      alert("No se pudo cargar el empleado.");
+      return;
+    }
+    empleado = await res.json();
   }
-  const empleado = await res.json();
 
   // Rellenar campos
   document.getElementById("nomEmpleado").value = empleado.nomEmpleado ?? "";
@@ -283,19 +305,52 @@ async function enviarDataEmpleado(method, codEmpleado = null) {
     codSucursal: document.getElementById("codSucursal").value,
   };
 
-  let url = "https://pharm-api-production.up.railway.app/api/Empleados";
-  if (method === "PUT" && codEmpleado != null) {
-    url += `/${codEmpleado}`;
-  }
+  // URL de la API comentada para desarrollo local
+  // let url = "https://pharm-api-production.up.railway.app/api/Empleados";
+  // if (method === "PUT" && codEmpleado != null) {
+  //   url += `/${codEmpleado}`;
+  // }
+  const url = "_dev_stub_url_"; // placeholder (no se hace la petición en dev)
 
-  const res = await fetch(url, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  let res;
+  if (typeof window !== 'undefined' && window.DEV) {
+    // Simular creación/actualización en memoria (DEV_DATA)
+    const empleados = (window.DEV_DATA && window.DEV_DATA.empleados) || [];
+    if (method === "POST") {
+      // Generar nuevo id simple
+      const maxId = empleados.reduce((m, it) => Math.max(m, Number(it.codEmpleado || 0)), 0);
+      const nuevo = Object.assign({ codEmpleado: maxId + 1 }, payload);
+      // Añadir nombres derivados para mostrar en tabla
+      nuevo.nomEmpleado = payload.nomEmpleado || "";
+      nuevo.apeEmpleado = payload.apeEmpleado || "";
+      nuevo.nomSucursal = (window.DEV_DATA.sucursales.find(s => s.codSucursal == payload.codSucursal) || {}).nomSucursal || "";
+      nuevo.tipoEmpleado = (window.DEV_DATA.tiposEmpleado.find(t => t.codTipoEmpleado == payload.codTipoEmpleado) || {}).tipo || "";
+      empleados.push(nuevo);
+      res = { ok: true, status: 200 };
+    } else if (method === "PUT" && codEmpleado != null) {
+      const idx = empleados.findIndex(e => Number(e.codEmpleado) === Number(codEmpleado));
+      if (idx >= 0) {
+        const updated = Object.assign({}, empleados[idx], payload);
+        updated.nomEmpleado = payload.nomEmpleado || empleados[idx].nomEmpleado;
+        updated.apeEmpleado = payload.apeEmpleado || empleados[idx].apeEmpleado;
+        updated.nomSucursal = (window.DEV_DATA.sucursales.find(s => s.codSucursal == payload.codSucursal) || {}).nomSucursal || empleados[idx].nomSucursal || "";
+        updated.tipoEmpleado = (window.DEV_DATA.tiposEmpleado.find(t => t.codTipoEmpleado == payload.codTipoEmpleado) || {}).tipo || empleados[idx].tipoEmpleado || "";
+        empleados[idx] = updated;
+        res = { ok: true, status: 200 };
+      } else {
+        res = { ok: false, status: 404, text: async () => "No encontrado" };
+      }
+    }
+  } else {
+    res = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  }
 
   if (res.ok) {
     alert(`Empleado ${method === "POST" ? "creado" : "actualizado"} correctamente.`);
@@ -313,6 +368,21 @@ async function enviarDataEmpleado(method, codEmpleado = null) {
 async function eliminarEmpleado(codEmpleado) {
   if (!confirm("¿Eliminar el empleado seleccionado?")) return;
   const token = await obtenerToken();
+  if (typeof window !== 'undefined' && window.DEV) {
+    const empleados = (window.DEV_DATA && window.DEV_DATA.empleados) || [];
+    const idx = empleados.findIndex(e => Number(e.codEmpleado) === Number(codEmpleado));
+    if (idx >= 0) {
+      empleados.splice(idx, 1);
+      alert("Se eliminó el empleado correctamente.");
+      await cargarYRenderizarEmpleados();
+      return;
+    } else {
+      alert("No se encontró el empleado a eliminar.");
+      return;
+    }
+  }
+
+  // Si no estamos en DEV, llamar al backend real
   const res = await fetch(`https://pharm-api-production.up.railway.app/api/Empleados/${codEmpleado}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
@@ -325,3 +395,5 @@ async function eliminarEmpleado(codEmpleado) {
     alert("No se pudo eliminar: " + txt);
   }
 }
+
+} // end disabled wrapper

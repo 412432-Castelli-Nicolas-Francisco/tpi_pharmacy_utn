@@ -1,0 +1,111 @@
+// Temporarily disabled for local front-end work.
+// To re-enable: remove the surrounding `if (false) { ... }` wrapper or restore from `backups/js/Pages/Home/home.js`.
+if (false) {
+// Inicializar la lógica de los botones de login y registro directamente aquí
+setTimeout(() => {
+  const container = modalContainer.querySelector(".container");
+  const registerBtn = modalContainer.querySelector(".register-btn");
+  const loginBtn = modalContainer.querySelector(".login-btn");
+  if (container && registerBtn && loginBtn) {
+    registerBtn.onclick = function () {
+      container.classList.add("active");
+      const registerForm = container.querySelector(".form-box.register");
+      if (registerForm) {
+        registerForm.style.visibility = "";
+        registerForm.style.display = "";
+      }
+    };
+    loginBtn.onclick = function () {
+      container.classList.remove("active");
+    };
+  }
+}, 50); // Espera breve para asegurar que el DOM esté listo
+document
+  .getElementById("btn-iniciar-sesion")
+  .addEventListener("click", function () {
+    const fetchUrl = "../../Pages/Login/login.html";
+    fetch(fetchUrl)
+      .then((response) => response.text())
+      .then((html) => {
+        // Extraer solo el contenido del <body> de login.html
+        const bodyContent = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+        const modalContainer = document.getElementById("modal-container");
+
+        // Inyectar solo la card del login, sin fondo blanco extra ni botón X
+        // Inyectar solo la card del login, sin fondo blanco extra ni botón X
+        // Además, ocultar el formulario de registro con un estilo inline para evitar el bug visual inicial
+        let loginHtml = bodyContent ? bodyContent[1] : html;
+        // Ocultar el form-box.register con un estilo inline
+        loginHtml = loginHtml.replace(
+          /(<div[^>]*class=["'][^"']*form-box register[^"']*["'][^>]*)(>)/,
+          '$1 style="visibility:hidden"$2'
+        );
+        modalContainer.innerHTML = `
+			<div class="modal-overlay" style="
+				position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+				background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+				${loginHtml}
+			</div>
+		`;
+
+        // Resolver rutas relativas del HTML recuperado para recurso base
+        const basePath = fetchUrl.substring(0, fetchUrl.lastIndexOf("/") + 1); // e.g. ../../Pages/Login/
+        const baseResolved = new URL(basePath, window.location.href).href;
+
+        // Extraer y añadir <link rel="stylesheet"> del HTML recuperado (si los hay)
+        const linkMatches =
+          html.match(/<link[^>]*rel=["']stylesheet["'][^>]*>/gi) || [];
+        linkMatches.forEach((linkHtml) => {
+          const hrefMatch = linkHtml.match(/href=["']([^"']+)["']/i);
+          if (hrefMatch && hrefMatch[1]) {
+            const href = hrefMatch[1];
+            try {
+              const resolvedHref = new URL(href, baseResolved).href;
+              if (!document.querySelector(`link[href="${resolvedHref}"]`)) {
+                const linkEl = document.createElement("link");
+                linkEl.rel = "stylesheet";
+                linkEl.href = resolvedHref;
+                document.head.appendChild(linkEl);
+              }
+            } catch (e) {
+              // en caso de paths inválidos, ignorar
+            }
+          }
+        });
+
+        // No cargar login.js dinámicamente, inicializar la lógica aquí
+        setTimeout(() => {
+          const container = modalContainer.querySelector(".container");
+          const registerBtn = modalContainer.querySelector(".register-btn");
+          const loginBtn = modalContainer.querySelector(".login-btn");
+          if (container && registerBtn && loginBtn) {
+            registerBtn.onclick = function () {
+              container.classList.add("active");
+              const registerForm =
+                container.querySelector(".form-box.register");
+              if (registerForm) {
+                registerForm.style.visibility = "";
+                registerForm.style.display = "";
+              }
+            };
+            loginBtn.onclick = function () {
+              container.classList.remove("active");
+            };
+          }
+        }, 50);
+
+        // Cerrar modal al hacer click fuera de la card/modal (overlay)
+        const overlay = modalContainer.querySelector(".modal-overlay");
+        if (overlay) {
+          overlay.addEventListener("click", function (e) {
+            // Solo cerrar si el click es directamente en el overlay, no en la card/login
+            if (e.target === overlay) {
+              modalContainer.innerHTML = "";
+            }
+          });
+        }
+      });
+  });
+
+} // end disabled wrapper
+

@@ -1,3 +1,6 @@
+// Temporarily disabled for local front-end work.
+// To re-enable: remove the surrounding `if (false) { ... }` wrapper or restore from `backups/js/Pages/Employees/employees.js`.
+if (false) {
 document.addEventListener("DOMContentLoaded", init);
 
 async function obtenerToken() {
@@ -14,14 +17,20 @@ async function obtenerToken() {
 
 async function init() {
     const token = await obtenerToken();
-    const request = await fetch("https://pharm-api-production.up.railway.app/api/Empleados",
-        {
-            headers: {
-                "Authorization": `Bearer ${token}`
+    // Obtener datos: usar DEV_DATA cuando estemos en modo desarrollo
+    let data;
+    if (typeof window !== 'undefined' && window.DEV) {
+        data = (window.DEV_DATA && window.DEV_DATA.empleados) || [];
+    } else {
+        const request = await fetch("https://pharm-api-production.up.railway.app/api/Empleados",
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
             }
-        }
-    )
-    const data = await request.json();
+        )
+        data = await request.json();
+    }
 
     try {
         console.log("Empleado:", data);
@@ -51,20 +60,29 @@ async function init() {
     document.getElementById("btnCrearEmpleado").addEventListener("click", crearEmpleado);
 }
 
+} // end disabled wrapper
+
 async function cargarSelects() {
     const token = await obtenerToken();
     // Lanzar las tres requests en paralelo para que una lenta no bloquee a las otras
     const headers = { headers: { "Authorization": `Bearer ${token}` } };
 
-    const tiposEmpleadoFetch = fetch("https://pharm-api-production.up.railway.app/api/empleados/tipos-empleado", headers).then(r => r.json());
-    const tiposDocumentoFetch = fetch("https://pharm-api-production.up.railway.app/api/empleados/tipos-documento", headers).then(r => r.json());
-    const sucursalesFetch = fetch("https://pharm-api-production.up.railway.app/api/Sucursales", headers).then(r => r.json());
+    // Obtener selects: usar datos de ejemplo en DEV
+    let tipoEmpleadoData, tipoDocumentoData, sucursalesData;
+    if (typeof window !== 'undefined' && window.DEV) {
+        tipoEmpleadoData = (window.DEV_DATA && window.DEV_DATA.tiposEmpleado) || [];
+        tipoDocumentoData = (window.DEV_DATA && window.DEV_DATA.tiposDocumento) || [];
+        sucursalesData = (window.DEV_DATA && window.DEV_DATA.sucursales) || [];
+    } else {
+        const tiposEmpleadoFetch = fetch("https://pharm-api-production.up.railway.app/api/empleados/tipos-empleado", headers).then(r => r.json());
+        const tiposDocumentoFetch = fetch("https://pharm-api-production.up.railway.app/api/empleados/tipos-documento", headers).then(r => r.json());
+        const sucursalesFetch = fetch("https://pharm-api-production.up.railway.app/api/Sucursales", headers).then(r => r.json());
 
-    const [tipoEmpleadoData, tipoDocumentoData, sucursalesData] = await Promise.all([
-        tiposEmpleadoFetch,
-        tiposDocumentoFetch,
-        sucursalesFetch
-    ]);
+        const res = await Promise.all([tiposEmpleadoFetch, tiposDocumentoFetch, sucursalesFetch]);
+        tipoEmpleadoData = res[0];
+        tipoDocumentoData = res[1];
+        sucursalesData = res[2];
+    }
 
     // Rellenar los selects (si existen en el DOM)
     const tipoEmpleadoSelect = document.getElementById("codTipoEmpleado");
@@ -153,6 +171,9 @@ function obtenerFormEmpleado(btnText) {
 async function obtenerEmpleadoPorId(codEmpleado) {
     try {
         const token = await obtenerToken();
+        if (typeof window !== 'undefined' && window.DEV) {
+            return (window.DEV_DATA && (window.DEV_DATA.empleados || []).find(e => Number(e.codEmpleado) === Number(codEmpleado))) || {};
+        }
         const response = await fetch(`https://pharm-api-production.up.railway.app/api/Empleados/${codEmpleado}`,
             {
                 headers: {
@@ -210,6 +231,20 @@ async function eliminarEmpleado(codEmpleado) {
     try {
         const token = await obtenerToken();
 
+        if (typeof window !== 'undefined' && window.DEV) {
+            const empleados = (window.DEV_DATA && window.DEV_DATA.empleados) || [];
+            const idx = empleados.findIndex(e => Number(e.codEmpleado) === Number(codEmpleado));
+            if (idx >= 0) {
+                empleados.splice(idx, 1);
+                alert("Se elimino el empleado correctamente.");
+                window.location.reload();
+                return;
+            } else {
+                alert("Empleado no encontrado en datos de desarrollo.");
+                return;
+            }
+        }
+
         const response = await fetch(`https://pharm-api-production.up.railway.app/api/Empleados/${codEmpleado}`, {
             method: "DELETE",
             headers: {
@@ -240,24 +275,62 @@ async function enviarDataEmpleado(e, method, codEmpleado = null) {
 
         const token = await obtenerToken();
         const modal = document.getElementById("modal-container");
+
+        // Construir payload
+        const payload = {
+            nomEmpleado: modal.querySelector("#nomEmpleado").value,
+            apeEmpleado: modal.querySelector("#apeEmpleado").value,
+            nroTel: modal.querySelector("#nroTel").value,
+            calle: modal.querySelector("#calle").value,
+            altura: modal.querySelector("#altura").value,
+            email: modal.querySelector("#email").value,
+            fechaIngreso: modal.querySelector("#fechaIngreso").value,
+            codTipoEmpleado: modal.querySelector("#codTipoEmpleado").value,
+            codTipoDocumento: modal.querySelector("#codTipoDocumento").value,
+            codSucursal: modal.querySelector("#codSucursal").value
+        };
+
+        // Si estamos en DEV, modificar window.DEV_DATA en memoria
+        if (typeof window !== 'undefined' && window.DEV) {
+            const empleados = (window.DEV_DATA && window.DEV_DATA.empleados) || [];
+            if (method === "POST") {
+                const maxId = empleados.reduce((m, it) => Math.max(m, Number(it.codEmpleado || 0)), 0);
+                const nuevo = Object.assign({ codEmpleado: maxId + 1 }, payload);
+                nuevo.nomEmpleado = payload.nomEmpleado || "";
+                nuevo.apeEmpleado = payload.apeEmpleado || "";
+                nuevo.nomSucursal = (window.DEV_DATA.sucursales.find(s => s.codSucursal == payload.codSucursal) || {}).nomSucursal || "";
+                nuevo.tipoEmpleado = (window.DEV_DATA.tiposEmpleado.find(t => t.codTipoEmpleado == payload.codTipoEmpleado) || {}).tipo || "";
+                empleados.push(nuevo);
+                alert("Empleado creado correctamente. (dev)");
+                window.location.reload();
+                return;
+            } else if (method === "PUT" && codEmpleado != null) {
+                const idx = empleados.findIndex(e => Number(e.codEmpleado) === Number(codEmpleado));
+                if (idx >= 0) {
+                    const updated = Object.assign({}, empleados[idx], payload);
+                    updated.nomEmpleado = payload.nomEmpleado || empleados[idx].nomEmpleado;
+                    updated.apeEmpleado = payload.apeEmpleado || empleados[idx].apeEmpleado;
+                    updated.nomSucursal = (window.DEV_DATA.sucursales.find(s => s.codSucursal == payload.codSucursal) || {}).nomSucursal || empleados[idx].nomSucursal || "";
+                    updated.tipoEmpleado = (window.DEV_DATA.tiposEmpleado.find(t => t.codTipoEmpleado == payload.codTipoEmpleado) || {}).tipo || empleados[idx].tipoEmpleado || "";
+                    empleados[idx] = updated;
+                    alert("Empleado actualizado correctamente. (dev)");
+                    window.location.reload();
+                    return;
+                } else {
+                    alert("Empleado no encontrado en datos de desarrollo.");
+                    return;
+                }
+            }
+        }
+
+        // Si no estamos en DEV, llamar al backend real
         const response = await fetch(url, {
             method: method,
             headers: {
                 "Authorization": `Bearer ${token}`,
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                nomEmpleado: modal.querySelector("#nomEmpleado").value,
-                apeEmpleado: modal.querySelector("#apeEmpleado").value,
-                nroTel: modal.querySelector("#nroTel").value,
-                calle: modal.querySelector("#calle").value,
-                altura: modal.querySelector("#altura").value,
-                email: modal.querySelector("#email").value,
-                fechaIngreso: modal.querySelector("#fechaIngreso").value,
-                codTipoEmpleado: modal.querySelector("#codTipoEmpleado").value,
-                codTipoDocumento: modal.querySelector("#codTipoDocumento").value,
-                codSucursal: modal.querySelector("#codSucursal").value
-            })
+            body: JSON.stringify(payload)
         });
         if (response.ok) {
             alert(`Empleado ${method === "POST" ? "creado" : "actualizado"} correctamente.`);
