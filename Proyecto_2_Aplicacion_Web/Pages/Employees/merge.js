@@ -1,6 +1,5 @@
 // Temporarily disabled for local front-end work.
-// To re-enable: remove the surrounding `if (false) { ... }` wrapper or restore from `backups/js/Pages/Employees/merge.js`.
-if (false) {
+// Archivo activado: lógica para controlar modal y renderizado de empleados.
 // merge.js - Lógica unificada para employee.html
 // Combina lo mejor de employees.js y employee-ui.js
 
@@ -128,9 +127,45 @@ async function abrirModalCrear() {
     form.dataset.modo = "create";
     delete form.dataset.id;
     document.getElementById("modal-title").textContent = "Registrar Empleado";
-    document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear Empleado';
+    document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear';
     await cargarSelects();
     setMaxFechaIngreso();
+    abrirModal();
+}
+
+async function abrirModalEditar(codEmpleado) {
+    const form = document.getElementById("employeeForm");
+    if (!form) return;
+    form.reset();
+    form.dataset.modo = "edit";
+    form.dataset.id = String(codEmpleado);
+    document.getElementById("modal-title").textContent = "Editar Empleado";
+    document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Guardar';
+    await cargarSelects();
+    setMaxFechaIngreso();
+
+    let empleado = null;
+    if (OFFLINE_MODE) {
+        empleado = MOCK_EMPLEADOS.find(e => Number(e.codEmpleado) === Number(codEmpleado));
+    } else {
+        // En modo online aquí iría la petición para obtener empleado por id
+        empleado = null;
+    }
+
+    if (empleado) {
+        const setIf = (id, value) => { const el = document.getElementById(id); if (el) el.value = value ?? ""; };
+        setIf('nomEmpleado', empleado.nomEmpleado);
+        setIf('apeEmpleado', empleado.apeEmpleado);
+        setIf('nroTel', empleado.nroTel);
+        setIf('email', empleado.email);
+        setIf('calle', empleado.calle);
+        setIf('altura', empleado.altura);
+        setIf('fechaIngreso', (empleado.fechaIngreso || '').toString().split('T')[0] || '');
+        setIf('codTipoEmpleado', empleado.codTipoEmpleado ?? '');
+        setIf('codTipoDocumento', empleado.codTipoDocumento ?? '');
+        setIf('codSucursal', empleado.codSucursal ?? '');
+    }
+
     abrirModal();
 }
 
@@ -139,9 +174,93 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnAbrir = document.getElementById("btn-nueva-venta");
     const btnCerrar = document.getElementById("close-modal");
     const btnCancelar = document.getElementById("cancel-modal");
-    btnAbrir.addEventListener("click", abrirModalCrear);
-    btnCerrar.addEventListener("click", cerrarModal);
-    btnCancelar.addEventListener("click", cerrarModal);
+    if (btnAbrir) btnAbrir.addEventListener("click", abrirModalCrear);
+    if (btnCerrar) btnCerrar.addEventListener("click", cerrarModal);
+    if (btnCancelar) btnCancelar.addEventListener("click", cerrarModal);
+    // Delegación para botones de la tabla (Editar / Eliminar)
+    const tbody = document.getElementById('tabla-ventas-body');
+    if (tbody) {
+        tbody.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.btn-editar, .btn-eliminar');
+            if (!btn) return;
+            const id = btn.getAttribute('data-id');
+            if (!id) return;
+            if (btn.classList.contains('btn-editar')) {
+                abrirModalEditar(Number(id));
+            } else if (btn.classList.contains('btn-eliminar')) {
+                // Mostrar confirmación modal en lugar de window.confirm
+                const confirmed = await showConfirm('¿Eliminar el empleado seleccionado?');
+                if (!confirmed) return;
+                // comportamiento simple de eliminación en modo offline
+                if (OFFLINE_MODE) {
+                    const idx = MOCK_EMPLEADOS.findIndex(x => Number(x.codEmpleado) === Number(id));
+                    if (idx >= 0) {
+                        MOCK_EMPLEADOS.splice(idx, 1);
+                        cargarYRenderizarEmpleados();
+                    }
+                } else {
+                    // en producción: llamar API de eliminación
+                    // fetch(`https://api/.../Empleados/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })...
+                }
+            }
+        });
+    }
 });
 
-} // end disabled wrapper
+// Confirm modal helpers
+function openConfirmModal(message) {
+    const modal = document.getElementById('modal-confirm');
+    const msg = document.getElementById('confirm-message');
+    if (!modal || !msg) return;
+    msg.textContent = message;
+    modal.style.display = 'flex';
+    void modal.offsetWidth;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    // focus primary action
+    const ok = document.getElementById('confirm-ok');
+    if (ok) ok.focus();
+}
+
+function closeConfirmModal() {
+    const modal = document.getElementById('modal-confirm');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    setTimeout(() => { modal.style.display = 'none'; }, 160);
+}
+
+function showConfirm(message) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById('modal-confirm');
+        const btnOk = document.getElementById('confirm-ok');
+        const btnCancel = document.getElementById('confirm-cancel');
+        const btnClose = document.getElementById('confirm-close');
+        if (!modal || !btnOk || !btnCancel) {
+            resolve(window.confirm(message));
+            return;
+        }
+
+        function cleanup() {
+            btnOk.removeEventListener('click', onOk);
+            btnCancel.removeEventListener('click', onCancel);
+            if (btnClose) btnClose.removeEventListener('click', onCancel);
+            document.removeEventListener('keydown', onKey);
+            closeConfirmModal();
+        }
+
+        function onOk() { cleanup(); resolve(true); }
+        function onCancel() { cleanup(); resolve(false); }
+        function onKey(e) {
+            if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
+            if (e.key === 'Enter') { e.preventDefault(); onOk(); }
+        }
+
+        btnOk.addEventListener('click', onOk);
+        btnCancel.addEventListener('click', onCancel);
+        if (btnClose) btnClose.addEventListener('click', onCancel);
+        document.addEventListener('keydown', onKey);
+
+        openConfirmModal(message);
+    });
+}

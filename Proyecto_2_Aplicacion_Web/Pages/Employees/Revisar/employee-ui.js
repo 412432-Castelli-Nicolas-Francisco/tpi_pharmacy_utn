@@ -226,7 +226,7 @@ async function abrirModalCrear() {
 
   // Título y botón
   document.getElementById("modal-title").textContent = "Registrar Empleado";
-  document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear Empleado';
+  document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear';
 
   await cargarSelects();
   setMaxFechaIngreso();
@@ -241,7 +241,7 @@ async function abrirModalEditar(codEmpleado) {
   form.dataset.id = String(codEmpleado);
 
   document.getElementById("modal-title").textContent = "Editar Empleado";
-  document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Guardar Cambios';
+  document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Guardar';
 
   await cargarSelects();
 
