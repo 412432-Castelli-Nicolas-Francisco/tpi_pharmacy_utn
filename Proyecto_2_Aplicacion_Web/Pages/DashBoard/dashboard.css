@@ -1,6 +1,10 @@
 /* ============================================
    DASHBOARD - ESTILOS ESPECÍFICOS
    ============================================ */
+.main{
+    height: calc(100% - 70px);
+}
+
 
 /* Cards Grid - LAYOUT 2x2 BALANCEADO */
 .cards {

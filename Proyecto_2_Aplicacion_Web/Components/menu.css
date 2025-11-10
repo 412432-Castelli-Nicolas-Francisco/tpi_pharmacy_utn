@@ -1,0 +1,750 @@
+/* ============================================
+   VARIABLES
+   ============================================ */
+:root {
+    --primary-color: #299b63;
+    --primary-dark: #1f7a4d;
+    --primary-light: #e8f5ef;
+    /* Tamaños unificados para fecha/hora del topbar */
+    --datetime-time-size: 1rem; /* aumentado ligeramente */
+    --datetime-date-size: 0.85rem; /* aumentado ligeramente */
+    --sidebar-width: 260px;
+    --sidebar-collapsed: 70px;
+    --topbar-height: 70px;
+    --transition-speed: 0.3s;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+    --panel-bg: rgba(160, 160, 160, 0.94);
+    /* Espacio entre topbar (fijo) y el contenido interno del main
+       Ajustable desde una variable global. */
+    --main-top-gap: 40px;
+}
+
+/* Fuente global para mantener tipografía consistente en todas las páginas */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ============================================
+   TOPBAR - Barra Superior
+   ============================================ */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--topbar-height);
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    gap: 1rem;
+    z-index: 1000;
+    box-shadow: var(--shadow-sm);
+    transition: padding-left var(--transition-speed);
+    justify-content: space-between; /* left / center / right */
+}
+
+.topbar .menu-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.topbar .menu-toggle:hover {
+    background: var(--primary-light);
+}
+
+.topbar .menu-toggle span {
+    width: 24px;
+    height: 2px;
+    background: #374151;
+    border-radius: 2px;
+    transition: all 0.3s;
+}
+
+.topbar .menu-toggle.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.topbar .menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.topbar .menu-toggle.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(6px, -6px);
+}
+
+.topbar .logo h2 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.datetime-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    /* Center horizontally inside the topbar */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.5rem 1rem;
+    background: var(--primary-light);
+    border-radius: 8px;
+    z-index: 1001;
+}
+
+/* Mantener la información de usuario siempre a la derecha */
+.user-info {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 1002; /* por encima del datetime si fuera necesario */
+}
+
+.datetime-icon {
+    color: var(--primary-color);
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+}
+
+.datetime-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.time-display {
+    font-size: var(--datetime-time-size) !important;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1;
+    /* Usar números tabulares para evitar cambios de ancho al actualizar segundos */
+    font-variant-numeric: tabular-nums;
+}
+
+.date-display {
+    font-size: var(--datetime-date-size) !important;
+    color: #6b7280;
+    line-height: 1;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.user-name {
+    color: #374151;
+    font-size: 0.95rem;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--primary-light);
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ============================================
+   SIDEBAR - Menú Lateral
+   ============================================ */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--topbar-height);
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    overflow-y: hidden;
+    overflow-x: hidden;
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+    transition: width var(--transition-speed), transform var(--transition-speed);
+    z-index: 999;
+    box-shadow: var(--shadow-sm);
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 0; /* hide scrollbar for WebKit-based browsers */
+    height: 0;
+    background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: transparent;
+}
+
+.sidebar-collapse-toggle {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 32px;
+    height: 32px;
+    background: var(--primary-light);
+    border: none;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--primary-color);
+    z-index: 10;
+}
+
+.sidebar-collapse-toggle:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.sidebar-collapse-toggle .material-symbols-rounded {
+    font-size: 20px;
+    transition: transform var(--transition-speed);
+}
+
+.sidebar.collapsed .sidebar-collapse-toggle .material-symbols-rounded {
+    transform: rotate(180deg);
+}
+
+.sidebar-nav {
+    /* Asegurar layout en columna y que ocupe toda la altura disponible
+       para que .secondary-nav con margin-top: auto quede pegado al fondo. */
+    display: flex;
+    flex-direction: column;
+    padding: 3.5rem 0 1rem;
+    height: calc(100vh - var(--topbar-height)); /* garantizar altura útil */
+    box-sizing: border-box;
+}
+
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.primary-nav {
+    flex: 1;
+    padding: 0 0.75rem;
+}
+
+.secondary-nav {
+    border-top: 1px solid #e5e7eb;
+    padding: 0.75rem;
+    margin-top: auto;
+}
+
+.nav-item {
+    margin-bottom: 0.25rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #4b5563;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+}
+
+.nav-link:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.nav-link.active {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.nav-link.active .link-icon {
+    color: #fff;
+}
+
+.link-icon {
+    font-size: 1.25rem;
+    color: #6b7280;
+    transition: color 0.2s;
+    min-width: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-link:hover .link-icon {
+    color: var(--primary-color);
+}
+
+.nav-link.active:hover .link-icon {
+    color: #fff;
+}
+
+.nav-label {
+    white-space: nowrap;
+    transition: opacity var(--transition-speed);
+}
+
+.dropdown-icon {
+    margin-left: auto;
+    font-size: 20px;
+    transition: transform 0.2s;
+}
+
+.dropdown-toggle[aria-expanded="true"] .dropdown-icon {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.dropdown-container.open .dropdown-menu {
+    max-height: 300px;
+}
+
+.dropdown-link {
+    padding: 0.625rem 1rem 0.625rem 3rem;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.dropdown-link span {
+    position: relative;
+}
+
+.dropdown-link span::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #9ca3af;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.dropdown-link:hover span::before,
+.dropdown-link.active span::before {
+    background: var(--primary-color);
+    transform: translateY(-50%) scale(1.3);
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity var(--transition-speed);
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* ============================================
+   SIDEBAR COLAPSADO
+   ============================================ */
+/* El comportamiento de "colapsado" fue removido: el sidebar será fijo en desktop.
+   Se añaden reglas responsive para móvil (menu hamburguesa). */
+
+/* Mostrar el toggle (hamburguesa) en pantallas pequeñas */
+@media (max-width: 768px) {
+    .topbar .menu-toggle {
+        display: flex;
+    }
+
+    /* Ocultar el sidebar por defecto en móvil, abrir con la clase .mobile-open */
+    .sidebar {
+        transform: translateX(-110%);
+        width: var(--sidebar-width);
+        top: var(--topbar-height);
+        transition: transform var(--transition-speed);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        overflow-y: auto;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    /* Cuando el sidebar está oculto no mostrar scrollbar del body */
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    /* Mostrar overlay cuando activo (ya existe la clase .active en .sidebar-overlay) */
+    .sidebar-overlay {
+        display: block;
+    }
+}
+
+/* En desktop el sidebar permanece fijo y totalmente visible */
+@media (min-width: 769px) {
+    .topbar .menu-toggle {
+        display: none;
+    }
+
+    .sidebar {
+        transform: none;
+        width: var(--sidebar-width);
+        overflow-y: auto;
+    }
+
+    .sidebar-overlay {
+        display: none !important;
+        opacity: 0;
+    }
+}
+
+/* ==================================================
+   Compatibilidad: neutralizar selectores .collapsed
+   (en caso de que queden reglas repetidas en el fichero)
+   ==================================================*/
+.sidebar.collapsed {
+    width: var(--sidebar-width) !important;
+    transform: none !important;
+}
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .dropdown-icon {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.sidebar.collapsed .dropdown-menu {
+    display: block !important;
+    max-height: none !important;
+}
+.sidebar.collapsed .nav-link {
+    justify-content: flex-start !important;
+    padding: 0.75rem 1rem !important;
+}
+/* Asegurar que el main (contenido) conserve el margen correcto */
+.sidebar.collapsed ~ .main,
+.sidebar.collapsed + .main,
+.sidebar:not(.collapsed) ~ .main {
+    margin-left: var(--sidebar-width) !important;
+}
+
+.sidebar.collapsed .sidebar-collapse-toggle {
+    right: 50%;
+    transform: translateX(50%);
+}
+
+/* Mejoras visuales para iconos cuando el sidebar está colapsado */
+.sidebar.collapsed .nav-link {
+    gap: 0; /* quitar espacio entre icono y texto (texto oculto) */
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+.sidebar.collapsed .link-icon {
+    min-width: 0;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+/* Asegurar que el icono interno no tenga márgenes que desplacen el contenido */
+.sidebar.collapsed .link-icon > * {
+    margin: 0;
+}
+
+/* Si hay iconos activos, darles un estilo más compacto en collapsed */
+.sidebar.collapsed .nav-link.active {
+    padding: 0.5rem;
+}
+
+
+/* ============================================
+   RESPONSIVE - TABLET
+   ============================================ */
+@media (max-width: 1024px) {
+    /* Keep datetime visible and centered on tablet sizes */
+
+    .topbar .logo h2 {
+        font-size: 1.25rem;
+    }
+
+    .sidebar {
+        width: 240px;
+    }
+
+    :root {
+        --sidebar-width: 240px;
+    }
+}
+
+/* ============================================
+   RESPONSIVE - MOBILE
+   ============================================ */
+@media (max-width: 768px) {
+    .topbar {
+        padding: 0 1rem;
+        gap: 1rem;
+    }
+
+    .topbar .menu-toggle {
+        display: flex;
+    }
+
+    .topbar .logo h2 {
+        font-size: 1.1rem;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .user-info {
+        right: 0.75rem;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .sidebar-collapse-toggle {
+        display: none;
+    }
+
+    .sidebar-nav {
+        padding-top: 1rem;
+    }
+
+    /* Make datetime compact on small screens to avoid overlap */
+    .datetime-container {
+        padding: 0.3rem 0.6rem;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 769px) {
+    .topbar {
+        height: 60px;
+        padding: 0 0.75rem;
+    }
+
+    .topbar .logo h2 {
+        font-size: 1rem;
+    }
+
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root {
+        --topbar-height: 60px;
+    }
+
+    /* Ocultar completamente la caja de fecha/hora en pantallas <= 769px (móvil/tablet) */
+    .datetime-container { display: none !important; }
+}
+
+/* ============================================
+    LAYOUT HELPERS - evitar que el main quede detrás
+    ============================================ */
+.container .main {
+     /* Separar del topbar (fijo) y del sidebar (fijo)
+         Movemos la separación extra al padding-top para que el
+         background de `.main` llegue hasta el topbar y no se vea
+         una franja del fondo del body/containter entre ambos. */
+     margin-top: var(--topbar-height);
+    padding-top: var(--main-top-gap); /* espacio visual entre topbar y contenido interno */
+     margin-left: var(--sidebar-width);
+     margin-right: 24px; /* espacio a la derecha para respirar */
+     transition: margin-left var(--transition-speed), margin-top var(--transition-speed);
+}
+
+/* Limitar el ancho del contenido dentro del main y centrarlo
+   para que no se vea demasiado extendido en pantallas grandes. */
+.container .main > * {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Asegurar que el contenido interno del header (titulo/hero) coincida
+   con el ancho del resto de secciones como .academic-info */
+.container .main .page-header .header-content,
+.container .main .consultas-header {
+    max-width: 1200px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+}
+
+/* Asegurar que el encabezado (hero/title) también quede contenido y alineado
+   igual que el resto del contenido cuando el sidebar está expandido. */
+.sidebar:not(.collapsed) ~ .main .page-header,
+.sidebar:not(.collapsed) ~ .main .consultas-header {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Regla con mayor prioridad para asegurar que el header quede contenido
+   incluso si la página define reglas que pudieran sobrescribirlo. */
+.sidebar:not(.collapsed) ~ .main > .page-header {
+    max-width: 1200px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 48px !important; /* espacio extra desde el sidebar */
+    padding-right: 24px !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+    .sidebar:not(.collapsed) ~ .main .page-header,
+    .sidebar:not(.collapsed) ~ .main .consultas-header {
+        max-width: 100%;
+        padding-left: 12px;
+        padding-right: 12px;
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+
+/* Cuando el sidebar está colapsado reducir el margen izquierdo */
+.sidebar.collapsed ~ .main,
+.sidebar.collapsed + .main {
+    margin-left: var(--sidebar-collapsed);
+}
+
+/* En móvil no dejar margen por la sidebar (off-canvas) */
+@media (max-width: 768px) {
+    .container .main {
+        margin-left: 0;
+    }
+}
+
+/* ==================================================
+   Forzar estilos en estado collapsed con alta prioridad
+   ================================================== */
+/* Estas reglas usan !important para sobrescribir estilos
+   de hojas de página que se cargan después (p.ej. informe.css)
+   y asegurar que los iconos queden centrados y consistentes. */
+.sidebar.collapsed .nav-link {
+    justify-content: center !important;
+    padding: 0.5rem !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.sidebar.collapsed .nav-link .nav-label {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+.sidebar.collapsed .nav-link .link-icon {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+    border-radius: 8px !important;
+}
+
+.sidebar.collapsed .link-icon > * {
+    margin: 0 !important;
+}
+
+.sidebar.collapsed .dropdown-icon {
+    display: none !important;
+}
+
+/* ==================================================
+   Forzar estilos globales del menú para asegurar
+   consistencia entre páginas (override páginas específicas)
+   ================================================== */
+.topbar {
+    background: #fff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.logo h2 {
+    color: var(--primary-color) !important;
+}
+
+.sidebar {
+    background: #fff !important;
+    border-right: 1px solid #e5e7eb !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.sidebar .nav-link {
+    color: #4b5563 !important;
+    background: transparent !important;
+}
+
+.sidebar .nav-link.active {
+    background: var(--primary-color) !important;
+    color: #fff !important;
+}
+

@@ -540,14 +540,17 @@ tbody tr.deleted {
 }
 
 /* ============================================
-   MODAL DE DETALLES
+   MODAL / OVERLAY - regla unificada
    ============================================ */
+/* El overlay debe cubrir TODO el viewport y mostrarse cuando tenga la clase .is-open.
+   Usamos position:fixed + inset:0 para evitar problemas si el overlay está dentro de
+   un contenedor transformado o con overflow. */
 .modal-overlay {
     position: fixed;
-    inset: 0; /* top:0 left:0 right:0 bottom:0 */
-    width: 100vw;
-    height: 100vh;
-    padding: 32px 24px; /* un poco de respiración en pantallas pequeñas */
+    inset: 0; /* top:0; right:0; bottom:0; left:0 */
+    width: 100%;
+    height: 100%;
+    padding: 32px 24px; /* espacio en pantallas pequeñas */
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(4px);
     z-index: 9999;
@@ -556,43 +559,35 @@ tbody tr.deleted {
     align-items: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 140ms ease;
+    transition: opacity 180ms ease;
 }
 
-@keyframes fadeInOverlay {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+/* Mostrar overlay y permitir interacciones cuando tenga is-open */
+.modal-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
 }
 
-.modal-content.detalle-venta {
-    width: 90vw;
-    max-width: 1000px;
+@keyframes modalAppear {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.modal-content {
+    width: clamp(340px, 64vw, 840px);
+    max-height: 92vh; /* Más alto para pantallas grandes */
+    min-height: 60vh; /* Altura mínima para pantallas pequeñas */
     height: auto;
-    max-height: 85vh;
+    margin: auto;
     background-color: #fff;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
+    transition: transform 180ms cubic-bezier(.4,0,.2,1), opacity 180ms cubic-bezier(.4,0,.2,1);
+    will-change: transform, opacity;
     border-radius: 20px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     animation: modalAppear 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes modalAppear {
-    from {
-        opacity: 0;
-        transform: scale(0.9);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
 }
 
 .table-header-detalles {
@@ -690,22 +685,18 @@ tbody tr.deleted {
     }
 }
 
- .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
 
-.modal-content {
-    width: clamp(320px, 60vw, 720px);
-    max-height: 85vh;
-    margin: auto;
-    background-color: #fff;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
-    border-radius: 20px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    transform: translateY(14px) scale(.96);
-    opacity: 0;
-    transition: transform 160ms cubic-bezier(.4,0,.2,1), opacity 160ms cubic-bezier(.4,0,.2,1);
-    will-change: transform, opacity;
+.modal-footer .button {
+    min-width: 150px;
+    height: 44px; /* altura consistente para alineación visual y touch targets */
+    padding: 0 20px; /* quitar padding vertical, usar height para controlar tamaño */
+    border-radius: 10px;
+    font-size: 15px;
+    display: inline-flex; /* asegurar centrado vertical y horizontal */
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1;
 }
 
 .modal-overlay.is-open .modal-content { transform: translateY(0) scale(1); opacity: 1; }
@@ -714,7 +705,7 @@ tbody tr.deleted {
 
 .modal-header {
     background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-    padding: 24px 32px;
+    padding: 18px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -729,30 +720,120 @@ tbody tr.deleted {
 }
 
 .modal-close {
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
-    color: white;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+    background: transparent; /* más discreto */
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.95);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px; /* leve esquina en vez de círculo */
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s ease;
-    font-size: 20px;
+    transition: all 180ms ease;
+    font-size: 18px;
+    backdrop-filter: blur(2px);
+}
+.modal-footer .button i,
+.modal-close i,
+.button i {
+    font-size: 16px;
+    line-height: 1;
+    display: inline-block;
+    vertical-align: middle;
 }
 
+/* Si el texto sigue pareciendo descentrado por el icono, aseguramos margen consistente */
+.modal-footer .button i { margin-right: 8px; }
+.modal-close i { margin: 0; }
+
 .modal-close:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: rotate(90deg);
+    background: rgba(255,255,255,0.06);
+    transform: scale(1.05) rotate(0deg);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
 }
 
 .modal-body {
-    flex: 1;
-    padding: 32px;
+    flex: 1 1 auto;
+    padding: 28px 36px;
     overflow-y: auto;
-    background: #f8f9fa;
+    background: linear-gradient(180deg, #fbfdfb 0%, #f8f9fa 100%);
+}
+
+/* Confirm modal specific styles */
+.confirm-content {
+    width: clamp(260px, 36vw, 420px); /* más compacto */
+    max-width: 420px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.22);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Eliminar la min-height heredada de .modal-content para el confirm modal */
+.confirm-content {
+    min-height: auto !important;
+    height: auto !important;
+    max-height: 80vh; /* proteger contra pantallas muy pequeñas */
+}
+
+.confirm-content .modal-header {
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #f7fafc 0%, #f1f3f5 100%);
+    color: #111827;
+}
+
+.confirm-content .modal-header h3 { font-size: 18px; margin: 0; }
+
+/* Confirm header with icon */
+.confirm-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.confirm-icon {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffb547 0%, #ff7a5a 100%); /* alerta naranja */
+    color: #fff;
+    font-size: 16px;
+}
+
+.confirm-content .modal-body {
+    padding: 14px 18px; /* menos espacio en blanco */
+    color: #374151;
+    font-size: 14px;
+    min-height: 56px; /* altura reducida pero suficiente */
+}
+
+.confirm-content .modal-footer {
+    padding: 10px 14px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #eef2f6;
+}
+
+.confirm-content #confirm-ok {
+    background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+    color: #fff;
+    min-width: 96px; /* ligeramente más pequeño */
+    padding: 8px 14px;
+}
+
+.confirm-content #confirm-cancel {
+    background: linear-gradient(135deg, #f1f3f5 0%, #e6e9ec 100%);
+    color: #2d3748;
+    border: 1px solid #e2e8f0;
+    min-width: 88px;
+    padding: 8px 12px;
 }
 
 .modal-body::-webkit-scrollbar {
@@ -825,12 +906,43 @@ tbody tr.deleted {
 }
 
 .modal-footer {
-    padding: 20px 32px;
+    padding: 18px 28px;
     background: white;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #e9eef2;
     display: flex;
-    justify-content: flex-end;
-    gap: 12px;
+    justify-content: flex-end; /* Alinear a la derecha: convención primaria a la derecha */
+    gap: 12px; /* espacio reducido, más estándar */
+}
+
+/* Botones del footer: más amplios y con contraste */
+.modal-footer .button {
+    min-width: 150px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+/* Cancel: estilo neutral (no usar rojo para 'Cancelar') */
+.modal-footer #cancel-modal,
+.modal-footer .button-cancel {
+    background: linear-gradient(135deg, #f1f3f5 0%, #e6e9ec 100%);
+    color: #2d3748;
+    box-shadow: 0 2px 8px rgba(16,24,32,0.06);
+    border: 1px solid #e2e8f0;
+}
+
+.modal-footer #cancel-modal:hover,
+.modal-footer .button-cancel:hover {
+    background: linear-gradient(135deg, #e9ecef 0%, #dfe3e6 100%);
+}
+
+/* Submit/Guardar: más destacado y a la derecha visual (aunque centrados en contenedor) */
+.modal-footer #btnSubmit,
+.modal-footer .button-primary {
+    min-width: 170px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 700;
 }
 
 .button-secondary {

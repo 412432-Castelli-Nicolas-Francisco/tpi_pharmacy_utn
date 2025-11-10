@@ -1,3 +1,5 @@
+// Chart doughnut para clientes por obras sociales.
+// Ejecutar al cargar el DOM. Comprueba existencia de canvas y Chart.js.
 document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('doughnut');
     if (!canvas) {
@@ -8,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error('Chart.js no está cargado. Asegúrate de incluir el script de Chart.js antes de este archivo.');
       return;
     }
-  
+
     const ctx = canvas.getContext('2d');
     // Crear el gráfico con la misma configuración que ya tienes
     var myChart = new Chart(ctx, {
