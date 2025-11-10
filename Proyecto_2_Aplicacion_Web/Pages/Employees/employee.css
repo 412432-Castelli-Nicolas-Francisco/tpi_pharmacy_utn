@@ -569,7 +569,7 @@ tbody tr.deleted {
     }
 }
 
-.modal-content.detalle-venta {
+.modal-content {
     width: 90vw;
     max-width: 1000px;
     height: auto;

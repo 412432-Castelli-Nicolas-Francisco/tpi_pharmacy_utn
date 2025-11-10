@@ -1,18 +1,25 @@
-// Temporarily disabled for local front-end work.
-// To re-enable: remove the surrounding `if (false) { ... }` wrapper or restore from `backups/js/Pages/Informe/informe.js`.
-if (false) {
+// Script para la página Informe (habilitado).
+// Nota: anteriormente estaba envuelto en `if (false)` para trabajo local; se ha reactivado
 // Actualizar fecha y hora
         function actualizarDateTime() {
-            const now = new Date();
-            
-            const horas = String(now.getHours()).padStart(2, '0');
-            const minutos = String(now.getMinutes()).padStart(2, '0');
-            const segundos = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('time-display').textContent = `${horas}:${minutos}:${segundos}`;
-            
-            const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const fechaFormateada = now.toLocaleDateString('es-ES', opciones);
-            document.getElementById('date-display').textContent = fechaFormateada;
+            try {
+                const now = new Date();
+
+                const horas = String(now.getHours()).padStart(2, '0');
+                const minutos = String(now.getMinutes()).padStart(2, '0');
+                const segundos = String(now.getSeconds()).padStart(2, '0');
+                const timeEl = document.getElementById('time-display');
+                const dateEl = document.getElementById('date-display');
+
+                if (timeEl) timeEl.textContent = `${horas}:${minutos}:${segundos}`;
+
+                const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const fechaFormateada = now.toLocaleDateString('es-ES', opciones);
+                if (dateEl) dateEl.textContent = fechaFormateada;
+            } catch (err) {
+                // No bloquear la ejecución de otros scripts si falla esta parte
+                console.warn('advertencia: actualizarDateTime falló', err);
+            }
         }
         
         setInterval(actualizarDateTime, 1000);
@@ -185,4 +192,47 @@ if (false) {
             });
         });
 
-    } // end disabled wrapper
+    // end informe script
+
+// Validación: impedir seleccionar fechas mayores al día de hoy en los datepickers del Informe
+(function() {
+    const dateIds = ['fechaInicio1','fechaFin1','fechaInicio4','fechaFin4','fechaInicio5','fechaFin5'];
+
+    // Obtener la fecha local en formato YYYY-MM-DD (evita usar toISOString() que usa UTC)
+    function getLocalDateISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    const today = getLocalDateISO();
+
+    function validateNotFuture(input) {
+        if (!input) return;
+        if (!input.value) {
+            input.setCustomValidity('');
+            return;
+        }
+        if (input.value > today) {
+            input.setCustomValidity('La fecha no puede ser mayor al día de hoy');
+            // show message to user
+            input.reportValidity();
+        } else {
+            input.setCustomValidity('');
+        }
+    }
+
+    dateIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        // establecer max para evitar seleccionar días futuros desde el datepicker
+        el.max = today;
+        // validar al cambiar o al ingresar texto
+        el.addEventListener('input', () => validateNotFuture(el));
+        el.addEventListener('change', () => validateNotFuture(el));
+        // validar al cargar la página (en caso de valores pre-llenados)
+        validateNotFuture(el);
+    });
+})();
