@@ -1,29 +1,8 @@
 // Script para la página Informe (habilitado).
 // Nota: anteriormente estaba envuelto en `if (false)` para trabajo local; se ha reactivado
-// Actualizar fecha y hora
-        function actualizarDateTime() {
-            try {
-                const now = new Date();
-
-                const horas = String(now.getHours()).padStart(2, '0');
-                const minutos = String(now.getMinutes()).padStart(2, '0');
-                const segundos = String(now.getSeconds()).padStart(2, '0');
-                const timeEl = document.getElementById('time-display');
-                const dateEl = document.getElementById('date-display');
-
-                if (timeEl) timeEl.textContent = `${horas}:${minutos}:${segundos}`;
-
-                const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-                const fechaFormateada = now.toLocaleDateString('es-ES', opciones);
-                if (dateEl) dateEl.textContent = fechaFormateada;
-            } catch (err) {
-                // No bloquear la ejecución de otros scripts si falla esta parte
-                console.warn('advertencia: actualizarDateTime falló', err);
-            }
-        }
-        
-        setInterval(actualizarDateTime, 1000);
-        actualizarDateTime();
+        // Nota: la actualización global de fecha/hora la maneja `Components/menu.js`.
+        // Se elimina la lógica local aquí para evitar conflictos de formato y escrituras duplicadas
+        // (esto previene el efecto de "Noviembre De 2025" causado por formatos distintos).
 
         // Manejo del selector de consultas
         document.getElementById('tipoConsulta').addEventListener('change', function(e) {

@@ -13,7 +13,6 @@
         const sidebar = document.querySelector('.sidebar');
         const menuToggle = document.querySelector('.menu-toggle');
         const sidebarOverlay = document.querySelector('.sidebar-overlay');
-        const collapseToggle = document.querySelector('.sidebar-collapse-toggle');
         const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
         const navLinks = document.querySelectorAll('.nav-link');
 
@@ -50,13 +49,22 @@
             const timeDisplay = document.getElementById('time-display');
             const dateDisplay = document.getElementById('date-display');
             
-            if (timeDisplay) timeDisplay.textContent = timeString;
-            if (dateDisplay) dateDisplay.textContent = dateString;
+            // Solo escribir en el DOM si el contenido cambió — reduce repaints y "ticks"
+            if (timeDisplay && timeDisplay.textContent !== timeString) {
+                timeDisplay.textContent = timeString;
+            }
+
+            // La fecha cambia solo una vez al día; evitar reescrituras innecesarias cada segundo
+            if (dateDisplay && dateDisplay.textContent !== dateString) {
+                dateDisplay.textContent = dateString;
+            }
         }
 
-        // Actualizar cada segundo
-        updateDateTime();
-        setInterval(updateDateTime, 1000);
+    // Actualizar cada segundo
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    // Marcar globalmente que el menú maneja la fecha/hora para evitar duplicados
+    try { window.__menuHandlesDateTime = true; } catch (e) { /* ignore */ }
 
         // ============================================
         // MENÚ MÓVIL
@@ -66,7 +74,10 @@
                 sidebar.classList.toggle('mobile-open');
                 sidebarOverlay.classList.toggle('active');
                 menuToggle.classList.toggle('active');
-                document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
+                // Mantener aria-expanded en el botón para accesibilidad
+                const isOpen = sidebar.classList.contains('mobile-open');
+                document.body.style.overflow = isOpen ? 'hidden' : '';
+                if (menuToggle) menuToggle.setAttribute('aria-expanded', String(isOpen));
             }
         }
 
@@ -76,6 +87,7 @@
                 sidebarOverlay.classList.remove('active');
                 menuToggle.classList.remove('active');
                 document.body.style.overflow = '';
+                if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
             }
         }
 
@@ -90,40 +102,8 @@
         // ============================================
         // SIDEBAR COLAPSO (DESKTOP)
         // ============================================
-        function toggleSidebarCollapse() {
-            if (window.innerWidth > 768) {
-                sidebar.classList.toggle('collapsed');
-                
-                // Guardar estado en localStorage
-                const isCollapsed = sidebar.classList.contains('collapsed');
-                localStorage.setItem('sidebarCollapsed', isCollapsed);
-                
-                // Cerrar dropdowns al colapsar
-                if (isCollapsed) {
-                    document.querySelectorAll('.dropdown-container').forEach(container => {
-                        container.classList.remove('open');
-                        const toggle = container.querySelector('.dropdown-toggle');
-                        if (toggle) toggle.setAttribute('aria-expanded', 'false');
-                    });
-                }
-            }
-        }
-
-        if (collapseToggle) {
-            collapseToggle.addEventListener('click', toggleSidebarCollapse);
-        }
-
-        // Restaurar estado del sidebar desde localStorage
-        function restoreSidebarState() {
-            if (window.innerWidth > 768) {
-                const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
-                if (isCollapsed) {
-                    sidebar.classList.add('collapsed');
-                }
-            }
-        }
-
-        restoreSidebarState();
+        // El comportamiento de colapsado fue removido: el sidebar será siempre fijo en desktop.
+        // Se eliminó la persistencia en localStorage y el toggle de colapso.
 
         // ============================================
         // DROPDOWNS
@@ -131,10 +111,7 @@
         function toggleDropdown(e) {
             e.preventDefault();
             
-            // No permitir dropdowns en sidebar colapsado
-            if (sidebar.classList.contains('collapsed')) {
-                return;
-            }
+            // Abrir/cerrar dropdowns (no hay comportamiento de colapso)
 
             const container = this.closest('.dropdown-container');
             const isOpen = container.classList.contains('open');
@@ -175,7 +152,7 @@
                     
                     // Si está dentro de un dropdown, abrirlo
                     const dropdownContainer = link.closest('.dropdown-container');
-                    if (dropdownContainer && !sidebar.classList.contains('collapsed')) {
+                    if (dropdownContainer) {
                         dropdownContainer.classList.add('open');
                         const toggle = dropdownContainer.querySelector('.dropdown-toggle');
                         if (toggle) toggle.setAttribute('aria-expanded', 'true');
@@ -224,9 +201,8 @@
                 // Cerrar menú móvil si se cambia a desktop
                 if (window.innerWidth > 768) {
                     closeMobileMenu();
-                    restoreSidebarState();
                 } else {
-                    // En móvil, remover clase collapsed
+                    // En móvil, asegurar que no haya estado de colapso residual
                     sidebar.classList.remove('collapsed');
                 }
             }, 250);

@@ -5,6 +5,9 @@
     --primary-color: #299b63;
     --primary-dark: #1f7a4d;
     --primary-light: #e8f5ef;
+    /* Tamaños unificados para fecha/hora del topbar */
+    --datetime-time-size: 1rem; /* aumentado ligeramente */
+    --datetime-date-size: 0.85rem; /* aumentado ligeramente */
     --sidebar-width: 260px;
     --sidebar-collapsed: 70px;
     --topbar-height: 70px;
@@ -13,6 +16,9 @@
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
     --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
     --panel-bg: rgba(160, 160, 160, 0.94);
+    /* Espacio entre topbar (fijo) y el contenido interno del main
+       Ajustable desde una variable global. */
+    --main-top-gap: 40px;
 }
 
 /* Fuente global para mantener tipografía consistente en todas las páginas */
@@ -35,11 +41,12 @@ body {
     border-bottom: 1px solid #e5e7eb;
     display: flex;
     align-items: center;
-    padding: 0 1.5rem;
-    gap: 1.5rem;
+    padding: 0 1rem;
+    gap: 1rem;
     z-index: 1000;
     box-shadow: var(--shadow-sm);
     transition: padding-left var(--transition-speed);
+    justify-content: space-between; /* left / center / right */
 }
 
 .topbar .menu-toggle {
@@ -127,14 +134,16 @@ body {
 }
 
 .time-display {
-    font-size: 0.95rem;
+    font-size: var(--datetime-time-size) !important;
     font-weight: 600;
     color: #1f2937;
     line-height: 1;
+    /* Usar números tabulares para evitar cambios de ancho al actualizar segundos */
+    font-variant-numeric: tabular-nums;
 }
 
 .date-display {
-    font-size: 0.75rem;
+    font-size: var(--datetime-date-size) !important;
     color: #6b7280;
     line-height: 1;
 }
@@ -175,28 +184,23 @@ body {
     width: var(--sidebar-width);
     background: #fff;
     border-right: 1px solid #e5e7eb;
-    overflow-y: auto;
+    overflow-y: hidden;
     overflow-x: hidden;
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
     transition: width var(--transition-speed), transform var(--transition-speed);
     z-index: 999;
     box-shadow: var(--shadow-sm);
 }
 
 .sidebar::-webkit-scrollbar {
-    width: 6px;
-}
-
-.sidebar::-webkit-scrollbar-track {
+    width: 0; /* hide scrollbar for WebKit-based browsers */
+    height: 0;
     background: transparent;
 }
 
 .sidebar::-webkit-scrollbar-thumb {
-    background: #d1d5db;
-    border-radius: 3px;
-}
-
-.sidebar::-webkit-scrollbar-thumb:hover {
-    background: #9ca3af;
+    background: transparent;
 }
 
 .sidebar-collapse-toggle {
@@ -345,10 +349,6 @@ body {
 
 .dropdown-link span::before {
     content: "";
-    position: absolute;
-    left: -1.25rem;
-    top: 50%;
-    transform: translateY(-50%);
     width: 6px;
     height: 6px;
     background: #9ca3af;
@@ -383,23 +383,84 @@ body {
 /* ============================================
    SIDEBAR COLAPSADO
    ============================================ */
-.sidebar.collapsed {
-    width: var(--sidebar-collapsed);
+/* El comportamiento de "colapsado" fue removido: el sidebar será fijo en desktop.
+   Se añaden reglas responsive para móvil (menu hamburguesa). */
+
+/* Mostrar el toggle (hamburguesa) en pantallas pequeñas */
+@media (max-width: 768px) {
+    .topbar .menu-toggle {
+        display: flex;
+    }
+
+    /* Ocultar el sidebar por defecto en móvil, abrir con la clase .mobile-open */
+    .sidebar {
+        transform: translateX(-110%);
+        width: var(--sidebar-width);
+        top: var(--topbar-height);
+        transition: transform var(--transition-speed);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        overflow-y: auto;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    /* Cuando el sidebar está oculto no mostrar scrollbar del body */
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    /* Mostrar overlay cuando activo (ya existe la clase .active en .sidebar-overlay) */
+    .sidebar-overlay {
+        display: block;
+    }
 }
 
+/* En desktop el sidebar permanece fijo y totalmente visible */
+@media (min-width: 769px) {
+    .topbar .menu-toggle {
+        display: none;
+    }
+
+    .sidebar {
+        transform: none;
+        width: var(--sidebar-width);
+        overflow-y: auto;
+    }
+
+    .sidebar-overlay {
+        display: none !important;
+        opacity: 0;
+    }
+}
+
+/* ==================================================
+   Compatibilidad: neutralizar selectores .collapsed
+   (en caso de que queden reglas repetidas en el fichero)
+   ==================================================*/
+.sidebar.collapsed {
+    width: var(--sidebar-width) !important;
+    transform: none !important;
+}
 .sidebar.collapsed .nav-label,
 .sidebar.collapsed .dropdown-icon {
-    opacity: 0;
-    visibility: hidden;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
-
 .sidebar.collapsed .dropdown-menu {
-    display: none;
+    display: block !important;
+    max-height: none !important;
 }
-
 .sidebar.collapsed .nav-link {
-    justify-content: center;
-    padding: 0.75rem;
+    justify-content: flex-start !important;
+    padding: 0.75rem 1rem !important;
+}
+/* Asegurar que el main (contenido) conserve el margen correcto */
+.sidebar.collapsed ~ .main,
+.sidebar.collapsed + .main,
+.sidebar:not(.collapsed) ~ .main {
+    margin-left: var(--sidebar-width) !important;
 }
 
 .sidebar.collapsed .sidebar-collapse-toggle {
@@ -509,7 +570,7 @@ body {
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 769px) {
     .topbar {
         height: 60px;
         padding: 0 0.75rem;
@@ -527,16 +588,80 @@ body {
     :root {
         --topbar-height: 60px;
     }
+
+    /* Ocultar completamente la caja de fecha/hora en pantallas <= 769px (móvil/tablet) */
+    .datetime-container { display: none !important; }
 }
 
 /* ============================================
-   LAYOUT HELPERS - evitar que el main quede detrás
-   ============================================ */
+    LAYOUT HELPERS - evitar que el main quede detrás
+    ============================================ */
 .container .main {
-    /* Separar del topbar (fijo) y del sidebar (fijo) */
-    margin-top: var(--topbar-height);
-    margin-left: var(--sidebar-width);
-    transition: margin-left var(--transition-speed), margin-top var(--transition-speed);
+     /* Separar del topbar (fijo) y del sidebar (fijo)
+         Movemos la separación extra al padding-top para que el
+         background de `.main` llegue hasta el topbar y no se vea
+         una franja del fondo del body/containter entre ambos. */
+     margin-top: var(--topbar-height);
+    padding-top: var(--main-top-gap); /* espacio visual entre topbar y contenido interno */
+     margin-left: var(--sidebar-width);
+     margin-right: 24px; /* espacio a la derecha para respirar */
+     transition: margin-left var(--transition-speed), margin-top var(--transition-speed);
+}
+
+/* Limitar el ancho del contenido dentro del main y centrarlo
+   para que no se vea demasiado extendido en pantallas grandes. */
+.container .main > * {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Asegurar que el contenido interno del header (titulo/hero) coincida
+   con el ancho del resto de secciones como .academic-info */
+.container .main .page-header .header-content,
+.container .main .consultas-header {
+    max-width: 1200px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+}
+
+/* Asegurar que el encabezado (hero/title) también quede contenido y alineado
+   igual que el resto del contenido cuando el sidebar está expandido. */
+.sidebar:not(.collapsed) ~ .main .page-header,
+.sidebar:not(.collapsed) ~ .main .consultas-header {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* Regla con mayor prioridad para asegurar que el header quede contenido
+   incluso si la página define reglas que pudieran sobrescribirlo. */
+.sidebar:not(.collapsed) ~ .main > .page-header {
+    max-width: 1200px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 48px !important; /* espacio extra desde el sidebar */
+    padding-right: 24px !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 768px) {
+    .sidebar:not(.collapsed) ~ .main .page-header,
+    .sidebar:not(.collapsed) ~ .main .consultas-header {
+        max-width: 100%;
+        padding-left: 12px;
+        padding-right: 12px;
+        margin-left: 0;
+        margin-right: 0;
+    }
 }
 
 /* Cuando el sidebar está colapsado reducir el margen izquierdo */
