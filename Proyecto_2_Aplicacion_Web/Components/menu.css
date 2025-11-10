@@ -236,10 +236,13 @@ body {
 }
 
 .sidebar-nav {
-    padding: 3.5rem 0 1rem;
+    /* Asegurar layout en columna y que ocupe toda la altura disponible
+       para que .secondary-nav con margin-top: auto quede pegado al fondo. */
     display: flex;
     flex-direction: column;
-    min-height: calc(100% - 3.5rem);
+    padding: 3.5rem 0 1rem;
+    height: calc(100vh - var(--topbar-height)); /* garantizar altura útil */
+    box-sizing: border-box;
 }
 
 .nav-list {
