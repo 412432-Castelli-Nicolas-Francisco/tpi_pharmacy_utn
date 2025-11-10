@@ -1,7 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
 /* ============================================
-   VARIABLES DEL MENÚ
+   VARIABLES
    ============================================ */
 :root {
     --primary-color: #299b63;
@@ -14,217 +12,367 @@
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
     --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+    --panel-bg: rgba(160, 160, 160, 0.94);
 }
 
-/* ============================================
-   RESET BASE
-   ============================================ */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* Fuente global para mantener tipografía consistente en todas las páginas */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+body {
     font-family: 'Poppins', sans-serif;
 }
 
-body {
-    overflow-x: hidden;
-    background: #f8f9fa;
-}
-
 /* ============================================
-   MAIN CONTENT - Estilos base para todas las páginas
-   ============================================ */
-.main {
-    position: relative;
-    margin-left: var(--sidebar-width);
-    margin-top: var(--topbar-height);
-    min-height: calc(100vh - var(--topbar-height));
-    background: #f8f9fa;
-    padding: 40px 32px;
-    transition: margin-left var(--transition-speed) ease;
-}
-
-/* ============================================
-   TOPBAR
+   TOPBAR - Barra Superior
    ============================================ */
 .topbar {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-    width: 100%;
     height: var(--topbar-height);
-    padding: 0 30px;
-    display: grid;
-    grid-template-columns: 2fr 8fr 1fr 1fr;
-    align-items: center;
-    gap: 20px;
-    z-index: 1000;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-}
-
-/* Logo */
-.logo h2 {
-    color: var(--primary-color);
-    letter-spacing: -0.5px;
-    font-size: 26px;
-    font-weight: 700;
-}
-
-/* DateTime Container */
-.datetime-container {
-    position: relative;
-    width: 100%;
-    max-width: 450px;
-    height: 48px;
-    justify-self: center;
-    background: linear-gradient(135deg, #f8fdfb 0%, #ffffff 100%);
-    border-radius: 12px;
-    padding: 0 20px;
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
     display: flex;
     align-items: center;
-    gap: 16px;
-    box-shadow: 0 2px 8px rgba(41, 155, 99, 0.06);
-    border: 1.5px solid rgba(41, 155, 99, 0.12);
-    transition: all 0.3s ease;
+    padding: 0 1.5rem;
+    gap: 1.5rem;
+    z-index: 1000;
+    box-shadow: var(--shadow-sm);
+    transition: padding-left var(--transition-speed);
+}
+
+.topbar .menu-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.topbar .menu-toggle:hover {
+    background: var(--primary-light);
+}
+
+.topbar .menu-toggle span {
+    width: 24px;
+    height: 2px;
+    background: #374151;
+    border-radius: 2px;
+    transition: all 0.3s;
+}
+
+.topbar .menu-toggle.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.topbar .menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.topbar .menu-toggle.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(6px, -6px);
+}
+
+.topbar .logo h2 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.datetime-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    /* Center horizontally inside the topbar */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.5rem 1rem;
+    background: var(--primary-light);
+    border-radius: 8px;
+    z-index: 1001;
+}
+
+/* Mantener la información de usuario siempre a la derecha */
+.user-info {
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 1002; /* por encima del datetime si fuera necesario */
 }
 
 .datetime-icon {
-    font-size: 22px;
     color: var(--primary-color);
+    font-size: 1.25rem;
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 }
 
 .datetime-content {
-    flex: 1;
     display: flex;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .time-display {
-    font-size: 18px;
+    font-size: 0.95rem;
     font-weight: 600;
-    color: var(--primary-color);
-    letter-spacing: 0.5px;
+    color: #1f2937;
     line-height: 1;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    flex-shrink: 0;
 }
 
 .date-display {
-    font-size: 13px;
-    font-weight: 500;
-    color: #6c757d;
-    letter-spacing: 0.2px;
-    text-transform: capitalize;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 1.2;
+    font-size: 0.75rem;
+    color: #6b7280;
+    line-height: 1;
 }
 
-.datetime-content::after {
-    content: '';
-    width: 1px;
-    height: 24px;
-    background: linear-gradient(to bottom, transparent, rgba(41, 155, 99, 0.2), transparent);
-    position: absolute;
-    left: 140px;
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
 }
 
-/* User Info */
-.topbar span {
-    text-align: right;
-    color: #333;
-    font-weight: 500;
-    font-size: 15px;
+.user-name {
+    color: #374151;
+    font-size: 0.95rem;
 }
 
-.user {
-    position: relative;
-    width: 45px;
-    height: 45px;
+.user-avatar {
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.3s ease;
+    border: 2px solid var(--primary-light);
 }
 
-.user:hover {
-    transform: scale(1.05);
-}
-
-.user img {
+.user-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border: 3px solid var(--primary-light);
 }
 
 /* ============================================
-   BOTÓN HAMBURGUESA (MÓVIL)
+   SIDEBAR - Menú Lateral
    ============================================ */
-.menu-toggle {
-    display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 28px;
-    height: 22px;
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--topbar-height);
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: width var(--transition-speed), transform var(--transition-speed);
+    z-index: 999;
+    box-shadow: var(--shadow-sm);
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
     background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    z-index: 1001;
-    transition: transform 0.3s ease;
 }
 
-.menu-toggle span {
-    display: block;
-    height: 3px;
-    width: 100%;
-    background: var(--primary-color);
+.sidebar::-webkit-scrollbar-thumb {
+    background: #d1d5db;
     border-radius: 3px;
-    transition: all 0.3s ease;
 }
 
-.menu-toggle:hover span {
-    background: var(--primary-dark);
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
 }
 
-.menu-toggle.active span:nth-child(1) {
-    transform: translateY(9.5px) rotate(45deg);
+.sidebar-collapse-toggle {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 32px;
+    height: 32px;
+    background: var(--primary-light);
+    border: none;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--primary-color);
+    z-index: 10;
 }
 
-.menu-toggle.active span:nth-child(2) {
-    opacity: 0;
-    transform: translateX(-20px);
+.sidebar-collapse-toggle:hover {
+    background: var(--primary-color);
+    color: #fff;
 }
 
-.menu-toggle.active span:nth-child(3) {
-    transform: translateY(-9.5px) rotate(-45deg);
+.sidebar-collapse-toggle .material-symbols-rounded {
+    font-size: 20px;
+    transition: transform var(--transition-speed);
 }
 
-/* Overlay para menú móvil */
+.sidebar.collapsed .sidebar-collapse-toggle .material-symbols-rounded {
+    transform: rotate(180deg);
+}
+
+.sidebar-nav {
+    padding: 3.5rem 0 1rem;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100% - 3.5rem);
+}
+
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.primary-nav {
+    flex: 1;
+    padding: 0 0.75rem;
+}
+
+.secondary-nav {
+    border-top: 1px solid #e5e7eb;
+    padding: 0.75rem;
+    margin-top: auto;
+}
+
+.nav-item {
+    margin-bottom: 0.25rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #4b5563;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+}
+
+.nav-link:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.nav-link.active {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.nav-link.active .link-icon {
+    color: #fff;
+}
+
+.link-icon {
+    font-size: 1.25rem;
+    color: #6b7280;
+    transition: color 0.2s;
+    min-width: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-link:hover .link-icon {
+    color: var(--primary-color);
+}
+
+.nav-link.active:hover .link-icon {
+    color: #fff;
+}
+
+.nav-label {
+    white-space: nowrap;
+    transition: opacity var(--transition-speed);
+}
+
+.dropdown-icon {
+    margin-left: auto;
+    font-size: 20px;
+    transition: transform 0.2s;
+}
+
+.dropdown-toggle[aria-expanded="true"] .dropdown-icon {
+    transform: rotate(180deg);
+}
+
+.dropdown-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.dropdown-container.open .dropdown-menu {
+    max-height: 300px;
+}
+
+.dropdown-link {
+    padding: 0.625rem 1rem 0.625rem 3rem;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.dropdown-link span {
+    position: relative;
+}
+
+.dropdown-link span::before {
+    content: "";
+    position: absolute;
+    left: -1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background: #9ca3af;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.dropdown-link:hover span::before,
+.dropdown-link.active span::before {
+    background: var(--primary-color);
+    transform: translateY(-50%) scale(1.3);
+}
+
 .sidebar-overlay {
     display: none;
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
+    right: 0;
+    bottom: 0;
     background: rgba(0, 0, 0, 0.5);
     z-index: 998;
     opacity: 0;
-    transition: opacity 0.3s ease;
-    backdrop-filter: blur(2px);
+    transition: opacity var(--transition-speed);
 }
 
 .sidebar-overlay.active {
@@ -233,397 +381,242 @@ body {
 }
 
 /* ============================================
-   SIDEBAR
+   SIDEBAR COLAPSADO
    ============================================ */
-.sidebar {
-    position: fixed;
-    left: 0;
-    top: var(--topbar-height);
-    width: var(--sidebar-width);
-    height: calc(100vh - var(--topbar-height));
-    background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-    overflow-x: hidden;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    z-index: 999;
-    transition: all var(--transition-speed) ease;
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+.sidebar.collapsed {
+    width: var(--sidebar-collapsed);
 }
 
-.sidebar::-webkit-scrollbar {
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .dropdown-icon {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.sidebar.collapsed .dropdown-menu {
     display: none;
 }
 
-.sidebar .nav-list {
-    list-style: none;
-    padding: 16px 12px;
+.sidebar.collapsed .nav-link {
+    justify-content: center;
+    padding: 0.75rem;
+}
+
+.sidebar.collapsed .sidebar-collapse-toggle {
+    right: 50%;
+    transform: translateX(50%);
+}
+
+/* Mejoras visuales para iconos cuando el sidebar está colapsado */
+.sidebar.collapsed .nav-link {
+    gap: 0; /* quitar espacio entre icono y texto (texto oculto) */
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+.sidebar.collapsed .link-icon {
+    min-width: 0;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+/* Asegurar que el icono interno no tenga márgenes que desplacen el contenido */
+.sidebar.collapsed .link-icon > * {
     margin: 0;
 }
 
-.sidebar .primary-nav {
-    flex: 1;
-    overflow-y: auto;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+/* Si hay iconos activos, darles un estilo más compacto en collapsed */
+.sidebar.collapsed .nav-link.active {
+    padding: 0.5rem;
 }
 
-.sidebar .primary-nav::-webkit-scrollbar {
-    display: none;
-}
 
-.sidebar .secondary-nav {
-    margin-top: auto;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 16px 12px;
-}
+/* ============================================
+   RESPONSIVE - TABLET
+   ============================================ */
+@media (max-width: 1024px) {
+    /* Keep datetime visible and centered on tablet sizes */
 
-.sidebar .nav-item {
-    margin-bottom: 6px;
-}
+    .topbar .logo h2 {
+        font-size: 1.25rem;
+    }
 
-.sidebar .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    height: 52px;
-    color: rgba(255, 255, 255, 0.9);
-    text-decoration: none;
-    border-radius: 12px;
-    transition: all 0.3s ease;
-    font-weight: 500;
-    font-size: 15px;
-}
+    .sidebar {
+        width: 240px;
+    }
 
-.sidebar .nav-link:hover {
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
-    transform: translateX(4px);
-}
-
-.sidebar .nav-item.active .nav-link {
-    background: #fff;
-    color: var(--primary-color);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.sidebar .nav-link .link-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.sidebar .nav-link .nav-label {
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.sidebar .nav-link .dropdown-icon {
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.3s ease;
-    margin-left: auto;
-    opacity: 0.8;
-}
-
-/* Dropdowns */
-.sidebar .dropdown-container .dropdown-menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease;
-}
-
-.sidebar .dropdown-container.open .dropdown-menu {
-    max-height: 500px;
-    padding: 6px 0 6px 20px;
-}
-
-.sidebar .dropdown-container.open .dropdown-icon {
-    transform: rotate(180deg);
-}
-
-.sidebar .dropdown-menu .nav-link {
-    height: 44px;
-    padding: 10px 16px;
-    font-size: 14px;
-    font-weight: 400;
+    :root {
+        --sidebar-width: 240px;
+    }
 }
 
 /* ============================================
-   RESPONSIVE DESIGN
+   RESPONSIVE - MOBILE
    ============================================ */
-
-/* Laptops (max-width: 1400px) */
-@media (max-width: 1400px) {
-    .main {
-        padding: 32px 24px;
-    }
-
-    .datetime-container {
-        max-width: 400px;
-    }
-
-    .datetime-content::after {
-        left: 120px;
-    }
-}
-
-/* Tablets y pantallas medianas (max-width: 1200px) */
-@media (max-width: 1200px) {
-    .main {
-        padding: 28px 20px;
-    }
-
-    .datetime-container {
-        max-width: 380px;
-    }
-}
-
-/* Tablets pequeñas (max-width: 992px) */
-@media (max-width: 992px) {
-    :root {
-        --sidebar-collapsed: 70px;
-        --topbar-height: 65px;
-    }
-
+@media (max-width: 768px) {
     .topbar {
-        grid-template-columns: 1fr 5fr 0.5fr 1fr;
-        padding: 0 20px;
-        height: 65px;
+        padding: 0 1rem;
+        gap: 1rem;
     }
 
-    .logo h2 {
-        font-size: 22px;
+    .topbar .menu-toggle {
+        display: flex;
     }
 
-    .datetime-container {
-        max-width: 350px;
-        height: 44px;
-        padding: 0 16px;
-        gap: 12px;
+    .topbar .logo h2 {
+        font-size: 1.1rem;
     }
 
-    .datetime-icon {
-        font-size: 20px;
-    }
-
-    .time-display {
-        font-size: 16px;
-    }
-
-    .date-display {
-        font-size: 12px;
-    }
-
-    .datetime-content::after {
-        left: 105px;
-        height: 20px;
-    }
-
-    /* Sidebar colapsada */
-    .sidebar {
-        width: var(--sidebar-collapsed);
-    }
-
-    .sidebar .nav-link {
-        justify-content: center;
-        padding: 14px 0;
-        height: 52px;
-    }
-
-    .sidebar .nav-link .nav-label,
-    .sidebar .nav-link .dropdown-icon {
+    .user-name {
         display: none;
     }
 
-    .sidebar .nav-link .link-icon {
-        margin: 0;
+    .user-avatar {
+        width: 36px;
+        height: 36px;
     }
 
-    .sidebar .dropdown-menu {
-        display: none !important;
+    .user-info {
+        right: 0.75rem;
     }
 
-    /* Main ajustado para sidebar colapsada */
-    .main {
-        margin-left: var(--sidebar-collapsed);
-        padding: 24px 16px;
-    }
-
-    /* Tooltip en hover */
-    .sidebar .nav-item:hover .nav-label {
-        display: block;
-        position: absolute;
-        left: calc(var(--sidebar-collapsed) + 12px);
-        background: #fff;
-        color: var(--primary-color);
-        padding: 10px 16px;
-        border-radius: 10px;
-        white-space: nowrap;
-        box-shadow: var(--shadow-lg);
-        z-index: 10000;
-        font-weight: 600;
-    }
-}
-
-/* Móviles (max-width: 768px) */
-@media (max-width: 768px) {
-    :root {
-        --topbar-height: 60px;
-    }
-
-    .topbar {
-        grid-template-columns: auto auto 1fr auto auto;
-        gap: 10px;
-        padding: 0 16px;
-        height: 60px;
-    }
-
-    .menu-toggle {
-        display: flex;
-        order: -1;
-    }
-
-    .logo {
-        order: 0;
-    }
-
-    .logo h2 {
-        font-size: 18px;
-    }
-
-    .datetime-container {
-        order: 1;
-        max-width: 100%;
-        height: 40px;
-        padding: 0 12px;
-        gap: 10px;
-    }
-
-    .datetime-icon {
-        font-size: 18px;
-    }
-
-    .time-display {
-        font-size: 15px;
-    }
-
-    .date-display {
-        font-size: 11px;
-    }
-
-    .datetime-content::after {
-        left: 90px;
-        height: 18px;
-    }
-
-    .topbar span {
-        order: 2;
-        font-size: 13px;
-    }
-
-    .user {
-        order: 3;
-        width: 38px;
-        height: 38px;
-    }
-
-    /* Sidebar móvil */
     .sidebar {
         transform: translateX(-100%);
-        width: var(--sidebar-width);
-        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-lg);
     }
 
-    .sidebar.active {
+    .sidebar.mobile-open {
         transform: translateX(0);
     }
 
-    .sidebar .nav-link .nav-label,
-    .sidebar .nav-link .dropdown-icon {
-        display: block;
-    }
-
-    .sidebar .nav-link {
-        justify-content: flex-start;
-        padding: 14px 16px;
-    }
-
-    .sidebar .dropdown-menu {
-        display: block !important;
-    }
-
-    /* Main sin margen izquierdo en móvil */
-    .main {
-        margin-left: 0;
-        padding: 24px 16px;
-    }
-}
-
-/* Móviles pequeños (max-width: 480px) */
-@media (max-width: 480px) {
-    .topbar {
-        padding: 0 12px;
-        height: 56px;
-        gap: 8px;
-    }
-
-    .logo h2 {
-        font-size: 16px;
-    }
-
-    .datetime-container {
-        height: 38px;
-        padding: 0 10px;
-        gap: 8px;
-        border-radius: 10px;
-    }
-
-    .datetime-icon {
-        font-size: 16px;
-    }
-
-    .time-display {
-        font-size: 14px;
-        letter-spacing: 0.3px;
-    }
-
-    .date-display {
-        font-size: 10px;
-    }
-
-    .datetime-content::after {
-        left: 80px;
-        height: 16px;
-    }
-
-    .topbar span {
+    .sidebar-collapse-toggle {
         display: none;
     }
 
-    .user {
-        width: 34px;
-        height: 34px;
+    .sidebar-nav {
+        padding-top: 1rem;
     }
 
-    /* Main con menos padding en móviles pequeños */
-    .main {
-        padding: 20px 12px;
+    /* Make datetime compact on small screens to avoid overlap */
+    .datetime-container {
+        padding: 0.3rem 0.6rem;
+        gap: 0.5rem;
+        font-size: 0.85rem;
     }
 }
+
+@media (max-width: 480px) {
+    .topbar {
+        height: 60px;
+        padding: 0 0.75rem;
+    }
+
+    .topbar .logo h2 {
+        font-size: 1rem;
+    }
+
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    :root {
+        --topbar-height: 60px;
+    }
+}
+
+/* ============================================
+   LAYOUT HELPERS - evitar que el main quede detrás
+   ============================================ */
+.container .main {
+    /* Separar del topbar (fijo) y del sidebar (fijo) */
+    margin-top: var(--topbar-height);
+    margin-left: var(--sidebar-width);
+    transition: margin-left var(--transition-speed), margin-top var(--transition-speed);
+}
+
+/* Cuando el sidebar está colapsado reducir el margen izquierdo */
+.sidebar.collapsed ~ .main,
+.sidebar.collapsed + .main {
+    margin-left: var(--sidebar-collapsed);
+}
+
+/* En móvil no dejar margen por la sidebar (off-canvas) */
+@media (max-width: 768px) {
+    .container .main {
+        margin-left: 0;
+    }
+}
+
+/* ==================================================
+   Forzar estilos en estado collapsed con alta prioridad
+   ================================================== */
+/* Estas reglas usan !important para sobrescribir estilos
+   de hojas de página que se cargan después (p.ej. informe.css)
+   y asegurar que los iconos queden centrados y consistentes. */
+.sidebar.collapsed .nav-link {
+    justify-content: center !important;
+    padding: 0.5rem !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.sidebar.collapsed .nav-link .nav-label {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+.sidebar.collapsed .nav-link .link-icon {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+    border-radius: 8px !important;
+}
+
+.sidebar.collapsed .link-icon > * {
+    margin: 0 !important;
+}
+
+.sidebar.collapsed .dropdown-icon {
+    display: none !important;
+}
+
+/* ==================================================
+   Forzar estilos globales del menú para asegurar
+   consistencia entre páginas (override páginas específicas)
+   ================================================== */
+.topbar {
+    background: #fff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.logo h2 {
+    color: var(--primary-color) !important;
+}
+
+.sidebar {
+    background: #fff !important;
+    border-right: 1px solid #e5e7eb !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.sidebar .nav-link {
+    color: #4b5563 !important;
+    background: transparent !important;
+}
+
+.sidebar .nav-link.active {
+    background: var(--primary-color) !important;
+    color: #fff !important;
+}
+

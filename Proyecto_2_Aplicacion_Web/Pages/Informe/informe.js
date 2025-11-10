@@ -183,14 +183,9 @@
             window.print();
         }
 
-        // Manejo de dropdowns en sidebar
-        document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
-        toggle.addEventListener('click', function(e) {
-            e.preventDefault();
-            const parent = this.closest('.dropdown-container');
-            parent.classList.toggle('open');
-            });
-        });
+        // NOTE: El manejo de dropdowns lo realiza `Components/menu.js`.
+        // Se evita agregar handlers duplicados aquí para no interferir
+        // con el comportamiento responsive del menú.
 
     // end informe script
 

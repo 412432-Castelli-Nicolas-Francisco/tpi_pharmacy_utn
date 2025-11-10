@@ -2,6 +2,12 @@
      TOPBAR - Barra Superior
      ============================================ -->
 <div class="topbar">
+    <button class="menu-toggle" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
     <div class="logo">
         <h2>Farma System</h2>
     </div>
@@ -16,77 +22,94 @@
         </div>
     </div>
     
-    <span><strong>Admin</strong></span>
-    <div class="user">
-        <img src="../../Assets/Images/user.png" alt="Imagen de usuario">
+    <div class="user-info">
+        <span class="user-name"><strong>Admin</strong></span>
+        <div class="user-avatar">
+            <img src="../../Assets/Images/user.png" alt="Imagen de usuario">
+        </div>
     </div>
 </div>
+
+<!-- Overlay para cerrar menú en móvil -->
+<div class="sidebar-overlay"></div>
 
 <!-- ============================================
      SIDEBAR - Menú Lateral
      ============================================ -->
 <div class="sidebar">
-    <ul class="nav-list primary-nav">
-        <li class="nav-item" data-page="dashboard">
-            <a href="../Pages/DashBoard/dashboard.html" class="nav-link">
-                <i class="fas fa-th-large link-icon"></i>
-                <span class="nav-label">Dashboard</span>
-            </a>
-        </li>
+    <button class="sidebar-collapse-toggle" aria-label="Collapse sidebar">
+        <span class="material-symbols-rounded">chevron_left</span>
+    </button>
 
-        <li class="nav-item" data-page="informe">
-            <a href="../Pages/Informe/informe.html" class="nav-link">
-                <i class="fas fa-file-alt link-icon"></i>
-                <span class="nav-label">Informes</span>
-            </a>
-        </li>
+    <nav class="sidebar-nav">
+        <ul class="nav-list primary-nav">
+            <li class="nav-item" data-page="dashboard">
+                <a href="../DashBoard/dashboard.html" class="nav-link">
+                    <i class="fas fa-th-large link-icon"></i>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+            </li>
 
-        <li class="nav-item dropdown-container" data-page="ventas">
-            <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
-                <i class="fas fa-dollar-sign link-icon"></i>
-                <span class="nav-label">Ventas</span>
-                <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
-            </a>
-            <ul class="dropdown-menu">
-                <li class="nav-item">
-                    <a href="../Pages/Transaction/transaction.html" class="nav-link dropdown-link">Gestionar Ventas</a>
-                </li>
-            </ul>
-        </li>
+            <li class="nav-item" data-page="informe">
+                <a href="../Informe/informe.html" class="nav-link">
+                    <i class="fas fa-search link-icon"></i>
+                    <span class="nav-label">Consultas</span>
+                </a>
+            </li>
 
-        <li class="nav-item dropdown-container" data-page="empleados">
-            <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
-                <i class="fas fa-users link-icon"></i>
-                <span class="nav-label">Empleados</span>
-                <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
-            </a>
-            <ul class="dropdown-menu">
-                <li class="nav-item">
-                    <a href="../Pages/Employees/employee.html" class="nav-link dropdown-link">Gestionar Empleados</a>
-                </li>
-            </ul>
-        </li>
-    </ul>
+            <li class="nav-item dropdown-container" data-page="ventas">
+                <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
+                    <i class="fas fa-dollar-sign link-icon"></i>
+                    <span class="nav-label">Ventas</span>
+                    <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li class="nav-item" data-page="transaction">
+                        <a href="../Transaction/transaction.html" class="nav-link dropdown-link">
+                            <span>Gestionar Ventas</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
 
-    <ul class="nav-list secondary-nav">
-        <li class="nav-item dropdown-container" data-page="about">
-            <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
-                <i class="fas fa-question link-icon"></i>
-                <span class="nav-label">Acerca de</span>
-                <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
-            </a>
-            <ul class="dropdown-menu">
-                <li class="nav-item">
-                    <a href="../Pages/AboutUs/about.html" class="nav-link dropdown-link">Integrantes</a>
-                </li>
-            </ul>
-        </li>
+            <li class="nav-item dropdown-container" data-page="empleados">
+                <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
+                    <i class="fas fa-users link-icon"></i>
+                    <span class="nav-label">Empleados</span>
+                    <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li class="nav-item" data-page="employee">
+                        <a href="../Employees/employee.html" class="nav-link dropdown-link">
+                            <span>Gestionar Empleados</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
 
-        <li class="nav-item" data-page="logout">
-            <a href="../Pages/Home/home.html" class="nav-link">
-                <i class="fas fa-sign-out-alt link-icon"></i>
-                <span class="nav-label">Cerrar Sesión</span>
-            </a>
-        </li>
-    </ul>
+        <ul class="nav-list secondary-nav">
+            <li class="nav-item dropdown-container" data-page="about">
+                <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
+                    <i class="fas fa-question link-icon"></i>
+                    <span class="nav-label">Acerca de</span>
+                    <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li class="nav-item">
+                        <a href="../AboutUs/about.html" class="nav-link dropdown-link">
+                            <span>Integrantes</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="nav-item" data-page="logout">
+                <a href="../Home/home.html" class="nav-link">
+                    <i class="fas fa-sign-out-alt link-icon"></i>
+                    <span class="nav-label">Cerrar Sesión</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
 </div>
