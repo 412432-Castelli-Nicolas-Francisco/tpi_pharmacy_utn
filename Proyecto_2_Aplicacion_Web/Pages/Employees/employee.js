@@ -27,6 +27,15 @@ function setMaxFechaIngreso() {
 function abrirModal() {
     const modal = document.getElementById("modal-empleado");
     if (!modal) return;
+    // Mover temporalmente el overlay al <body> para evitar problemas con
+    // contenedores transformados/overflow que puedan recortar el fixed.
+    if (modal.parentElement !== document.body) {
+        // almacenar referencias para devolverlo luego
+        modal._origParent = modal.parentElement;
+        modal._nextSibling = modal.nextSibling;
+        document.body.appendChild(modal);
+    }
+
     modal.style.display = "flex";
     void modal.offsetWidth;
     modal.classList.add("is-open");
@@ -42,6 +51,20 @@ function cerrarModal() {
     modal.setAttribute("aria-hidden", "true");
     setTimeout(() => {
         modal.style.display = "none";
+        // devolver el modal a su contenedor original si lo movimos
+        if (modal._origParent) {
+            try {
+                if (modal._nextSibling && modal._nextSibling.parentElement === modal._origParent) {
+                    modal._origParent.insertBefore(modal, modal._nextSibling);
+                } else {
+                    modal._origParent.appendChild(modal);
+                }
+            } catch (e) {
+                // si algo falla, dejarlo en body (no crítico)
+            }
+            delete modal._origParent;
+            delete modal._nextSibling;
+        }
     }, 180);
 }
 
