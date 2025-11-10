@@ -156,33 +156,34 @@
             </button>
           </div>
 
-
-      </div>
+          </div>
+        </div> <!-- .modal-content -->
+      </div> <!-- #modal-empleado .modal-overlay -->
     </main>
   </div>
 
-  <script src="../../Components/menu-loader.js"></script>
-  <script src="../../Pages/Employees/merge.js"></script>
-</body>
-
-<!-- Confirm modal (global) -->
-<div class="modal-overlay" id="modal-confirm" aria-hidden="true" style="display:none;">
-  <div class="modal-content confirm-content" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-    <div class="modal-header">
-      <div class="confirm-head">
-        <i class="fas fa-exclamation-triangle confirm-icon" aria-hidden="true"></i>
-        <h3 id="confirm-title">Confirmar</h3>
+  <!-- Confirm modal (global) -->
+  <div class="modal-overlay" id="modal-confirm" aria-hidden="true" style="display:none;">
+    <div class="modal-content confirm-content" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <div class="confirm-head">
+          <i class="fas fa-exclamation-triangle confirm-icon" aria-hidden="true"></i>
+          <h3 id="confirm-title">Confirmar</h3>
+        </div>
+        <button class="modal-close" id="confirm-close" aria-label="Cerrar confirmación"><i class="fas fa-times"></i></button>
       </div>
-      <button class="modal-close" id="confirm-close" aria-label="Cerrar confirmación"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="modal-body">
-      <p id="confirm-message">¿Está seguro?</p>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="button button-secondary" id="confirm-cancel">Cancelar</button>
-      <button type="button" class="button button-danger" id="confirm-ok">Eliminar</button>
+      <div class="modal-body">
+        <p id="confirm-message">¿Está seguro?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="button button-secondary" id="confirm-cancel">Cancelar</button>
+        <button type="button" class="button button-danger" id="confirm-ok">Eliminar</button>
+      </div>
     </div>
   </div>
-</div>
+
+  <script src="../../Components/menu-loader.js"></script>
+  <script src="./employee.js"></script>
+</body>
 
 </html>
