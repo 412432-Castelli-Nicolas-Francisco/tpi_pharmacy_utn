@@ -47,7 +47,7 @@ header {
 .logo {
     font-size: 28px;
     font-weight: 700;
-    background: linear-gradient(135deg, #2ecc71 0%, #16a085 100%);
+    background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -56,20 +56,20 @@ header {
 
 .login-btn {
     padding: 12px 32px;
-    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
     color: white;
     border: none;
     border-radius: 25px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+    box-shadow: 0 4px 15px rgba(41, 155, 99, 0.3);
     font-size: 15px;
 }
 
 .login-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 25px rgba(46, 204, 113, 0.4);
+    box-shadow: 0 6px 25px rgba(41, 155, 99, 0.4);
 }
 
 /* Hero Section */
@@ -108,9 +108,9 @@ header {
     border-radius: 20px;
     font-size: 13px;
     font-weight: 600;
-    color: #16a085;
+    color: #1f7a4d;
     margin-bottom: 24px;
-    border: 1px solid rgba(46, 204, 113, 0.2);
+    border: 1px solid rgba(41, 155, 99, 0.2);
 }
 
 h1 {
@@ -123,7 +123,7 @@ h1 {
 }
 
 .gradient-text {
-    background: linear-gradient(135deg, #2ecc71 0%, #16a085 100%);
+    background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -147,8 +147,8 @@ h1 {
 .cta-secondary {
     padding: 12px 28px;
     background: white;
-    color: #2ecc71;
-    border: 2px solid #2ecc71;
+    color: #299b63;
+    border: 2px solid #299b63;
     border-radius: 30px;
     font-weight: 600;
     font-size: 15px;
@@ -160,7 +160,7 @@ h1 {
 
 .cta-primary {
     padding: 18px 40px;
-    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
     color: white;
     border: none;
     border-radius: 30px;
@@ -168,19 +168,19 @@ h1 {
     font-size: 17px;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 8px 25px rgba(46, 204, 113, 0.35);
+    box-shadow: 0 8px 25px rgba(41, 155, 99, 0.35);
 }
 
 .cta-primary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 35px rgba(46, 204, 113, 0.45);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(41, 155, 99, 0.4);
 }
 
 .cta-secondary {
     padding: 18px 40px;
     background: white;
-    color: #2ecc71;
-    border: 2px solid #2ecc71;
+    color: #299b63;
+    border: 2px solid #299b63;
     border-radius: 30px;
     font-weight: 600;
     font-size: 17px;
@@ -257,7 +257,7 @@ h1 {
 .card-icon {
     width: 40px;
     height: 40px;
-    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -316,21 +316,21 @@ h1 {
     background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(10px);
     border-radius: 16px;
-    border: 1px solid rgba(46, 204, 113, 0.15);
+    border: 1px solid rgba(41, 155, 99, 0.15);
     transition: all 0.3s ease;
     cursor: pointer;
 }
 
 .feature-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(46, 204, 113, 0.2);
-    border-color: rgba(46, 204, 113, 0.3);
+    box-shadow: 0 10px 30px rgba(41, 155, 99, 0.2);
+    border-color: rgba(41, 155, 99, 0.3);
 }
 
 .feature-icon {
     width: 45px;
     height: 45px;
-    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -385,7 +385,7 @@ h1 {
     width: 500px;
     height: 500px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(46, 204, 113, 0.08) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(41, 155, 99, 0.08) 0%, transparent 70%);
     pointer-events: none;
     z-index: -1;
 }
@@ -429,13 +429,185 @@ h1 {
     padding: 10px 18px;
     border-radius: 8px;
     border: none;
-    background: #2ecc71;
+    background: #299b63;
     color: white;
     font-weight: 600;
     cursor: pointer;
 }
 
-@media (max-width: 768px) {
+/* ==================== MEDIA QUERIES - RESPONSIVE ==================== */
+
+/* Mobile - Extra Small (320px - 480px) */
+@media (max-width: 480px) {
+    header {
+        padding: 15px 3%;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .login-btn {
+        padding: 10px 24px;
+        font-size: 13px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 15px 3% 20px;
+        margin-top: 100px;
+        min-height: auto;
+    }
+
+    .hero-content h1 {
+        font-size: 28px;
+        line-height: 1.2;
+    }
+
+    .hero-content p {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .cta-button {
+        padding: 12px 24px;
+        font-size: 14px;
+    }
+
+    .hero-image {
+        display: none;
+    }
+
+    .features {
+        padding: 30px 3%;
+    }
+
+    .features h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .feature-card {
+        padding: 20px;
+    }
+
+    .feature-card h3 {
+        font-size: 16px;
+    }
+
+    .feature-card p {
+        font-size: 13px;
+    }
+
+    .features-modal-content {
+        width: 95%;
+        padding: 16px;
+        border-radius: 8px;
+        max-height: 85vh;
+    }
+
+    .features-modal-close {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+}
+
+/* Mobile - Small (481px - 600px) */
+@media (min-width: 481px) and (max-width: 600px) {
+    header {
+        padding: 15px 4%;
+    }
+
+    .logo {
+        font-size: 24px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        padding: 15px 4% 20px;
+        margin-top: 90px;
+    }
+
+    .hero-content h1 {
+        font-size: 32px;
+    }
+
+    .hero-image {
+        display: none;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Tablet (601px - 768px) */
+@media (min-width: 601px) and (max-width: 768px) {
+    header {
+        padding: 18px 4%;
+    }
+
+    .logo {
+        font-size: 26px;
+    }
+
+    .login-btn {
+        padding: 11px 28px;
+        font-size: 14px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        padding: 20px 4% 25px;
+        margin-top: 80px;
+        min-height: calc(100vh - 56px);
+    }
+
+    .hero-content h1 {
+        font-size: 36px;
+    }
+
+    .hero-content p {
+        font-size: 15px;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .features-modal-content {
+        width: 90%;
+        padding: 16px;
+    }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    header {
+        padding: 20px 5%;
+    }
+
+    .hero {
+        gap: 50px;
+    }
+
+    .features-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
     .hero { min-height: calc(100vh - 56px); padding-top: 24px; padding-bottom: 24px; }
     .features-modal-content { width: 100%; padding: 12px; border-radius: 8px; }
 }

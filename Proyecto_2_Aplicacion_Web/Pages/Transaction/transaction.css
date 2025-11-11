@@ -31,7 +31,7 @@ main.table {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding: 20px;
+    padding: 0;
     background-color: transparent;
     animation: fadeIn 0.5s ease-out;
 }
@@ -54,14 +54,16 @@ main.table {
     flex-shrink: 0;
     width: 100%;
     background: linear-gradient(135deg, #fff 0%, #f8fdfb 100%);
-    padding: 24px 32px;
+    padding: 24px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-radius: 16px;
+    border-radius: 0;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    margin-bottom: 20px;
+    margin-bottom: 0;
     border: 1px solid rgba(41, 155, 99, 0.08);
+    border-left: none;
+    border-right: none;
     position: relative;
     overflow: hidden;
     animation: slideDown 0.6s ease-out;
@@ -195,7 +197,7 @@ main.table {
     flex: 1;
     width: 100%;
     background-color: #fff;
-    border-radius: 16px;
+    border-radius: 0;
     overflow-y: auto; /* Solo scroll vertical aquí */
     overflow-x: auto;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
@@ -265,7 +267,7 @@ table td {
 thead th {
     position: sticky;
     top: 0;
-    background: linear-gradient(180deg, #f8f9fa 0%, #f1f3f5 100%);
+    background: transparent;
     color: #495057;
     font-weight: 700;
     text-transform: uppercase;
@@ -277,11 +279,11 @@ thead th {
 }
 
 thead th:first-child {
-    border-top-left-radius: 16px;
+    border-top-left-radius: 0;
 }
 
 thead th:last-child {
-    border-top-right-radius: 16px;
+    border-top-right-radius: 0;
 }
 
 thead th:hover {
@@ -325,6 +327,14 @@ tbody tr:hover {
     cursor: pointer;
     transform: translateX(4px);
     box-shadow: -4px 0 0 var(--primary-color);
+}
+
+tbody tr:nth-child(odd) {
+    background-color: #fff;
+}
+
+tbody tr:nth-child(even) {
+    background-color: #f8fdfb;
 }
 
 tbody td {
@@ -625,6 +635,7 @@ tbody tr.deleted {
 
 @media (max-width: 768px) {
     main.table {
+        margin-left: 0 !important;
         padding: 15px;
     }
     
@@ -695,6 +706,258 @@ tbody tr.deleted {
     .action-buttons .button {
         padding: 6px 8px;
         font-size: 11px;
+    }
+}
+
+/* ==================== MEDIA QUERIES - RESPONSIVE MEJORADO ==================== */
+
+/* Mobile - Extra Small (320px - 480px) */
+@media (max-width: 480px) {
+    .container {
+        height: auto;
+    }
+
+    main.table {
+        min-height: auto;
+    }
+
+    .table-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .table-header h1 {
+        font-size: 18px;
+    }
+
+    .table-header .input {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 500px;
+    }
+
+    thead th {
+        font-size: 9px;
+        padding: 10px 6px;
+    }
+
+    tbody td {
+        font-size: 10px;
+        padding: 8px 6px;
+    }
+
+    .button {
+        padding: 6px 12px;
+        font-size: 11px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .modal-content {
+        width: 95vw;
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .modal-content.detalle-venta {
+        width: 95vw;
+        max-height: 85vh;
+    }
+
+    .table-header-detalles {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}
+
+/* Mobile - Small (481px - 600px) */
+@media (min-width: 481px) and (max-width: 600px) {
+    .table-header {
+        padding: 18px;
+    }
+
+    .table-header h1 {
+        font-size: 19px;
+    }
+
+    .table-header .input {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    thead th {
+        font-size: 10px;
+        padding: 11px 7px;
+    }
+
+    tbody td {
+        font-size: 11px;
+        padding: 9px 7px;
+    }
+
+    .button {
+        padding: 7px 14px;
+        font-size: 12px;
+    }
+
+    .modal-content {
+        width: 92vw;
+        padding: 15px;
+        font-size: 13px;
+    }
+}
+
+/* Tablet (601px - 768px) */
+@media (min-width: 601px) and (max-width: 768px) {
+    .table-header {
+        flex-direction: row;
+        padding: 20px;
+        gap: 16px;
+    }
+
+    .table-header h1 {
+        font-size: 21px;
+    }
+
+    .table-header .input {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    thead th {
+        font-size: 11px;
+        padding: 12px 8px;
+    }
+
+    tbody td {
+        font-size: 12px;
+        padding: 10px 8px;
+    }
+
+    .button {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .action-buttons .button {
+        width: auto;
+    }
+
+    .modal-content {
+        width: 88vw;
+        padding: 16px;
+        font-size: 14px;
+    }
+
+    .table-header-detalles {
+        flex-direction: row;
+        gap: 12px;
+    }
+
+    .header-actions {
+        width: auto;
+        justify-content: flex-end;
+    }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .table-header {
+        padding: 22px;
+    }
+
+    .table-header h1 {
+        font-size: 22px;
+    }
+
+    thead th {
+        font-size: 12px;
+        padding: 13px 10px;
+    }
+
+    tbody td {
+        font-size: 13px;
+        padding: 11px 10px;
+    }
+
+    .modal-content {
+        width: 85vw;
+    }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+    .table-responsive {
+        overflow-x: visible;
+    }
+
+    .modal-content {
+        width: 80vw;
+    }
+
+    .header-actions {
+        justify-content: flex-end;
+    }
+}
+
+/* Landscape en móviles */
+@media (max-width: 768px) and (orientation: landscape) {
+    main.table {
+        min-height: auto;
+    }
+
+    .table-header {
+        padding: 12px 16px;
+    }
+
+    thead th {
+        font-size: 10px;
+        padding: 10px 6px;
+    }
+
+    tbody td {
+        font-size: 10px;
+        padding: 8px 6px;
+    }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    main.table {
+        margin-left: var(--sidebar-width);
+        margin-top: var(--topbar-height);
+        padding: 20px 16px;
+    }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+    main.table {
+        margin-left: var(--sidebar-width);
+        margin-top: var(--topbar-height);
+        padding: 20px;
     }
 }
 

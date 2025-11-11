@@ -46,9 +46,19 @@
             document.getElementById('tabla-resultados').style.display = 'none';
             document.getElementById('empty-state').style.display = 'none';
             
+            // Deshabilitar select mientras carga
+            document.querySelectorAll('select').forEach(select => {
+                select.disabled = true;
+            });
+            
             // Simular consulta a base de datos
             setTimeout(() => {
                 generarResultados(tipoConsulta);
+                
+                // Habilitar select después de cargar
+                document.querySelectorAll('select').forEach(select => {
+                    select.disabled = false;
+                });
             }, 1500);
         }
 

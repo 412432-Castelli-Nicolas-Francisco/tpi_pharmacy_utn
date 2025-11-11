@@ -142,14 +142,18 @@
             navLinks.forEach(link => {
                 const href = link.getAttribute('href');
                 if (href && href.includes(currentPage)) {
-                    link.classList.add('active');
-                    
-                    // Si está dentro de un dropdown, abrirlo
+                    // Si está dentro de un dropdown, activar el PADRE (dropdown-toggle) en lugar del hijo
                     const dropdownContainer = link.closest('.dropdown-container');
                     if (dropdownContainer) {
+                        const parentToggle = dropdownContainer.querySelector('.dropdown-toggle');
+                        if (parentToggle) {
+                            parentToggle.classList.add('active');
+                        }
                         dropdownContainer.classList.add('open');
-                        const toggle = dropdownContainer.querySelector('.dropdown-toggle');
-                        if (toggle) toggle.setAttribute('aria-expanded', 'true');
+                        if (parentToggle) parentToggle.setAttribute('aria-expanded', 'true');
+                    } else {
+                        // Si no está en dropdown, activar normalmente
+                        link.classList.add('active');
                     }
                 }
             });
@@ -169,7 +173,14 @@
         // CERRAR DROPDOWNS AL HACER CLICK EN LINK
         // ============================================
         document.querySelectorAll('.dropdown-link').forEach(link => {
-            link.addEventListener('click', () => {
+            link.addEventListener('click', (e) => {
+                // Cerrar el dropdown inmediatamente
+                const dropdownContainer = link.closest('.dropdown-container');
+                if (dropdownContainer) {
+                    dropdownContainer.classList.remove('open');
+                    const toggle = dropdownContainer.querySelector('.dropdown-toggle');
+                    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+                }
                 closeMobileMenu();
             });
         });
