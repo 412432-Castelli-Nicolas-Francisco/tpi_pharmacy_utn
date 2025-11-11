@@ -27,13 +27,13 @@ body {
 .logo {
   width: 70px;
   height: 70px;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
   border-radius: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
-  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 10px 30px rgba(41, 155, 99, 0.3);
   animation: float 3s ease-in-out infinite;
 }
 
@@ -74,7 +74,7 @@ body {
   border-radius: 24px;
   padding: 40px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(41, 155, 99, 0.1);
 }
 
 .tabs {
@@ -101,7 +101,7 @@ body {
 
 .tab.active {
   background: white;
-  color: #10b981;
+  color: #299b63;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
@@ -151,9 +151,66 @@ body {
 }
 
 .form-group input:focus {
-  border-color: #10b981;
+  border-color: #299b63;
   background: white;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+  box-shadow: 0 0 0 3px rgba(41, 155, 99, 0.1);
+}
+
+/* Estados de validación */
+.form-group input.error {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.form-group input.error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.form-group input.success {
+  border-color: #299b63;
+  background: #f0fdf4;
+}
+
+.form-group input.success:focus {
+  border-color: #299b63;
+  box-shadow: 0 0 0 3px rgba(41, 155, 99, 0.15);
+}
+
+/* Mensaje de error/éxito */
+.form-message {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-message.error {
+  color: #ef4444;
+  display: flex;
+}
+
+.form-message.success {
+  color: #299b63;
+  display: flex;
+}
+
+.form-message::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.form-message.error::before {
+  background: #ef4444;
+}
+
+.form-message.success::before {
+  background: #299b63;
 }
 
 .password-toggle {
@@ -179,7 +236,7 @@ body {
 }
 
 .forgot-password a {
-  color: #10b981;
+  color: #299b63;
   font-size: 14px;
   text-decoration: none;
   font-weight: 500;
@@ -187,13 +244,13 @@ body {
 }
 
 .forgot-password a:hover {
-  color: #059669;
+  color: #1f7a4d;
 }
 
 .submit-btn {
   width: 100%;
   padding: 15px;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
   color: white;
   border: none;
   border-radius: 12px;
@@ -201,12 +258,12 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 15px rgba(41, 155, 99, 0.3);
 }
 
 .submit-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+  box-shadow: 0 6px 20px rgba(41, 155, 99, 0.4);
 }
 
 .submit-btn:active {
@@ -215,4 +272,260 @@ body {
 
 .hidden {
   display: none;
+}
+
+/* Alert/Notificación */
+.alert {
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.alert.hidden {
+  display: none;
+}
+
+.alert:not(.hidden) {
+  display: flex;
+}
+
+.alert.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.alert.success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.alert.warning {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.alert.info {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+
+.alert::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.alert.error::before {
+  background: #ef4444;
+}
+
+.alert.success::before {
+  background: #22c55e;
+}
+
+.alert.warning::before {
+  background: #eab308;
+}
+
+.alert.info::before {
+  background: #3b82f6;
+}
+
+/* ==================== MEDIA QUERIES - RESPONSIVE ==================== */
+
+/* Mobile - Extra Small (320px - 480px) */
+@media (max-width: 480px) {
+  body {
+    padding: 15px;
+  }
+
+  .container {
+    max-width: 100%;
+  }
+
+  .header {
+    margin-bottom: 30px;
+  }
+
+  .logo {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 15px;
+  }
+
+  .logo svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    font-size: 13px;
+  }
+
+  .card {
+    padding: 25px;
+    border-radius: 20px;
+  }
+
+  .tabs {
+    margin-bottom: 20px;
+    gap: 5px;
+  }
+
+  .tab {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    padding: 12px 12px 12px 40px;
+    font-size: 14px;
+  }
+
+  .input-icon {
+    left: 12px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .password-toggle {
+    right: 12px;
+  }
+
+  .password-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .forgot-password {
+    margin-bottom: 16px;
+  }
+
+  .forgot-password a {
+    font-size: 12px;
+  }
+
+  .submit-btn {
+    padding: 12px;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .alert {
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 15px;
+  }
+}
+
+/* Mobile - Small (481px - 600px) */
+@media (min-width: 481px) and (max-width: 600px) {
+  body {
+    padding: 15px;
+  }
+
+  .header {
+    margin-bottom: 35px;
+  }
+
+  .logo {
+    width: 65px;
+    height: 65px;
+    margin-bottom: 18px;
+  }
+
+  .header h1 {
+    font-size: 28px;
+    margin-bottom: 9px;
+  }
+
+  .card {
+    padding: 30px;
+  }
+
+  .form-group input {
+    padding: 13px 14px 13px 42px;
+    font-size: 14px;
+  }
+}
+
+/* Tablet (601px - 768px) */
+@media (min-width: 601px) and (max-width: 768px) {
+  .container {
+    max-width: 500px;
+  }
+
+  .header {
+    margin-bottom: 45px;
+  }
+
+  .logo {
+    width: 75px;
+    height: 75px;
+    margin-bottom: 22px;
+  }
+
+  .header h1 {
+    font-size: 30px;
+  }
+
+  .card {
+    padding: 35px;
+    border-radius: 24px;
+  }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .container {
+    max-width: 500px;
+  }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+  .container {
+    max-width: 450px;
+  }
+
+  .card {
+    padding: 40px;
+  }
 }

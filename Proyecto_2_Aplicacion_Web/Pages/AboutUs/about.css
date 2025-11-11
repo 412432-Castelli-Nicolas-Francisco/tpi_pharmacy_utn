@@ -766,6 +766,224 @@ html, body {
   }
 }
 
+/* ==================== MEDIA QUERIES - RESPONSIVE MEJORADO ==================== */
+
+/* Mobile - Extra Small (320px - 480px) */
+@media (max-width: 480px) {
+  .main.about-page {
+    padding: 16px;
+  }
+
+  .page-header {
+    max-width: 100%;
+    padding: 20px 16px;
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .header-content h1 {
+    font-size: 22px;
+  }
+
+  .header-content p {
+    font-size: 14px;
+  }
+
+  .avatar-circle {
+    width: 90px;
+    height: 90px;
+  }
+
+  .avatar-circle i {
+    font-size: 44px;
+  }
+
+  .section {
+    margin-bottom: 28px;
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .section-header h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    padding: 16px;
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .card-header h2 {
+    font-size: 16px;
+  }
+
+  .card-content h3 {
+    font-size: 16px;
+  }
+
+  .card-content p {
+    font-size: 13px;
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .tech-tags,
+  .skills {
+    gap: 8px;
+  }
+
+  .tech-tag,
+  .skill-tag {
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+}
+
+/* Mobile - Small (481px - 600px) */
+@media (min-width: 481px) and (max-width: 600px) {
+  .page-header {
+    padding: 24px 16px;
+    margin-bottom: 28px;
+  }
+
+  .header-content h1 {
+    font-size: 24px;
+  }
+
+  .section {
+    padding: 22px;
+  }
+
+  .section-header h2 {
+    font-size: 22px;
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-tags,
+  .skills {
+    gap: 10px;
+  }
+
+  .tech-tag,
+  .skill-tag {
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+}
+
+/* Tablet (601px - 768px) */
+@media (min-width: 601px) and (max-width: 768px) {
+  .main.about-page {
+    padding: 20px;
+  }
+
+  .page-header {
+    max-width: 100%;
+    padding: 32px 24px;
+    margin-bottom: 32px;
+  }
+
+  .header-content h1 {
+    font-size: 28px;
+  }
+
+  .header-content p {
+    font-size: 15px;
+  }
+
+  .section {
+    margin-bottom: 32px;
+    padding: 24px;
+  }
+
+  .section-header h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .card-header h2 {
+    font-size: 18px;
+  }
+
+  .tech-tags,
+  .skills {
+    gap: 12px;
+  }
+
+  .tech-tag,
+  .skill-tag {
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .page-header {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .section {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+  .main.about-page {
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .page-header {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .section {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 480px) {
   .header-content h1 {
     font-size: 24px;

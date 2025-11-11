@@ -104,7 +104,7 @@ async function cargarYRenderizarEmpleados() {
     });
 }
 
-async function cargarSelects() {
+function cargarSelects() {
     let tipoEmpleadoData, tipoDocumentoData, sucursalesData;
     if (OFFLINE_MODE) {
         tipoEmpleadoData = MOCK_TIPOS_EMPLEADO;
@@ -151,7 +151,7 @@ async function abrirModalCrear() {
     delete form.dataset.id;
     document.getElementById("modal-title").textContent = "Registrar Empleado";
     document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear';
-    await cargarSelects();
+    cargarSelects();
     setMaxFechaIngreso();
     abrirModal();
 }
@@ -164,7 +164,7 @@ async function abrirModalEditar(codEmpleado) {
     form.dataset.id = String(codEmpleado);
     document.getElementById("modal-title").textContent = "Editar Empleado";
     document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Guardar';
-    await cargarSelects();
+    cargarSelects();
     setMaxFechaIngreso();
 
     let empleado = null;

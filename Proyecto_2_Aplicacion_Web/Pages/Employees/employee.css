@@ -561,26 +561,33 @@ tbody tr.deleted {
     width: 100%;
     height: 100%;
     padding: 32px 24px; /* espacio en pantallas pequeñas */
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(3px);
     z-index: 9999;
     display: flex;
     justify-content: center;
     align-items: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 180ms ease;
+    transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Mostrar overlay y permitir interacciones cuando tenga is-open */
 .modal-overlay.is-open {
     opacity: 1;
     pointer-events: auto;
+    transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes modalAppear {
-    from { opacity: 0; transform: scale(0.9); }
-    to { opacity: 1; transform: scale(1); }
+    from { 
+        opacity: 0; 
+        transform: scale(0.95) translateY(-30px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: scale(1) translateY(0); 
+    }
 }
 
 .modal-content {
@@ -591,13 +598,13 @@ tbody tr.deleted {
     margin: auto;
     background-color: #fff;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
-    transition: transform 180ms cubic-bezier(.4,0,.2,1), opacity 180ms cubic-bezier(.4,0,.2,1);
+    transition: transform 150ms cubic-bezier(.4,0,.2,1), opacity 150ms cubic-bezier(.4,0,.2,1);
     will-change: transform, opacity;
     border-radius: 20px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    animation: modalAppear 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: modalAppear 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .table-header-detalles {
@@ -999,6 +1006,11 @@ tbody tr.deleted {
 }
 
 @media (max-width: 768px) {
+    main.table {
+        margin-left: 0 !important;
+        padding: 15px;
+    }
+
     .form-row {
         grid-template-columns: 1fr;
     }
@@ -1013,10 +1025,6 @@ tbody tr.deleted {
 
     .modal-footer {
         padding: 16px 24px;
-    }
-
-    main.table {
-        padding: 15px;
     }
 
     .table-header {
@@ -1086,6 +1094,238 @@ tbody tr.deleted {
     .action-buttons .button {
         padding: 6px 8px;
         font-size: 11px;
+    }
+}
+
+/* ==================== MEDIA QUERIES - RESPONSIVE MEJORADO ==================== */
+
+/* Mobile - Extra Small (320px - 480px) */
+@media (max-width: 480px) {
+    .container {
+        height: auto;
+    }
+
+    main.table {
+        min-height: auto;
+    }
+
+    .table-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .table-header h1 {
+        font-size: 18px;
+    }
+
+    .table-header .input {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 500px;
+    }
+
+    thead th {
+        font-size: 9px;
+        padding: 10px 6px;
+    }
+
+    tbody td {
+        font-size: 10px;
+        padding: 8px 6px;
+    }
+
+    .button {
+        padding: 6px 12px;
+        font-size: 11px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .action-buttons .button {
+        padding: 5px 6px;
+        font-size: 10px;
+    }
+
+    .modal-content {
+        width: 95vw;
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .modal-content.detalle-venta {
+        width: 95vw;
+        max-height: 85vh;
+    }
+
+    .table-header-detalles {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}
+
+/* Mobile - Small (481px - 600px) */
+@media (min-width: 481px) and (max-width: 600px) {
+    .table-header {
+        padding: 18px;
+    }
+
+    .table-header h1 {
+        font-size: 19px;
+    }
+
+    thead th {
+        font-size: 10px;
+        padding: 11px 7px;
+    }
+
+    tbody td {
+        font-size: 11px;
+        padding: 9px 7px;
+    }
+
+    .button {
+        padding: 7px 14px;
+        font-size: 12px;
+    }
+
+    .modal-content {
+        width: 92vw;
+        padding: 15px;
+        font-size: 13px;
+    }
+}
+
+/* Tablet (601px - 768px) */
+@media (min-width: 601px) and (max-width: 768px) {
+    .table-header {
+        padding: 20px;
+    }
+
+    .table-header h1 {
+        font-size: 21px;
+    }
+
+    .table-header .input {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    thead th {
+        font-size: 11px;
+        padding: 12px 8px;
+    }
+
+    tbody td {
+        font-size: 12px;
+        padding: 10px 8px;
+    }
+
+    .button {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .modal-content {
+        width: 88vw;
+        padding: 16px;
+        font-size: 14px;
+    }
+
+    .table-header-detalles {
+        flex-direction: row;
+        gap: 12px;
+    }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .table-header {
+        padding: 22px;
+    }
+
+    .table-header h1 {
+        font-size: 22px;
+    }
+
+    thead th {
+        font-size: 12px;
+        padding: 13px 10px;
+    }
+
+    tbody td {
+        font-size: 13px;
+        padding: 11px 10px;
+    }
+
+    .modal-content {
+        width: 85vw;
+    }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+    .table-responsive {
+        overflow-x: visible;
+    }
+
+    .modal-content {
+        width: 80vw;
+    }
+}
+
+/* Landscape en móviles */
+@media (max-width: 768px) and (orientation: landscape) {
+    main.table {
+        min-height: auto;
+    }
+
+    .table-header {
+        padding: 12px 16px;
+    }
+
+    thead th {
+        font-size: 10px;
+        padding: 10px 6px;
+    }
+
+    tbody td {
+        font-size: 10px;
+        padding: 8px 6px;
+    }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    main.table {
+        margin-left: var(--sidebar-width);
+        margin-top: var(--topbar-height);
+        padding: 20px 16px;
+    }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+    main.table {
+        margin-left: var(--sidebar-width);
+        margin-top: var(--topbar-height);
+        padding: 20px;
     }
 }
 

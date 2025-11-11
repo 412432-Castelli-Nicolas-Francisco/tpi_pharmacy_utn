@@ -167,10 +167,25 @@ function openFeaturesModal() {
   // Append cloned content (DocumentFragment or Element)
   content.appendChild(clone);
 
+  // Crear contenedor de botones
+  const buttonContainer = document.createElement('div');
+  buttonContainer.style.cssText = 'display: flex; gap: 12px; justify-content: flex-end; padding-top: 24px; border-top: 1px solid #e9ecef;';
+  
   const closeBtn = document.createElement('button');
   closeBtn.className = 'features-modal-close';
   closeBtn.textContent = 'Cerrar';
-  content.appendChild(closeBtn);
+  closeBtn.style.cssText = 'padding: 12px 24px; border: none; background: #f3f4f6; color: #374151; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s;';
+  
+  const startBtn = document.createElement('button');
+  startBtn.textContent = 'Comenzar ahora';
+  startBtn.style.cssText = 'padding: 12px 24px; border: none; background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%); color: white; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(41, 155, 99, 0.3);';
+  startBtn.onmouseover = () => startBtn.style.transform = 'translateY(-2px)';
+  startBtn.onmouseout = () => startBtn.style.transform = 'translateY(0)';
+  startBtn.onclick = () => window.location.href = '../Login/login.html';
+  
+  buttonContainer.appendChild(closeBtn);
+  buttonContainer.appendChild(startBtn);
+  content.appendChild(buttonContainer);
 
   overlay.appendChild(content);
   document.body.appendChild(overlay);
