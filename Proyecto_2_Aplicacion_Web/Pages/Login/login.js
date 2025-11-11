@@ -82,8 +82,8 @@ loginForm.addEventListener("submit", async (e) => {
 registerForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const usuario = document.getElementById("newUsuario")?.value;
-  const contraseña = document.getElementById("newContraseña")?.value;
-  const email = document.getElementById("email")?.value;
+  const contraseña = document.getElementById("registerPassword")?.value;
+  const email = document.getElementById("newEmail")?.value;
 
   if (!contraseña || contraseña.length < 3) {
     showAlert('error', 'La contraseña debe tener al menos 3 caracteres.');

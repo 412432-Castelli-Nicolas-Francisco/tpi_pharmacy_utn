@@ -100,12 +100,6 @@
         }
 
         // ============================================
-        // SIDEBAR COLAPSO (DESKTOP)
-        // ============================================
-        // El comportamiento de colapsado fue removido: el sidebar será siempre fijo en desktop.
-        // Se eliminó la persistencia en localStorage y el toggle de colapso.
-
-        // ============================================
         // DROPDOWNS
         // ============================================
         function toggleDropdown(e) {
@@ -238,6 +232,35 @@
                 }
             }
         });
+        // ============================================
+        // CARGAR NOMBRE DE USUARIO
+        // ============================================
+        const token = document.cookie
+            .split("; ")
+            .find((row) => row.startsWith("token="))
+            .split("=")[1];
+        const usernameDisplay = document.getElementById('user-name');
+        if (usernameDisplay) {
+            fetch('https://pharm-api-production.up.railway.app/api/usuarios/me', {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.username) {
+                    usernameDisplay.textContent = data.username;
+                    usernameDisplay.style.textTransform = 'capitalize';
+                    usernameDisplay.style.fontWeight = 'bold';
+                }
+            })
+            .catch(error => {
+                console.error('Error obteniendo nombre de usuario en el header:', error);
+            });
+        } else {
+            console.log('Elemento para mostrar nombre de usuario no encontrado');
+        }
         // ============================================
         // CERRAR SESION
         // ============================================
