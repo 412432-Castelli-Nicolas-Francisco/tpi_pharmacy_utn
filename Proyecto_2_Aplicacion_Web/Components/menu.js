@@ -238,6 +238,16 @@
                 }
             }
         });
+        // ============================================
+        // CERRAR SESION
+        // ============================================
+        const logoutLink = document.getElementById('logout-link');
+        if (logoutLink) {
+            logoutLink.addEventListener('click',() => {
+                alert('Cerrando sesión...');
+                document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            });
+        }
     }
 
     // Inicializar cuando el DOM esté listo
