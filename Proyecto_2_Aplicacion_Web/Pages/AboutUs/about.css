@@ -54,7 +54,7 @@ html, body {
   overflow: hidden;
   animation: slideDown 0.7s ease-out;
   /* Contener y centrar el header para que coincida con el ancho del main */
-  max-width: 1200px;
+  max-width: 100%;
   margin-left: auto;
   margin-right: auto;
   box-sizing: border-box;
@@ -943,13 +943,13 @@ html, body {
 /* Tablet - Large (769px - 1024px) */
 @media (min-width: 769px) and (max-width: 1024px) {
   .page-header {
-    max-width: 1200px;
+    max-width: 100%;
     margin-left: auto;
     margin-right: auto;
   }
 
   .section {
-    max-width: 1200px;
+    max-width: 100%;
     margin-left: auto;
     margin-right: auto;
   }
@@ -962,19 +962,19 @@ html, body {
 /* Desktop (1025px and up) */
 @media (min-width: 1025px) {
   .main.about-page {
-    max-width: 1400px;
+    max-width: 100%;
     margin-left: auto;
     margin-right: auto;
   }
 
   .page-header {
-    max-width: 1200px;
+    max-width: 100%;
     margin-left: auto;
     margin-right: auto;
   }
 
   .section {
-    max-width: 1200px;
+    max-width: 100%;
     margin-left: auto;
     margin-right: auto;
   }
