@@ -7,6 +7,11 @@ const alertEl = document.getElementById('alert');
 const loginInputs = document.querySelectorAll('#usuario, #contraseña');
 const registerInputs = document.querySelectorAll('#newUsuario, #newContraseña, #email');
 
+// Limpiar campos de login al cargar la página
+document.addEventListener('DOMContentLoaded', () => {
+  loginForm.reset();
+});
+
 // Alert helpers (accesible: role=status, aria-live=polite en el HTML)
 function showAlert(type, message, timeout = 4500) {
   if (!alertEl) {
@@ -67,6 +72,8 @@ loginForm.addEventListener("submit", async (e) => {
 
     // guardar token (ejemplo) y redirigir
     document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax`;
+    // Limpiar campos del formulario
+    loginForm.reset();
     showAlert('success', 'Inicio de sesión correcto. Redirigiendo...', 1200);
     setTimeout(() => {
       window.location.href = "../DashBoard/dashboard.html";
@@ -115,6 +122,8 @@ registerForm.addEventListener("submit", async (e) => {
     const data = await respuesta.json();
     console.log("Registro OK", data);
     showAlert('success', 'Usuario registrado con éxito. Ahora puedes iniciar sesión.', 3000);
+    // Limpiar campos del formulario
+    registerForm.reset();
     // opcional: mover a tab login
     setTimeout(() => {
       switchTab('login');
@@ -153,5 +162,13 @@ function switchTab(tab) {
 
 function togglePassword(inputId) {
     const input = document.getElementById(inputId);
-    input.type = input.type === 'password' ? 'text' : 'password';
+    const button = event.target.closest('.password-toggle');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        button.classList.add('active');
+    } else {
+        input.type = 'password';
+        button.classList.remove('active');
+    }
 }

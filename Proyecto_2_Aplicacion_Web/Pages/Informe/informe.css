@@ -341,7 +341,7 @@
 
 .results-table th {
     padding: 16px;
-    text-align: left;
+    text-align: center;
     font-weight: 600;
     color: var(--primary-dark);
     border-bottom: 2px solid var(--primary-color);
@@ -352,6 +352,7 @@
     padding: 14px 16px;
     border-bottom: 1px solid #e9ecef;
     color: #495057;
+    text-align: center;
 }
 
 .results-table tbody tr:hover {
