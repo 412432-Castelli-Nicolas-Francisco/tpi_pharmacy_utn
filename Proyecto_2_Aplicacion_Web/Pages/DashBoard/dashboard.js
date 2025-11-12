@@ -456,8 +456,8 @@ function updateDateTime() {
   const dateString = now.toLocaleDateString("es-AR", options);
 
   // Actualizar el DOM
-  document.getElementById("time-display").textContent = timeString;
-  document.getElementById("date-display").textContent = dateString;
+  //document.getElementById("time-display").textContent = timeString;
+  //document.getElementById("date-display").textContent = dateString;
 }
 
 // Actualizar inmediatamente
@@ -475,9 +475,10 @@ const token = document.cookie
    .find((row) => row.startsWith("token="))
    .split("=")[1];
 
-   
-
 document.addEventListener("DOMContentLoaded", async () => {
+  //const dashboard = new Dashboard();
+  console.log("working");
+  window.dashboard = dashboard;
   window.dashboard.mostrarSkeletons();
   try {
     const respuesta = await fetch(
@@ -552,6 +553,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // usamos este js en una paginaque no existe el nodo a donde hace referencia
     const stock = document.getElementById("stockBajo");
     if (stock) {
+      console.log("medicamentosData.length", medicamentosData.length);
       stock.innerHTML = `${medicamentosData.length}`;
     }
 
