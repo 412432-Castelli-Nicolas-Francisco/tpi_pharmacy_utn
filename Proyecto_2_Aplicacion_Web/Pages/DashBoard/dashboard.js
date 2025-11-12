@@ -112,6 +112,57 @@ class Dashboard {
   }
 
   // ============================================
+  // SKELETONS
+  // ============================================
+  mostrarSkeletons() {
+    // Ocultar datos reales
+    document.querySelectorAll(".data-item .number").forEach((item) => {
+      item.classList.add("hidden");
+    });
+
+    // Mostrar skeletons
+    document.querySelectorAll(".skeleton-item").forEach((item) => {
+      item.classList.remove("hidden");
+    });
+    // Ocultar datos de charts
+    document.querySelectorAll(".chart-data-item").forEach((item) => {
+      item.classList.add("hidden");
+      item.classList.remove("fade-in");
+    });
+
+    // Mostrar skeletons de charts
+    document.querySelectorAll(".skeleton-chart-item").forEach((item) => {
+      item.classList.remove("hidden");
+    });
+  }
+  mostrarDatos() {
+    // Ocultar skeletons
+    document.querySelectorAll(".skeleton-item").forEach((item) => {
+      item.classList.add("hidden");
+    });
+
+    // Mostrar datos reales con animación
+    document.querySelectorAll(".data-item .number").forEach((item, index) => {
+      setTimeout(() => {
+        item.classList.remove("hidden");
+        item.classList.add("fade-in");
+      }, index * 100); // Aparecen escalonados
+    });
+    // Ocultar skeletons de charts
+    document.querySelectorAll(".skeleton-chart-item").forEach((item) => {
+      item.classList.add("hidden");
+    });
+
+    // Mostrar charts reales con animación escalonada
+    // Los charts aparecen después de las cards (400ms delay base)
+    document.querySelectorAll(".chart-data-item").forEach((item, index) => {
+      setTimeout(() => {
+        item.classList.remove("hidden");
+        item.classList.add("fade-in");
+      }, 400 + index * 150); // Espera a que terminen las cards
+    });
+  }
+  // ============================================
   // DROPDOWNS
   // ============================================
   setupDropdowns() {
@@ -428,7 +479,7 @@ const token = document.cookie
   .split("=")[1];
 
 document.addEventListener("DOMContentLoaded", async () => {
-  
+  window.dashboard.mostrarSkeletons();
   try {
     const respuesta = await fetch(
       "https://pharm-api-production.up.railway.app/api/Empleados/mis-sucursales",
@@ -492,7 +543,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const medicamentosData = await medicamentos.json();
 
     console.log("medicamentos", medicamentosData);
-
     stock.innerHTML = `${medicamentosData.length}`;
 
     /////////////////////////////
@@ -512,7 +562,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const medicamentosTodosData = await medicamentosTodos.json();
 
     const hoy = new Date();
-    
+
     const treintaDiasDespues = new Date();
     treintaDiasDespues.setDate(hoy.getDate() + 30);
 
@@ -521,12 +571,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       return fechaVenc >= hoy && fechaVenc <= treintaDiasDespues;
     });
 
-    console.log("filtrados",medicamentosFiltrados.length);
-    
+    console.log("filtrados", medicamentosFiltrados.length);
+
     vencimientos.innerHTML = `${medicamentosFiltrados.length}`;
 
-    
-    
+    window.dashboard.mostrarDatos();
   } catch (error) {
     console.error("Error:", error);
   }
