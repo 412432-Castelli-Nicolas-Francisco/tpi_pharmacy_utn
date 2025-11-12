@@ -170,6 +170,79 @@
           </section>
         </div>
       </div>
+       <section>
+          <div class="modal-overlay-nuevaFactura" id="modal-empleado"  >
+            <div class="modal-content-nuevaFactura">
+                <div class="modal-header">
+                  <h2 id="modal-title">Registrar Venta</h2>
+                  <button class="modal-close" id="close-modal">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+            
+          <div class="modal-body" id="modal-body">
+            
+            <form id="facturaForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="codEmpleado">Empleado <span class="required">*</span></label>
+                  <select name="codEmpleado" id="codEmpleado"><option value=" " selected hidden disabled>Elija un Empleado...</option></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="formaPago">Forma de Pago <span class="required">*</span></label>
+                  <select name="formaPago" id="formaPago"><option value=" " selected hidden disabled>Elija una Forma de Pago...</option></select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="codCliente">Cliente<span class="required">*</span></label>
+                  <select name="codCliente" id="codCliente"><option value="" selected hidden disabled>Elija un Cliente...</option></select>
+                </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="codSucursal">Sucursal <span class="required">*</span></label>
+                  <select name="codSucursal" id="codSucursal"></select>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="button button-secondary" id="cancel-modal">
+                    <i class="fas fa-times"></i> Cancelar
+                  </button>
+                  <button type="button" form="facturaForm" class="button button-primary" id="btnSubmit">
+                    <i class="fas fa-save"></i> Crear
+                  </button>
+                </div>
+              </div>  
+            </form>
+            
+             
+          </div>
+          <form class="formDetalles" id="formDetalles">
+                    <p>Detalles</p>
+                    <label for="">Tipo</label>
+                    <select name="" id="tipo" required>
+                      <option value="" hidden selected disabled>Elija un Tipo...</option>
+                      <option value="Medicamento">Medicamento</option>
+                      <option value="Articulo">Articulo</option>
+                    </select>
+                    <div id="contenedorDinamico">
+                    </div>
+                    <div class="contenedorBotones">
+                      <button type="button" id="agregarDetalle" class="button button-primary"><i class="fas fa-save"></i>Agregar</button>
+                      <button type="button" id="limparDetalle" class="button button-secondary"><i class="fas fa-times"></i>Cancelar</button>
+                    </div>
+                    <div class="contenedorDetallesAgregados">
+                      <p>Detalles Agregados: </p>
+                      <p id="detallesAgregados">0</p>
+                    </div>    
+              </form>  
+
+
+      
+        </section>
+
     </main>
   </div>
 

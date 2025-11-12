@@ -419,15 +419,14 @@ setInterval(updateDateTime, 1000);
 // LOGICA DE DATOS
 // ============================================
 
-
-
 const token = document.cookie
-.split("; ")
-.find((row) => row.startsWith("token="))
-.split("=")[1];
+   .split("; ")
+   .find((row) => row.startsWith("token="))
+   .split("=")[1];
+
+   
 
 document.addEventListener("DOMContentLoaded", async () => {
-  
   try {
     const respuesta = await fetch(
       "https://pharm-api-production.up.railway.app/api/Empleados/mis-sucursales",
@@ -438,7 +437,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     );
     const data = await respuesta.json();
-    console.log(data);
+
     const facturas = await fetch(
       "https://pharm-api-production.up.railway.app/api/Facturas/mis-facturas",
       {
@@ -448,6 +447,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     );
     const facturasData = await facturas.json();
+    console.log("fac",facturasData);
+    
 
     const facturasDiarias = facturasData.filter((factura) => {
       const fechaFactura = new Date(factura.fecha);
@@ -459,8 +460,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       (acc, factura) => acc + factura.total,
       0
     );
-    const ingresosDiarios = document.getElementById("ingresos")
-    //ingresosDiarios.innerHTML = `$${totalDiario.toFixed(2)}`;
+    const ingresosDiarios = document.getElementById("ingresos");
+    if (ingresosDiarios) {
+      ingresosDiarios.innerHTML = `$${totalDiario.toFixed(2)}`;
+    }
 
     const FacturasUltimos7Dias = facturasData.filter((factura) => {
       const fechaFactura = new Date(factura.fecha);
@@ -473,14 +476,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       (acc, factura) => acc + factura.total,
       0
     );
-    
+
     const ingresosSemanales = document.getElementById("ingresosSemanales");
-    //ingresosSemanales.innerText = `$${totalUltimos7Dias.toFixed(2)}`;
+    if (ingresosSemanales) {
+      ingresosSemanales.innerText = `$${totalUltimos7Dias.toFixed(2)}`;
+    }
     /////////////////////////////
     //  STOCK BAJO /////////
     ////////////////////////
 
-    const stock = document.getElementById("stockBajo");
     const medicamentos = await fetch(
       "https://pharm-api-production.up.railway.app/api/medicamentos/stock-bajo?cantidadMinima=10",
       {
@@ -491,14 +495,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     );
     const medicamentosData = await medicamentos.json();
 
-    console.log("medicamentos", medicamentosData);
-
-    //stock.innerHTML = `${medicamentosData.length}`;
+    
+    // esta validacion es para que no se rompa el js en cuando
+    // usamos este js en una paginaque no existe el nodo a donde hace referencia
+    const stock = document.getElementById("stockBajo");
+    if (stock) {
+      stock.innerHTML = `${medicamentosData.length}`;
+    }
 
     /////////////////////////////
     //  PROXIMOS VENCIMIENTOS  /////////
     ////////////////////////
-    
+
     const medicamentosTodos = await fetch(
       "https://pharm-api-production.up.railway.app/api/medicamentos",
       {
@@ -507,26 +515,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         },
       }
     );
-    
+
     const medicamentosTodosData = await medicamentosTodos.json();
-    
+
     const hoy = new Date();
-    
+
     const treintaDiasDespues = new Date();
     treintaDiasDespues.setDate(hoy.getDate() + 30);
-    
+
     const medicamentosFiltrados = medicamentosTodosData.filter((m) => {
       const fechaVenc = new Date(m.fechaVencimiento);
       return fechaVenc >= hoy && fechaVenc <= treintaDiasDespues;
     });
-    
-    console.log("filtrados",medicamentosFiltrados.length);
-    
-    const vencimientos = document.getElementById("vencimiento");
-    //vencimientos.innerHTML = `${medicamentosFiltrados.length}`;
 
     
-    
+
+    const vencimientos = document.getElementById("vencimiento");
+    if (vencimientos) {
+      vencimientos.innerHTML = `${medicamentosFiltrados.length}`;
+    }
   } catch (error) {
     console.error("Error:", error);
   }
