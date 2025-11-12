@@ -482,13 +482,14 @@ tbody tr.deleted {
    ============================================ */
 .modal-overlay {
     position: fixed;
-    inset: 0; /* top:0; right:0; bottom:0; left:0 */
-    width: 100%;
-    height: 100%;
+    top: 0%;
+    left: 0%;
+    width: 100vw;
+    height: 100vh;
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(4px);
     z-index: 9999;
-    display: flex;
+    display: none;
     justify-content: center;
     align-items: center;
     opacity: 0;
@@ -500,6 +501,7 @@ tbody tr.deleted {
     opacity: 1;
     pointer-events: auto;
 }
+
 
 @keyframes fadeInOverlay {
     from {
@@ -602,6 +604,275 @@ tbody tr.deleted {
 .table-detalles tbody tr:hover {
     background-color: var(--primary-light);
 }
+
+/* ============================================
+   MODAL DE NUEVA FACTURA
+   ============================================ */
+/* MODAL STYLES */
+.modal-overlay-nuevaFactura {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeInOverlay 0.3s ease-out;
+}
+
+@keyframes fadeInOverlay {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+ .modal-overlay-nuevaFactura.is-open { opacity: 1; pointer-events: auto; }
+
+.modal-content-nuevaFactura {
+    width: clamp(340px, 64vw, 900px);
+    max-height: 92vh; /* Más alto para pantallas grandes */
+    min-height: 60vh; /* Altura mínima para pantallas pequeñas */
+    height: auto;
+    margin: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
+.modal-footer .button {
+    min-width: 150px;
+    height: 44px; /* altura consistente para alineación visual y touch targets */
+    padding: 0 20px; /* quitar padding vertical, usar height para controlar tamaño */
+    border-radius: 10px;
+    font-size: 15px;
+    display: flex; /* asegurar centrado vertical y horizontal */
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1;
+}
+    transition: transform 180ms cubic-bezier(.4,0,.2,1), opacity 180ms cubic-bezier(.4,0,.2,1);
+    will-change: transform, opacity;
+}
+
+.modal-overlay-nuevaFactura.is-open .modal-content-nuevaFactura { transform: translateY(0) scale(1); opacity: 1; }
+
+/* Eliminado keyframe modalAppear (sustituido por transición más rápida) */
+
+.modal-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+}
+
+.modal-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0;
+}
+
+.modal-close {
+    background: transparent; /* más discreto */
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.95);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px; /* leve esquina en vez de círculo */
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 180ms ease;
+    font-size: 18px;
+    backdrop-filter: blur(2px);
+}
+.modal-footer .button i,
+.modal-close i,
+.button i {
+    font-size: 16px;
+    line-height: 1;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* Si el texto sigue pareciendo descentrado por el icono, aseguramos margen consistente */
+.modal-footer .button i { margin-right: 8px; }
+.modal-close i { margin: 0; }
+
+.modal-close:hover {
+    background: rgba(255,255,255,0.06);
+    transform: scale(1.05) rotate(0deg);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+.modal-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 28px 36px;
+    gap: 30px;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #fbfdfb 0%, #f8f9fa 100%);
+}
+/* FORM STYLES */
+.formDetalles{
+    margin-top: -10px;
+    background-color: #dfdfdf;
+    padding: 20px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 5px;
+    overflow: hidden;
+}
+.formDetalles label{
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3748;
+}
+.formDetalles p{
+    padding-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3748; 
+    margin-top: -20px;
+    padding-bottom: 20px;
+    margin-bottom: px;
+
+}
+.formDetalles button{
+    width: 200px;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.contenedorBotones{
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+}
+.formDetalles button i{margin-right: 8px;}
+
+.formDetalles input{
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #2d3748;
+    background: white;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+.contenedorDetallesAgregados{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    background-color: #ffffff;
+    padding: 30px;
+    border: 2px solid #e2e8f0;
+    border-radius: 15px;
+}
+#facturaForm {
+    display: grid;
+    gap: 20px;
+}
+#tipo{
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #2d3748;
+    background: white;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+#contenedorDinamico{
+    display: flex;
+    flex-direction: column;
+}
+#contenedorDinamico select{
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #2d3748;
+    background: white;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3748;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.form-group label .required {
+    color: #dc3545;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #2d3748;
+    background: white;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+.form-group input:hover,
+.form-group select:hover {
+    border-color: var(--primary-color);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+.modal-footer{
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+}
+
+
+
+
 
 /* ============================================
    RESPONSIVE DESIGN
