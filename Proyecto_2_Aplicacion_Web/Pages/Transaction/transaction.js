@@ -431,6 +431,7 @@ if (nuevaVenta) {
     document.getElementById("formaPago").disabled = false;
     document.getElementById("codCliente").disabled = false;
     document.getElementById("codSucursal").disabled = false;
+    document.getElementById("tipo").disabled = false;
     
     modal.classList.add("is-open");
     
@@ -446,6 +447,9 @@ if (botonCerrar) {
     document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear Venta';
     document.getElementById("btnSubmit").dataset.modo = "";
     document.getElementById("btnSubmit").dataset.idFactura = "";
+    
+    // Deshabilitar combobox de tipo al cerrar
+    document.getElementById("tipo").disabled = true;
     
     // Habilitar campos al cerrar
     document.getElementById("codEmpleado").disabled = false;
