@@ -1,6 +1,24 @@
-// Chart doughnut para clientes por obras sociales.
-// Ejecutar al cargar el DOM. Comprueba existencia de canvas y Chart.js.
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+
+
+    const obrasSociales = await fetch("https://pharm-api-production.up.railway.app/api/dashboard/porcentaje-ventas-obra-social",{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const obrasSocialesData = await obrasSociales.json()
+
+        console.log("obrasSociales:",  obrasSocialesData);
+        const porcentajes = []
+        const nombresObras = []
+        obrasSocialesData.forEach(element => {
+          const porcentaje = element.porcentaje * 100;
+          const nombre = element.nomObraSocial
+          porcentajes.push(porcentaje);
+          nombresObras.push(nombre);
+
+        });
     const canvas = document.getElementById('doughnut');
     if (!canvas) {
       console.error('No se encontró un <canvas id="doughnut"> en el DOM.');
@@ -16,10 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
     var myChart = new Chart(ctx, {
       type: 'doughnut',
       data: {
-        labels: ['Osde', 'Swiss Medical', 'Galeno', 'Medifé', 'Pami' , 'Otro'],
+        labels: nombresObras,
         datasets: [{
           label: 'Obras Sociales',
-          data: [49,12,8,6,5,3],
+          data: porcentajes,
           backgroundColor: [
             'rgba(41,155,99,1)',
             'rgba(54,162,235,1)',
