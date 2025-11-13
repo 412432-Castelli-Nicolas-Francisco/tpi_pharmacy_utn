@@ -1,9 +1,8 @@
+const token = document.cookie
+  .split("; ")
+  .find((row) => row.startsWith("token="))
+  ?.split("=")[1];
 window.document.addEventListener("DOMContentLoaded", async () => {
-  const token = document.cookie
-    .split("; ")
-    .find((row) => row.startsWith("token="))
-    ?.split("=")[1];
-
   // modal referencias
   const detalleCont = document.getElementById("modal-detalles");
   const bodyDetalle = document.getElementById("details-table-body");

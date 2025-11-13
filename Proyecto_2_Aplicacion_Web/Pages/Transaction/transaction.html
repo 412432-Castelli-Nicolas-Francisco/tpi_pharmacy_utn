@@ -21,93 +21,6 @@
 
 <body>
   <div class="container">
-    <div class="topbar">
-      <div class="logo">
-        <h2>Farma System</h2>
-      </div>
-
-      <div class="datetime-container">
-        <div class="datetime-icon">
-          <i class="fas fa-clock"></i>
-        </div>
-        <div class="datetime-content">
-          <div class="time-display" id="time-display">00:00:00</div>
-          <div class="date-display" id="date-display">Cargando...</div>
-        </div>
-      </div>
-
-      <span><strong>Admin</strong></span>
-      <div class="user">
-        <img src="../../Assets/Images/user.png" alt="Imagen de usuario">
-      </div>
-    </div>
-
-    <div class="sidebar">
-      <ul class="nav-list primary-nav">
-        <li class="nav-item">
-          <a href="../DashBoard/dashboard.html" class="nav-link">
-            <i class="fas fa-th-large link-icon"></i>
-            <span class="nav-label">Dashboard</span>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="fas fa-search link-icon"></i>
-            <span class="nav-label">Consultar</span>
-          </a>
-        </li>
-
-        <li class="nav-item dropdown-container">
-          <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
-            <i class="fas fa-dollar-sign link-icon"></i>
-            <span class="nav-label">Ventas</span>
-            <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
-          </a>
-          <ul class="dropdown-menu">
-            <li class="nav-item">
-              <a href="../Transaction/transaction.html" class="nav-link dropdown-link">Gestionar Ventas</a>
-            </li>
-          </ul>
-        </li>
-
-        <li class="nav-item dropdown-container">
-          <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
-            <i class="fas fa-users link-icon"></i>
-            <span class="nav-label">Empleados</span>
-            <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
-          </a>
-          <ul class="dropdown-menu">
-            <li class="nav-item">
-              <a href="../Employees/employee.html" class="nav-link dropdown-link">Gestionar Empleados</a>
-            </li>
-          </ul>
-        </li>
-      </ul>
-
-      <ul class="nav-list secondary-nav">
-        <li class="nav-item dropdown-container">
-          <a href="#" class="nav-link dropdown-toggle" aria-expanded="false">
-            <i class="fas fa-question link-icon"></i>
-            <span class="nav-label">Acerca de</span>
-            <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
-          </a>
-          <ul class="dropdown-menu">
-            <li class="nav-item">
-              <a href="#" class="nav-link dropdown-link">Integrantes</a>
-            </li>
-          </ul>
-        </li>
-
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="fas fa-sign-out-alt link-icon"></i>
-            <span class="nav-label">Salir</span>
-          </a>
-        </li>
-      </ul>
-    </div>
-
     <!-- CONTENIDO PRINCIPAL CON ALTURA CONTROLADA -->
     <main class="main table">
       <section class="table-header">
@@ -221,8 +134,6 @@
                 </div>
               </div>  
             </form>
-            
-             
           </div>
           <form class="formDetalles" id="formDetalles">
                     <p>Detalles</p>
@@ -243,16 +154,10 @@
                       <p id="detallesAgregados">0</p>
                     </div>    
               </form>  
-
-
-      
         </section>
-
     </main>
   </div>
-
+  <script src="../../Components/menu-loader.js"></script>
   <script src="transaction.js"></script>
-  <script src="../DashBoard/dashboard.js"></script>
 </body>
-
 </html>
