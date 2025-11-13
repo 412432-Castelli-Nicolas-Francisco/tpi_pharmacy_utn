@@ -1,7 +1,7 @@
-const token = document.cookie
-  .split("; ")
-  .find((row) => row.startsWith("token="))
-  ?.split("=")[1];
+function getToken() {
+  const tokenRow = document.cookie.split("; ").find(row => row.startsWith("token="));
+  return tokenRow ? tokenRow.split("=")[1] : null;
+}
 window.document.addEventListener("DOMContentLoaded", async () => {
   // modal referencias
   const detalleCont = document.getElementById("modal-detalles");
@@ -101,7 +101,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 let detalles = [];
 let detallesArticulos = [];
 let detallesMedicamentos = [];
-
+const token = getToken();
 const nuevaVenta = document.getElementById("btn-nueva-venta");
 const modal = document.getElementById("modal-empleado");
 //abrir modal
