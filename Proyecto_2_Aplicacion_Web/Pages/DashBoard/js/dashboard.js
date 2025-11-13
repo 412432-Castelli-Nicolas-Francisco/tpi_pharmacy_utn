@@ -360,16 +360,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     const facturasDiarias = facturasData.filter((factura) => {
       const fechaFactura = new Date(factura.fecha);
       const fechaHoy = new Date();
-      return fechaFactura.toDateString() === fechaHoy.toDateString();
+      
+      // Comparar solo año, mes y día para evitar problemas con hora/zona horaria
+      const diaFactura = fechaFactura.getDate();
+      const mesFactura = fechaFactura.getMonth();
+      const añoFactura = fechaFactura.getFullYear();
+      
+      const diaHoy = fechaHoy.getDate();
+      const mesHoy = fechaHoy.getMonth();
+      const añoHoy = fechaHoy.getFullYear();
+      
+      return diaFactura === diaHoy && mesFactura === mesHoy && añoFactura === añoHoy;
     });
 
     const totalDiario = facturasDiarias.reduce(
-      (acc, factura) => acc + factura.total,
+      (acc, factura) => acc + (factura.total || 0),
       0
     );
+    console.log("📊 Facturas Diarias:", facturasDiarias.length, "Total:", totalDiario);
+    
     const ingresosDiarios = document.getElementById("ingresos");
     if (ingresosDiarios) {
-      ingresosDiarios.innerHTML = `$${totalDiario.toFixed(2)}`;
+      ingresosDiarios.innerHTML = `$ ${totalDiario.toFixed(2)}`;
     }
 
     const FacturasUltimos7Dias = facturasData.filter((factura) => {
@@ -380,13 +392,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     const totalUltimos7Dias = FacturasUltimos7Dias.reduce(
-      (acc, factura) => acc + factura.total,
+      (acc, factura) => acc + (factura.total || 0),
       0
     );
+    console.log("📊 Facturas Últimos 7 días:", FacturasUltimos7Dias.length, "Total:", totalUltimos7Dias);
 
     const ingresosSemanales = document.getElementById("ingresosSemanales");
     if (ingresosSemanales) {
-      ingresosSemanales.innerText = `$${totalUltimos7Dias.toFixed(2)}`;
+      ingresosSemanales.innerText = `$ ${totalUltimos7Dias.toFixed(2)}`;
     }
     /////////////////////////////
     //  STOCK BAJO /////////

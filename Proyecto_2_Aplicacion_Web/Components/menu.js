@@ -173,14 +173,29 @@
         // CERRAR DROPDOWNS AL HACER CLICK EN LINK
         // ============================================
         document.querySelectorAll('.dropdown-link').forEach(link => {
-            link.addEventListener('click', (e) => {
-                // Cerrar el dropdown inmediatamente
-                const dropdownContainer = link.closest('.dropdown-container');
-                if (dropdownContainer) {
-                    dropdownContainer.classList.remove('open');
-                    const toggle = dropdownContainer.querySelector('.dropdown-toggle');
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Cerrar TODOS los dropdowns con animación
+                const allContainers = document.querySelectorAll('.dropdown-container');
+                allContainers.forEach(container => {
+                    // Force reflow para que inicie la transición
+                    void container.offsetHeight;
+                    container.classList.remove('open');
+                    const toggle = container.querySelector('.dropdown-toggle');
                     if (toggle) toggle.setAttribute('aria-expanded', 'false');
+                });
+                
+                console.log('✅ DROPDOWN CERRADO - Animación iniciada');
+                
+                // Navegar después de que termine la animación
+                const href = this.getAttribute('href');
+                if (href && href !== '#') {
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 350); // Un poco más que los 300ms de la transición
                 }
+                
                 closeMobileMenu();
             });
         });
@@ -277,9 +292,19 @@
         // ============================================
         const logoutLink = document.getElementById('logout-link');
         if (logoutLink) {
-            logoutLink.addEventListener('click',() => {
-                alert('Cerrando sesión...');
+            logoutLink.addEventListener('click', async (e) => {
+                e.preventDefault();
+                
+                // Mostrar modal de despedida con loading
+                showLogoutModal();
+                
+                // Limpiar token
                 document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                
+                // Redirigir después de 1 segundo
+                setTimeout(() => {
+                    window.location.href = '../Home/home.html';
+                }, 1000);
             });
         }
     }

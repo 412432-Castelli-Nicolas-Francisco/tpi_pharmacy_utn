@@ -1,0 +1,469 @@
+/* ========================================
+   MODAL DE CONFIRMACIÓN - ESTILOS
+   ======================================== */
+
+.confirmation-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.confirmation-modal {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    max-width: 400px;
+    width: 90%;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.confirmation-modal-content {
+    padding: 40px 30px;
+    text-align: center;
+}
+
+.confirmation-modal-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    animation: scaleIn 0.4s ease;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.confirmation-modal-icon.danger {
+    background-color: #fee;
+    color: #d32f2f;
+}
+
+.confirmation-modal-icon.warning {
+    background-color: #fff3cd;
+    color: #ff9800;
+}
+
+.confirmation-modal-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 10px;
+}
+
+.confirmation-modal-message {
+    font-size: 14px;
+    color: #666;
+    margin: 0 0 30px;
+    line-height: 1.5;
+}
+
+.confirmation-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.confirmation-modal-actions button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 110px;
+}
+
+.btn-cancel {
+    background-color: #f1f3f5;
+    color: #333;
+}
+
+.btn-cancel:hover {
+    background-color: #e9ecef;
+}
+
+.btn-cancel:active {
+    transform: scale(0.98);
+}
+
+.btn-accept {
+    background-color: #299b63;
+    color: white;
+}
+
+.btn-accept:hover {
+    background-color: #1f7a4d;
+}
+
+.btn-accept:active {
+    transform: scale(0.98);
+}
+
+.btn-accept.danger {
+    background-color: #d32f2f;
+    color: white;
+}
+
+.btn-accept.danger:hover {
+    background-color: #b71c1c;
+}
+
+.btn-accept.warning {
+    background-color: #ff9800;
+    color: white;
+}
+
+.btn-accept.warning:hover {
+    background-color: #f57c00;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .confirmation-modal {
+        width: 95%;
+    }
+
+    .confirmation-modal-content {
+        padding: 30px 20px;
+    }
+
+    .confirmation-modal-title {
+        font-size: 18px;
+    }
+
+    .confirmation-modal-actions {
+        flex-direction: column;
+    }
+
+    .confirmation-modal-actions button {
+        width: 100%;
+    }
+}
+
+/* ========================================
+   MODAL DE LOGOUT - ESTILOS
+   ======================================== */
+
+.logout-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(41, 155, 99, 0.9) 0%, rgba(31, 122, 77, 0.9) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeInLogout 0.4s ease;
+}
+
+@keyframes fadeInLogout {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.logout-modal {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 350px;
+    width: 90%;
+    overflow: hidden;
+    animation: slideUpLogout 0.4s ease;
+}
+
+@keyframes slideUpLogout {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.logout-modal-content {
+    padding: 50px 30px;
+    text-align: center;
+}
+
+.logout-spinner {
+    margin-bottom: 30px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.spinner-circle {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #f0f0f0;
+    border-top-color: #299b63;
+    border-right-color: #299b63;
+    border-radius: 50%;
+    animation: spinLogout 1s linear infinite;
+}
+
+@keyframes spinLogout {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.logout-modal-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #299b63;
+    margin: 0 0 10px;
+    letter-spacing: 0.5px;
+}
+
+.logout-modal-message {
+    font-size: 16px;
+    color: #666;
+    margin: 0 0 30px;
+    font-weight: 500;
+}
+
+.logout-progress {
+    width: 100%;
+    height: 4px;
+    background-color: #e0e0e0;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #299b63 0%, #1f7a4d 100%);
+    width: 0%;
+    transition: width 1.8s ease;
+    border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .logout-modal {
+        width: 95%;
+    }
+
+    .logout-modal-content {
+        padding: 40px 20px;
+    }
+
+    .logout-modal-title {
+        font-size: 24px;
+    }
+
+    .logout-modal-message {
+        font-size: 14px;
+    }
+
+    .spinner-circle {
+        width: 50px;
+        height: 50px;
+        border-width: 3px;
+    }
+}
+
+/* ========================================
+   MODAL DE BIENVENIDA - ESTILOS
+   ======================================== */
+
+.welcome-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(41, 155, 99, 0.9) 0%, rgba(31, 122, 77, 0.9) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    animation: fadeInWelcome 0.4s ease;
+    opacity: 1;
+}
+
+@keyframes fadeInWelcome {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.welcome-modal {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 380px;
+    width: 90%;
+    overflow: hidden;
+    animation: slideUpWelcome 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUpWelcome {
+    from {
+        transform: translateY(40px) scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.welcome-modal-content {
+    padding: 50px 30px;
+    text-align: center;
+}
+
+.welcome-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #299b63 0%, #1f7a4d 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-size: 40px;
+    color: white;
+    animation: bounceIcon 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes bounceIcon {
+    0% {
+        transform: scale(0) rotate(-30deg);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.welcome-modal-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #299b63;
+    margin: 0 0 15px;
+    letter-spacing: 0.5px;
+}
+
+.welcome-modal-message {
+    font-size: 18px;
+    color: #333;
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.welcome-modal-message strong {
+    color: #299b63;
+    display: block;
+    margin-top: 5px;
+}
+
+.welcome-modal-subtitle {
+    font-size: 14px;
+    color: #999;
+    margin: 0 0 25px;
+    font-weight: 400;
+}
+
+.welcome-progress {
+    width: 100%;
+    height: 4px;
+    background-color: #e0e0e0;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.progress-bar-welcome {
+    height: 100%;
+    background: linear-gradient(90deg, #299b63 0%, #1f7a4d 100%);
+    width: 0%;
+    transition: width 2.3s ease;
+    border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .welcome-modal {
+        width: 95%;
+    }
+
+    .welcome-modal-content {
+        padding: 40px 20px;
+    }
+
+    .welcome-modal-title {
+        font-size: 24px;
+    }
+
+    .welcome-modal-message {
+        font-size: 16px;
+    }
+
+    .welcome-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 35px;
+    }
+}

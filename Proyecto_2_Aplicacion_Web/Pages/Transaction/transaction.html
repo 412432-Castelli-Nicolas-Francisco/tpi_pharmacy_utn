@@ -15,12 +15,20 @@
     <!-- Estilos del Menú -->
     <link rel="stylesheet" href="../../Components/menu.css">
     
+    <!-- Estilos del Modal de Confirmación -->
+    <link rel="stylesheet" href="../../Components/confirmation-modal.css">
+    
     <!-- Estilos del Dashboard -->
     <link rel="stylesheet" href="transaction.css">
 </head>
 
 <body>
   <div class="container">
+<<<<<<< HEAD
+=======
+    <!-- El topbar y sidebar se cargan automáticamente desde menu-loader.js -->
+
+>>>>>>> 6988ff0ee507819d1564c3104100d41bce5dc3a4
     <!-- CONTENIDO PRINCIPAL CON ALTURA CONTROLADA -->
     <main class="main table">
       <section class="table-header">
@@ -53,112 +61,163 @@
         </table>
       </section>
 
-      <!-- MODAL DE DETALLES -->
-      <div class="modal-overlay" id="modal-detalles">
-        <div class="modal-content detalle-venta">
-          <header class="table-header-detalles">
-            <div class="details-info">
-              <h2 id="details-title">Detalles de Venta #<span id="details-numero"></span></h2>
-              <div class="details-meta">
-                <span id="details-client"></span>
-                <span id="details-date"></span>
-                <strong id="details-total"></strong>
-              </div>
-            </div>
-            <button id="back-btn" class="button button-secondary">
-              <i class="fas fa-arrow-left" id="back-btn"></i> Volver
-            </button>
-          </header>
+    </main>
 
-          <section class="table-body-detalles" id="detalle">
-            <table class="table-detalles">
-              <thead>
-                <tr>
-                  <th>Nro detalle</th>
-                  <th>Producto</th>
-                  <th>Precio Unitario</th>
-                  <th>Cantidad</th>
-                  <th>Subtotal</th>
-                </tr>
-              </thead>
-              <tbody class="bodyDetalle"  id="details-table-body">
-                <!-- Filas inyectadas por JS -->
-              </tbody>
-            </table>
-          </section>
-        </div>
+    <!-- MODAL DE DETALLES -->
+    <div class="modal-overlay" id="modal-detalles">
+      <div class="modal-content detalle-venta">
+        <header class="table-header-detalles">
+          <div class="details-info">
+            <h2 id="details-title">Detalles de Venta #<span id="details-numero"></span></h2>
+            <div class="details-meta">
+              <span id="details-client"></span>
+              <span id="details-date"></span>
+              <strong id="details-total"></strong>
+            </div>
+          </div>
+          <button id="back-btn" class="button button-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+          </button>
+        </header>
+
+        <section class="table-body-detalles" id="detalle">
+          <table class="table-detalles">
+            <thead>
+              <tr>
+                <th>Nro detalle</th>
+                <th>Producto</th>
+                <th>Descripción</th>
+                <th>Precio Unitario</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody class="bodyDetalle"  id="details-table-body">
+              <!-- Filas inyectadas por JS -->
+            </tbody>
+          </table>
+        </section>
       </div>
-       <section>
-          <div class="modal-overlay-nuevaFactura" id="modal-empleado"  >
-            <div class="modal-content-nuevaFactura">
-                <div class="modal-header">
-                  <h2 id="modal-title">Registrar Venta</h2>
-                  <button class="modal-close" id="close-modal">
-                    <i class="fas fa-times"></i>
-                  </button>
-                </div>
-            
-          <div class="modal-body" id="modal-body">
-            
+    </div>
+
+    <!-- MODAL DE NUEVA FACTURA -->
+    <div class="modal-overlay-nuevaFactura" id="modal-empleado">
+      <div class="modal-content-nuevaFactura">
+        <div class="modal-header">
+          <h2 id="modal-title">Registrar Nueva Venta</h2>
+          <button class="modal-close" id="close-modal" type="button">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      
+        <div class="modal-body">
+          <!-- Sección 1: Información de la Venta -->
+          <div class="modal-section">
+            <h3 class="section-title">Información de la Venta</h3>
             <form id="facturaForm">
               <div class="form-row">
                 <div class="form-group">
                   <label for="codEmpleado">Empleado <span class="required">*</span></label>
-                  <select name="codEmpleado" id="codEmpleado"><option value=" " selected hidden disabled>Elija un Empleado...</option></select>
+                  <select name="codEmpleado" id="codEmpleado" tabindex="1" autofocus required>
+                    <option value="" selected hidden disabled>Elija un Empleado...</option>
+                  </select>
                 </div>
 
                 <div class="form-group">
                   <label for="formaPago">Forma de Pago <span class="required">*</span></label>
-                  <select name="formaPago" id="formaPago"><option value=" " selected hidden disabled>Elija una Forma de Pago...</option></select>
+                  <select name="formaPago" id="formaPago" tabindex="2" required>
+                    <option value="" selected hidden disabled>Elija una Forma de Pago...</option>
+                  </select>
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-group">
-                  <label for="codCliente">Cliente<span class="required">*</span></label>
-                  <select name="codCliente" id="codCliente"><option value="" selected hidden disabled>Elija un Cliente...</option></select>
+                  <label for="codCliente">Cliente <span class="required">*</span></label>
+                  <select name="codCliente" id="codCliente" tabindex="3" required>
+                    <option value="" selected hidden disabled>Elija un Cliente...</option>
+                  </select>
                 </div>
 
-              <div class="form-row">
                 <div class="form-group">
                   <label for="codSucursal">Sucursal <span class="required">*</span></label>
-                  <select name="codSucursal" id="codSucursal"></select>
+                  <select name="codSucursal" id="codSucursal" tabindex="4" required>
+                    <option value="" selected hidden disabled>Elija una Sucursal...</option>
+                  </select>
                 </div>
-                <div class="modal-footer">
-                  <button type="button" class="button button-secondary" id="cancel-modal">
-                    <i class="fas fa-times"></i> Cancelar
-                  </button>
-                  <button type="button" form="facturaForm" class="button button-primary" id="btnSubmit">
-                    <i class="fas fa-save"></i> Crear
-                  </button>
-                </div>
-              </div>  
+              </div>
             </form>
           </div>
-          <form class="formDetalles" id="formDetalles">
-                    <p>Detalles</p>
-                    <label for="">Tipo</label>
-                    <select name="" id="tipo" required>
-                      <option value="" hidden selected disabled>Elija un Tipo...</option>
-                      <option value="Medicamento">Medicamento</option>
-                      <option value="Articulo">Articulo</option>
-                    </select>
-                    <div id="contenedorDinamico">
-                    </div>
-                    <div class="contenedorBotones">
-                      <button type="button" id="agregarDetalle" class="button button-primary"><i class="fas fa-save"></i>Agregar</button>
-                      <button type="button" id="limparDetalle" class="button button-secondary"><i class="fas fa-times"></i>Cancelar</button>
-                    </div>
-                    <div class="contenedorDetallesAgregados">
-                      <p>Detalles Agregados: </p>
-                      <p id="detallesAgregados">0</p>
-                    </div>    
-              </form>  
-        </section>
-    </main>
+
+          <!-- Sección 2: Agregar Detalles -->
+          <div class="modal-section">
+            <h3 class="section-title">Agregar Detalles de Productos</h3>
+            <form class="formDetalles" id="formDetalles">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="tipo">Tipo <span class="required">*</span></label>
+                  <select name="tipo" id="tipo" tabindex="5" required disabled>
+                    <option value="" hidden selected disabled>Elija un Tipo...</option>
+                    <option value="Medicamento">Medicamento</option>
+                    <option value="Articulo">Artículo</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Contenedor dinámico para cambiar según tipo -->
+              <div id="contenedorDinamico" class="dynamic-container">
+              </div>
+
+              <div class="contenedorBotones">
+                <button type="button" id="agregarDetalle" class="button button-primary">
+                  <i class="fas fa-plus"></i> Agregar Detalle
+                </button>
+                <button type="button" id="limparDetalle" class="button button-secondary">
+                  <i class="fas fa-eraser"></i> Limpiar Formulario
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Sección 3: Detalles Agregados -->
+          <div class="modal-section">
+            <h3 class="section-title">
+              Detalles Agregados 
+              <span class="detail-count" id="detallesAgregados">0</span>
+            </h3>
+            
+            <!-- Resumen de Total -->
+            <div class="resumen-factura" id="resumenFactura">
+              <div class="resumen-item">
+                <span class="resumen-label">Subtotal:</span>
+                <span class="resumen-valor" id="subtotalFactura">$0.00</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-label">Total:</span>
+                <span class="resumen-total" id="totalFactura">$0.00</span>
+              </div>
+            </div>
+            
+            <div class="detalles-list">
+              <p class="empty-state">No hay detalles agregados aún</p>
+            </div>
+          </div>
+        </div>
+      
+        <div class="modal-footer">
+          <button type="button" class="button button-secondary" id="cancel-modal">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+          <button type="button" form="facturaForm" class="button button-primary" id="btnSubmit">
+            <i class="fas fa-save"></i> Crear Venta
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
   <script src="../../Components/authentication.js"></script>
   <script src="../../Components/menu-loader.js"></script>
+  <script src="../../Components/confirmation-modal.js"></script>
   <script src="transaction.js"></script>
 </body>
 </html>

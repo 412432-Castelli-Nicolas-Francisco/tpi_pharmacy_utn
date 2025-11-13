@@ -18,6 +18,15 @@
     <!-- Estilos del Menú (se cargan después para evitar que las reglas de la página
         sobreescriban el estilo global del menú) -->
     <link rel="stylesheet" href="../../Components/menu.css">
+    
+    <!-- Estilos del Modal de Confirmación -->
+    <link rel="stylesheet" href="../../Components/confirmation-modal.css">
+    
+    <!-- SheetJS para Excel (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    
+    <!-- jsPDF para PDF (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 
 <body>
@@ -129,10 +138,10 @@
                 <div class="filtros-grid">
                     <div class="form-group">
                         <label class="form-label">
-                            Obra Social <span class="required">*</span>
+                            Obra Social (Opcional)
                         </label>
-                        <select class="form-select" id="obraSocial3" required>
-                            <option value="">-- Seleccione una obra social --</option>
+                        <select class="form-select" id="obraSocial3">
+                            <option value="">-- Todas las Obras Sociales --</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -300,6 +309,7 @@
     </div>
     <script src="../../Components/authentication.js"></script>
     <script src="../../Components/menu-loader.js"></script>
+    <script src="../../Components/confirmation-modal.js"></script>
     <script src="informe.js"></script>
 </body>
 
