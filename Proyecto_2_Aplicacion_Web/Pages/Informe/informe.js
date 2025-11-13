@@ -114,8 +114,8 @@ async function cargarObrasSociales() {
                 const combo = document.getElementById(comboId);
                 if (combo) {
                     // Limpiar opciones excepto la primera (Todas/Seleccione)
-                    while (combo.options.length > 1) {
-                        combo.remove(1);
+                    while (combo.options.length > 2) {
+                        combo.remove(2);
                     }
                     
                     // Agregar nuevas opciones

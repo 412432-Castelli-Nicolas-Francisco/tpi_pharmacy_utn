@@ -70,7 +70,13 @@ window.document.addEventListener("DOMContentLoaded", async () => {
               title="Ver Detalles">
               <i class="fas fa-eye"></i>
             </button>
-
+            </div>
+            </td>
+            `;
+      tb.appendChild(tr);
+    });
+    // Buttons editar y borrar ventas
+    /*
             <button class="button button-warning btn-editar" 
               data-id="${factura.codFacturaVenta}" 
               title="Editar">
@@ -78,16 +84,11 @@ window.document.addEventListener("DOMContentLoaded", async () => {
             </button>
 
             <button class="button button-danger btn-eliminar" 
-              data-id="${factura.codFacturaVenta}"
-              title="Eliminar">
-              <i class="fas fa-trash"></i>
+            data-id="${factura.codFacturaVenta}"
+            title="Eliminar">
+            <i class="fas fa-trash"></i>
             </button>
-          </div>
-        </td>
-      `;
-      tb.appendChild(tr);
-    });
-
+    */
     // Delegación de eventos para botones
     document.addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-detalles");
