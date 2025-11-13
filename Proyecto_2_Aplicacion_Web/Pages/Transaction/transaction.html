@@ -111,14 +111,14 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="codEmpleado">Empleado <span class="required">*</span></label>
-                  <select name="codEmpleado" id="codEmpleado" required>
+                  <select name="codEmpleado" id="codEmpleado" tabindex="1" autofocus required>
                     <option value="" selected hidden disabled>Elija un Empleado...</option>
                   </select>
                 </div>
 
                 <div class="form-group">
                   <label for="formaPago">Forma de Pago <span class="required">*</span></label>
-                  <select name="formaPago" id="formaPago" required>
+                  <select name="formaPago" id="formaPago" tabindex="2" required>
                     <option value="" selected hidden disabled>Elija una Forma de Pago...</option>
                   </select>
                 </div>
@@ -127,14 +127,14 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="codCliente">Cliente <span class="required">*</span></label>
-                  <select name="codCliente" id="codCliente" required>
+                  <select name="codCliente" id="codCliente" tabindex="3" required>
                     <option value="" selected hidden disabled>Elija un Cliente...</option>
                   </select>
                 </div>
 
                 <div class="form-group">
                   <label for="codSucursal">Sucursal <span class="required">*</span></label>
-                  <select name="codSucursal" id="codSucursal" required>
+                  <select name="codSucursal" id="codSucursal" tabindex="4" required>
                     <option value="" selected hidden disabled>Elija una Sucursal...</option>
                   </select>
                 </div>
@@ -149,7 +149,7 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="tipo">Tipo <span class="required">*</span></label>
-                  <select name="tipo" id="tipo" required>
+                  <select name="tipo" id="tipo" tabindex="5" required disabled>
                     <option value="" hidden selected disabled>Elija un Tipo...</option>
                     <option value="Medicamento">Medicamento</option>
                     <option value="Articulo">Artículo</option>
@@ -178,6 +178,19 @@
               Detalles Agregados 
               <span class="detail-count" id="detallesAgregados">0</span>
             </h3>
+            
+            <!-- Resumen de Total -->
+            <div class="resumen-factura" id="resumenFactura">
+              <div class="resumen-item">
+                <span class="resumen-label">Subtotal:</span>
+                <span class="resumen-valor" id="subtotalFactura">$0.00</span>
+              </div>
+              <div class="resumen-item">
+                <span class="resumen-label">Total:</span>
+                <span class="resumen-total" id="totalFactura">$0.00</span>
+              </div>
+            </div>
+            
             <div class="detalles-list">
               <p class="empty-state">No hay detalles agregados aún</p>
             </div>

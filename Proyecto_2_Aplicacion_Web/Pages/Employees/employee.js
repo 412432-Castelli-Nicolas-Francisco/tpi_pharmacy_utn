@@ -153,6 +153,14 @@ async function abrirModalCrear() {
     document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear';
     cargarSelects();
     setMaxFechaIngreso();
+    
+    // Remover readonly y disabled de los campos (para poder crearlos)
+    const fieldsToUnlock = document.querySelectorAll('[data-readonly="true"]');
+    fieldsToUnlock.forEach(field => {
+        field.removeAttribute('readonly');
+        field.removeAttribute('disabled');
+    });
+    
     abrirModal();
 }
 
@@ -166,6 +174,13 @@ async function abrirModalEditar(codEmpleado) {
     document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Guardar';
     cargarSelects();
     setMaxFechaIngreso();
+
+    // Aplicar readonly a los campos que no deben ser modificables
+    const fieldsToLock = document.querySelectorAll('[data-readonly="true"]');
+    fieldsToLock.forEach(field => {
+        field.setAttribute('readonly', 'readonly');
+        field.setAttribute('disabled', 'disabled');
+    });
 
     let empleado = null;
     if (OFFLINE_MODE) {

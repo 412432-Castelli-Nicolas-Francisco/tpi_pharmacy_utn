@@ -130,7 +130,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // Botón editar factura
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", async (e) => {
       const btn = e.target.closest(".btn-editar");
       if (!btn) return;
 
@@ -145,31 +145,69 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
-      // Cargar datos en el formulario modal
-      document.getElementById("codEmpleado").value = facturaSeleccionada.codEmpleado || "";
-      document.getElementById("formaPago").value = facturaSeleccionada.codMetodoPago || "";
-      document.getElementById("codCliente").value = facturaSeleccionada.codCliente || "";
-      document.getElementById("codSucursal").value = facturaSeleccionada.codSucursal || "";
+      // Abrir modal
+      modal.classList.add("is-open");
+      
+      // Cargar datos de los combobox ANTES de asignar valores
+      await cargarDatosFormulario();
+      
+      // Ahora sí, cargar datos en el formulario modal
+      document.getElementById("codEmpleado").value = String(facturaSeleccionada.codEmpleado || "");
+      document.getElementById("formaPago").value = String(facturaSeleccionada.codFormaPago || "");
+      document.getElementById("codCliente").value = String(facturaSeleccionada.codCliente || "");
+      document.getElementById("codSucursal").value = String(facturaSeleccionada.codSucursal || "");
+      
+      console.log("Factura seleccionada cargada:", {
+        codEmpleado: facturaSeleccionada.codEmpleado,
+        codFormaPago: facturaSeleccionada.codFormaPago,
+        codCliente: facturaSeleccionada.codCliente,
+        codSucursal: facturaSeleccionada.codSucursal
+      });
 
       // Cargar detalles en la lista
       detalles = [];
       detallesArticulos = [];
       detallesMedicamentos = [];
 
+      console.log("Detalles del API:", facturaSeleccionada.detalles);
+
       if (facturaSeleccionada.detalles && Array.isArray(facturaSeleccionada.detalles)) {
-        facturaSeleccionada.detalles.forEach((detalle) => {
-          if (detalle.codMedicamento) {
+        facturaSeleccionada.detalles.forEach((detalle, idx) => {
+          console.log(`Detalle ${idx}:`, detalle);
+          
+          // Determinar tipo por tipoDetalle o por propiedades disponibles
+          if (detalle.tipoDetalle === 'Medicamento' || detalle.codMedicamento) {
+            // IMPORTANTE: Recalcular subtotal = cantidad * precioUnitario
+            const precioUnit = detalle.precioUnitario || 0;
+            const cant = detalle.cantidad || 0;
+            const subtotalCalculado = cant * precioUnit;
+            
+            console.log(`Medicamento: cantidad=${cant}, precio=${precioUnit}, subtotal=${subtotalCalculado}`);
+            
             const obj = {
               codMedicamento: detalle.codMedicamento,
-              cantidad: detalle.cantidad,
+              descripcion: detalle.descripcion || detalle.nombreProducto || 'Medicamento sin nombre',
+              cantidad: cant,
               codCobertura: detalle.codCobertura || null,
+              precioUnitario: precioUnit,
+              subtotal: subtotalCalculado,
             };
             detallesMedicamentos.push(obj);
             detalles.push(obj);
-          } else if (detalle.codArticulo) {
+          } else if (detalle.tipoDetalle === 'Articulo' || detalle.codArticulo) {
+            // IMPORTANTE: Recalcular subtotal = cantidad * precioUnitario
+            const precioUnit = detalle.precioUnitario || 0;
+            const cant = detalle.cantidad || 0;
+            const subtotalCalculado = cant * precioUnit;
+            
+            console.log(`Artículo: cantidad=${cant}, precio=${precioUnit}, subtotal=${subtotalCalculado}`);
+            
             const obj = {
               codArticulo: detalle.codArticulo,
-              cantidad: detalle.cantidad,
+              descripcion: detalle.descripcion || detalle.nombreProducto || 'Artículo sin nombre',
+              cantidad: cant,
+              precioUnitario: precioUnit,
+              subtotal: subtotalCalculado,
             };
             detallesArticulos.push(obj);
             detalles.push(obj);
@@ -177,8 +215,18 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         });
       }
 
+      console.log("Total detalles cargados:", detalles.length);
+      console.log("Detalles procesados:", detalles);
+
       // Actualizar contador y lista
       document.getElementById("detallesAgregados").innerHTML = detalles.length;
+      
+      // Guardar el total original de la factura
+      const detallesList = document.querySelector(".detalles-list");
+      if (detallesList) {
+        detallesList.dataset.totalFactura = facturaSeleccionada.total;
+      }
+      
       actualizarListaDetalles();
 
       // Cambiar título del modal
@@ -188,6 +236,12 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-edit"></i> Actualizar Factura';
       document.getElementById("btnSubmit").dataset.modo = "editar";
       document.getElementById("btnSubmit").dataset.idFactura = idFactura;
+
+      // Hacer que los campos principales sean readonly en modo edición
+      document.getElementById("codEmpleado").disabled = true;
+      document.getElementById("formaPago").disabled = true;
+      document.getElementById("codCliente").disabled = true;
+      document.getElementById("codSucursal").disabled = true;
 
       // Limpiar el contenedor dinámico
       document.getElementById("contenedorDinamico").innerHTML = "";
@@ -200,6 +254,11 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     // Cerrar modal
     const volver = document.getElementById("back-btn");
     volver.addEventListener("click", () => {
+      // Deshabilitar combobox de tipo al cerrar
+      const tipoSelect = document.getElementById("tipo");
+      if (tipoSelect) {
+        tipoSelect.disabled = true;
+      }
       detalleCont.classList.remove("is-open");
     });
   } catch (error) {
@@ -257,6 +316,88 @@ function llenarSelect(selectId, datos, valorProp, textoProp, textoDefault = "Eli
   }
 }
 
+// Función para cargar datos de los combobox
+async function cargarDatosFormulario() {
+  try {
+    ///Data para Select de sucursales
+    const sucursales = await fetch(
+      "https://pharm-api-production.up.railway.app/api/Empleados/mis-sucursales",
+      {
+        headers: {
+          Authorization: `Bearer ${window.token}`,
+        },
+      }
+    );
+    
+    if (!sucursales.ok) {
+      throw new Error(`Error al obtener sucursales: ${sucursales.status}`);
+    }
+    
+    const sucursalesData = await sucursales.json();
+    console.log("sucursales :", sucursalesData);
+
+    llenarSelect("codSucursal", sucursalesData, "codSucursal", "nomSucursal", "Elija una Sucursal...");
+    
+    // data para Select de Empleados
+    const empleados = await fetch(
+      "https://pharm-api-production.up.railway.app/api/Empleados",
+      {
+        headers: {
+          Authorization: `Bearer ${window.token}`,
+        },
+      }
+    );
+    const empleadosData = await empleados.json();
+
+    console.log("empleados :", empleadosData);
+    
+    // Crear array con nombre completo para mostrar
+    const empleadosFormatted = empleadosData.map(e => ({
+      codEmpleado: e.codEmpleado,
+      nombreCompleto: `${e.nomEmpleado}, ${e.apeEmpleado}`
+    }));
+    
+    llenarSelect("codEmpleado", empleadosFormatted, "codEmpleado", "nombreCompleto", "Elija un Empleado...");
+
+    // data para Select de formas de Pago
+    const formasPagos = await fetch(
+      "https://pharm-api-production.up.railway.app/api/facturas/formas-pago",
+      {
+        headers: {
+          Authorization: `Bearer ${window.token}`,
+        },
+      }
+    );
+    const formasPagoData = await formasPagos.json();
+
+    llenarSelect("formaPago", formasPagoData, "codMetodoPago", "formaPago", "Elija una Forma de Pago...");
+
+    // data para Select de clientes
+    const clientes = await fetch(
+      "https://pharm-api-production.up.railway.app/api/cliente",
+      {
+        headers: {
+          Authorization: `Bearer ${window.token}`,
+        },
+      }
+    );
+    const clientesData = await clientes.json();
+
+    console.log("clientes: ", clientesData);
+    
+    // Crear array con nombre completo para mostrar
+    const clientesFormatted = clientesData.map(c => ({
+      codCliente: c.codCliente,
+      nombreCompleto: `${c.nomCliente}, ${c.apeCliente}`
+    }));
+    
+    llenarSelect("codCliente", clientesFormatted, "codCliente", "nombreCompleto", "Elija un Cliente...");
+  } catch (error) {
+    console.error("error al obtener Datos para select", error);
+    alert("Error al cargar los datos del formulario. Por favor, recarga la página.");
+  }
+}
+
 // Referencias globales a elementos del DOM
 const contenedorDinamico = document.getElementById("contenedorDinamico");
 const nuevaVenta = document.getElementById("btn-nueva-venta");
@@ -285,86 +426,16 @@ if (nuevaVenta) {
     document.getElementById("detallesAgregados").innerHTML = "0";
     actualizarListaDetalles();
     
+    // Habilitar campos para nueva venta
+    document.getElementById("codEmpleado").disabled = false;
+    document.getElementById("formaPago").disabled = false;
+    document.getElementById("codCliente").disabled = false;
+    document.getElementById("codSucursal").disabled = false;
+    
     modal.classList.add("is-open");
-    try {
-      ///Data para Select de sucursales
-      const sucursales = await fetch(
-        "https://pharm-api-production.up.railway.app/api/Empleados/mis-sucursales",
-        {
-          headers: {
-            Authorization: `Bearer ${window.token}`,
-          },
-        }
-      );
-      
-      if (!sucursales.ok) {
-        throw new Error(`Error al obtener sucursales: ${sucursales.status}`);
-      }
-      
-      const sucursalesData = await sucursales.json();
-      console.log("sucursales :", sucursalesData);
-
-      llenarSelect("codSucursal", sucursalesData, "codSucursal", "nomSucursal", "Elija una Sucursal...");
-      
-      // data para Select de Empleados
-      const empleados = await fetch(
-        "https://pharm-api-production.up.railway.app/api/Empleados",
-        {
-          headers: {
-            Authorization: `Bearer ${window.token}`,
-          },
-        }
-      );
-      const empleadosData = await empleados.json();
-
-      console.log("empleados :", empleadosData);
-      
-      // Crear array con nombre completo para mostrar
-      const empleadosFormatted = empleadosData.map(e => ({
-        codEmpleado: e.codEmpleado,
-        nombreCompleto: `${e.nomEmpleado}, ${e.apeEmpleado}`
-      }));
-      
-      llenarSelect("codEmpleado", empleadosFormatted, "codEmpleado", "nombreCompleto", "Elija un Empleado...");
-
-      // data para Select de formas de Pago
-      const formasPagos = await fetch(
-        "https://pharm-api-production.up.railway.app/api/facturas/formas-pago",
-        {
-          headers: {
-            Authorization: `Bearer ${window.token}`,
-          },
-        }
-      );
-      const formasPagoData = await formasPagos.json();
-
-      llenarSelect("formaPago", formasPagoData, "codMetodoPago", "formaPago", "Elija una Forma de Pago...");
-
-      // data para Select de clientes
-      const clientes = await fetch(
-        "https://pharm-api-production.up.railway.app/api/cliente",
-        {
-          headers: {
-            Authorization: `Bearer ${window.token}`,
-          },
-        }
-      );
-      const clientesData = await clientes.json();
-
-      console.log("clientes: ", clientesData);
-      
-      // Crear array con nombre completo para mostrar
-      const clientesFormatted = clientesData.map(c => ({
-        codCliente: c.codCliente,
-        nombreCompleto: `${c.nomCliente}, ${c.apeCliente}`
-      }));
-      
-      llenarSelect("codCliente", clientesFormatted, "codCliente", "nombreCompleto", "Elija un Cliente...");
-    } catch (error) {
-      console.error("error al obtener Datos para select", error);
-      alert("Error al cargar los datos del formulario. Por favor, recarga la página.");
-      modal.classList.remove("is-open");
-    }
+    
+    // Cargar datos de los combobox
+    await cargarDatosFormulario();
   });
 }//Cerrar modal
 const botonCerrar = document.getElementById("close-modal");
@@ -375,6 +446,12 @@ if (botonCerrar) {
     document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Crear Venta';
     document.getElementById("btnSubmit").dataset.modo = "";
     document.getElementById("btnSubmit").dataset.idFactura = "";
+    
+    // Habilitar campos al cerrar
+    document.getElementById("codEmpleado").disabled = false;
+    document.getElementById("formaPago").disabled = false;
+    document.getElementById("codCliente").disabled = false;
+    document.getElementById("codSucursal").disabled = false;
     
     // Limpiar detalles
     detalles = [];
@@ -398,6 +475,18 @@ const limpiarDetalle = document.getElementById("limparDetalle");
 //cerrar el modal
 if (botonCancelar) {
   botonCancelar.addEventListener("click", () => {
+    // Deshabilitar combobox de tipo al cerrar
+    const tipoSelect = document.getElementById("tipo");
+    if (tipoSelect) {
+      tipoSelect.disabled = true;
+    }
+    
+    // Habilitar campos de factura al cerrar
+    document.getElementById("codEmpleado").disabled = false;
+    document.getElementById("formaPago").disabled = false;
+    document.getElementById("codCliente").disabled = false;
+    document.getElementById("codSucursal").disabled = false;
+    
     formulario.reset();
     formularioDetalle.reset();
     
@@ -631,30 +720,133 @@ function actualizarListaDetalles() {
   
   detallesList.innerHTML = detalles.map((detalle, index) => {
     let tipo = "";
-    let codigo = "";
+    let descripcion = detalle.descripcion || "Producto sin nombre";
     let cantidad = detalle.cantidad || 0;
+    let precioUnitario = detalle.precioUnitario || 0;
+    let subtotal = detalle.subtotal || (cantidad * precioUnitario);
     
     if (detalle.codMedicamento) {
       tipo = "Medicamento";
-      codigo = detalle.codMedicamento;
     } else if (detalle.codArticulo) {
       tipo = "Artículo";
-      codigo = detalle.codArticulo;
     }
     
     return `
       <div class="detalle-item">
         <div class="detalle-info">
-          <strong>${tipo}</strong>
-          <div class="codigo">Código: ${codigo}</div>
-          <div class="cantidad">Cantidad: <strong>${cantidad}</strong></div>
+          <div class="detalle-header">
+            <strong class="tipo-badge">${tipo}</strong>
+            <span class="descripcion-producto">${descripcion}</span>
+          </div>
+          <div class="detalle-details">
+            <div class="detalle-row">
+              <span class="label">Cantidad:</span>
+              <div class="cantidad-control">
+                <button type="button" class="btn-cantidad" data-index="${index}" data-accion="restar" title="Reducir cantidad">−</button>
+                <span class="cantidad-valor">${cantidad}</span>
+                <button type="button" class="btn-cantidad" data-index="${index}" data-accion="sumar" title="Aumentar cantidad">+</button>
+              </div>
+            </div>
+            <div class="detalle-row">
+              <span class="label">Precio Unitario:</span>
+              <span class="value">$${parseFloat(precioUnitario).toFixed(2)}</span>
+            </div>
+            <div class="detalle-row subtotal-row">
+              <span class="label">Subtotal:</span>
+              <span class="value subtotal-value">$${parseFloat(subtotal).toFixed(2)}</span>
+            </div>
+          </div>
         </div>
-        <button type="button" class="btn-eliminar-detalle" data-index="${index}" title="Eliminar detalle">
-          <i class="fas fa-trash"></i> Eliminar
-        </button>
+        <div class="detalle-actions">
+          <button type="button" class="btn-editar-detalle" data-index="${index}" title="Editar detalle">
+            <i class="fas fa-edit"></i> Editar
+          </button>
+          <button type="button" class="btn-eliminar-detalle" data-index="${index}" title="Eliminar detalle">
+            <i class="fas fa-trash"></i> Eliminar
+          </button>
+        </div>
       </div>
     `;
   }).join("");
+  
+  // Actualizar el total
+  actualizarTotalFactura();
+  
+  // Agregar listeners para cambiar cantidad con botones +/-
+  document.querySelectorAll(".btn-cantidad").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const index = parseInt(btn.dataset.index);
+      const accion = btn.dataset.accion;
+      
+      if (accion === "sumar") {
+        detalles[index].cantidad++;
+      } else if (accion === "restar" && detalles[index].cantidad > 1) {
+        detalles[index].cantidad--;
+      }
+      
+      // Recalcular subtotal
+      detalles[index].subtotal = detalles[index].cantidad * (detalles[index].precioUnitario || 0);
+      
+      // Actualizar la lista
+      actualizarListaDetalles();
+    });
+  });
+  
+  // Agregar listeners para editar detalles
+  document.querySelectorAll(".btn-editar-detalle").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const index = parseInt(btn.dataset.index);
+      const detalle = detalles[index];
+      
+      // Marcar que estamos en modo edición
+      detallesList.dataset.editandoIndex = index;
+      
+      // Habilitar el combobox de tipo
+      const tipoSelect = document.getElementById("tipo");
+      if (tipoSelect) {
+        tipoSelect.disabled = false;
+      }
+      
+      // Cambiar texto del botón
+      const btnAgregar = document.getElementById("agregarDetalle");
+      if (btnAgregar) {
+        btnAgregar.innerHTML = '<i class="fas fa-refresh"></i> Actualizar Detalle';
+        btnAgregar.classList.add('editing-mode');
+      }
+      
+      // Determinar si es medicamento o artículo
+      if (detalle.codMedicamento) {
+        document.getElementById("tipo").value = "Medicamento";
+        // Trigger cambio para mostrar formulario medicamento
+        document.getElementById("tipo").dispatchEvent(new Event("change"));
+        
+        // Esperar a que los datos se carguen y LUEGO rellenar
+        await new Promise(resolve => setTimeout(resolve, 800)); // Esperar a que se carguen los datos del API
+        
+        document.getElementById("codMedicamento").value = detalle.codMedicamento;
+        document.getElementById("cantidadMedicamento").value = detalle.cantidad;
+        if (detalle.codCobertura) {
+          const coberturaSelect = document.getElementById("codCobertura");
+          if (coberturaSelect) coberturaSelect.value = detalle.codCobertura;
+        }
+      } else if (detalle.codArticulo) {
+        document.getElementById("tipo").value = "Articulo";
+        // Trigger cambio para mostrar formulario artículo
+        document.getElementById("tipo").dispatchEvent(new Event("change"));
+        
+        // Esperar a que los datos se carguen y LUEGO rellenar
+        await new Promise(resolve => setTimeout(resolve, 800)); // Esperar a que se carguen los datos del API
+        
+        document.getElementById("codArticulo").value = detalle.codArticulo;
+        document.getElementById("cantidadArticulo").value = detalle.cantidad;
+      }
+      
+      // Scroll al formulario
+      document.getElementById("formDetalles").scrollIntoView({ behavior: "smooth" });
+    });
+  });
   
   // Agregar listeners para eliminar detalles
   document.querySelectorAll(".btn-eliminar-detalle").forEach(btn => {
@@ -669,18 +861,55 @@ function actualizarListaDetalles() {
       actualizarListaDetalles();
     });
   });
+  
+  // Actualizar el total
+  actualizarTotalFactura();
+}
+
+// Función para recalcular y actualizar el total de la factura
+function actualizarTotalFactura() {
+  // Recalcular todos los subtotales primero
+  const totalCalculado = detalles.reduce((sum, detalle) => {
+    // Asegurar que cada detalle tiene el subtotal correcto
+    const precioUnit = parseFloat(detalle.precioUnitario) || 0;
+    const cant = parseInt(detalle.cantidad) || 0;
+    const subtotalItem = cant * precioUnit;
+    return sum + subtotalItem;
+  }, 0);
+  
+  const subtotalEl = document.getElementById("subtotalFactura");
+  const totalEl = document.getElementById("totalFactura");
+  
+  console.log("📊 Cálculo de Total:", {
+    detallesCount: detalles.length,
+    totalCalculado: totalCalculado,
+    detalles: detalles
+  });
+  
+  if (subtotalEl) {
+    subtotalEl.textContent = `$${parseFloat(totalCalculado).toFixed(2)}`;
+  }
+  if (totalEl) {
+    // Mostrar el total calculado (que es lo correcto)
+    totalEl.textContent = `$${parseFloat(totalCalculado).toFixed(2)}`;
+  }
 }
 
 // agregar detalle
 const botonAgregarDetalles = document.getElementById("agregarDetalle");
 botonAgregarDetalles.addEventListener("click", () => {
+  const detallesList = document.querySelector(".detalles-list");
+  const editandoIndexStr = detallesList?.dataset.editandoIndex;
+  const editandoIndex = editandoIndexStr !== undefined && editandoIndexStr !== null ? parseInt(editandoIndexStr) : null;
+  const modoEdicion = editandoIndex !== null && !isNaN(editandoIndex);
+  
   // Validar que se haya seleccionado un tipo
   if (!seleccion.value) {
     alert("Por favor, selecciona un tipo de detalle (Medicamento o Artículo)");
     return;
   }
 
-  //agregar detalle al array para el formdata
+  //agregar o actualizar detalle al array para el formdata
   if (seleccion.value === "Articulo") {
     const articulo = document.getElementById("codArticulo").value;
     const cantidad = document.getElementById("cantidadArticulo").value;
@@ -694,8 +923,19 @@ botonAgregarDetalles.addEventListener("click", () => {
       codArticulo: articulo,
       cantidad: cantidad,
     };
-    detallesArticulos.push(objDetalle);
-    detalles.push(objDetalle);
+    
+    if (modoEdicion) {
+      // Actualizar detalle existente
+      detalles[editandoIndex] = objDetalle;
+      detallesArticulos = detalles.filter(d => d.codArticulo);
+      detallesMedicamentos = detalles.filter(d => d.codMedicamento);
+      alert("Detalle actualizado correctamente");
+      delete detallesList.dataset.editandoIndex;
+    } else {
+      // Agregar nuevo detalle
+      detallesArticulos.push(objDetalle);
+      detalles.push(objDetalle);
+    }
   }
   if (seleccion.value === "Medicamento") {
     const medicamento = document.getElementById("codMedicamento").value;
@@ -713,8 +953,19 @@ botonAgregarDetalles.addEventListener("click", () => {
       cantidad: cantidad,
       codCobertura: cobertura,
     };
-    detallesMedicamentos.push(objDetalle);
-    detalles.push(objDetalle);
+    
+    if (modoEdicion) {
+      // Actualizar detalle existente
+      detalles[editandoIndex] = objDetalle;
+      detallesArticulos = detalles.filter(d => d.codArticulo);
+      detallesMedicamentos = detalles.filter(d => d.codMedicamento);
+      alert("Detalle actualizado correctamente");
+      delete detallesList.dataset.editandoIndex;
+    } else {
+      // Agregar nuevo detalle
+      detallesMedicamentos.push(objDetalle);
+      detalles.push(objDetalle);
+    }
   }
 
   // Actualizar contador y lista después de agregar
@@ -724,6 +975,19 @@ botonAgregarDetalles.addEventListener("click", () => {
   // Actualizar la lista de detalles mostrada
   actualizarListaDetalles();
   console.log("detalles guardados: ", detalles);
+  
+  // Restaurar botón a estado normal
+  const btnAgregar = document.getElementById("agregarDetalle");
+  if (btnAgregar) {
+    btnAgregar.innerHTML = '<i class="fas fa-plus"></i> Agregar Detalle';
+    btnAgregar.classList.remove('editing-mode');
+  }
+  
+  // Deshabilitar combobox de tipo después de agregar/actualizar
+  const tipoSelect = document.getElementById("tipo");
+  if (tipoSelect) {
+    tipoSelect.disabled = true;
+  }
   
   // Limpiar el formulario de detalles
   formularioDetalle.reset();
