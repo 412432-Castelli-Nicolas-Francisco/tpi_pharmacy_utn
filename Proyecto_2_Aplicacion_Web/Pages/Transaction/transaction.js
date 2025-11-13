@@ -89,6 +89,8 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       if (!btn) return;
 
       const idFactura = parseInt(btn.dataset.id);
+      const numFacturaDetalleSpan = document.getElementById("details-numero");
+      numFacturaDetalleSpan.textContent = idFactura;
       const facturaSeleccionada = facturas.find(
         (fact) => fact.codFacturaVenta === idFactura
       );
