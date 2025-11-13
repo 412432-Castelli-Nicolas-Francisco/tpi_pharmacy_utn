@@ -1,18 +1,24 @@
-// Chart de línea para ingresos por periodo.
-// Se ejecuta cuando el DOM está listo y comprueba que Chart.js y el canvas existen.
-document.addEventListener('DOMContentLoaded', () => {
-  const canvas = document.getElementById('lineChart');
-  if (!canvas) {
-    console.error('No se encontró un <canvas id="lineChart"> en el DOM.');
-    return;
-  }
+window.document.addEventListener("DOMContentLoaded", async ()=>{
+  try {
+    const ingresosMesuales = await fetch("https://pharm-api-production.up.railway.app/api/dashboard/ingresos-por-mes-anio-actual",{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const ingresosMesualesData = await ingresosMesuales.json();
+        console.log("ingreos mensuales ",ingresosMesualesData);     
 
-  if (typeof Chart === 'undefined') {
-    console.error('Chart.js no está cargado. Asegúrate de incluir el script de Chart.js antes de este archivo.');
-    return;
-  }
+        const totales = []
+        console.log("totales: ", totales);
+        
+        ingresosMesualesData.forEach(element => {
+             const totalMes = element.totalMes
+             totales.push(totalMes);
+       
+       
+        });
 
-  const ctx = canvas.getContext('2d');
+        const ctx = document.getElementById('lineChart').getContext('2d');
 
   new Chart(ctx, {
     type: 'line',
@@ -20,9 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
       labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
       datasets: [{
         label: 'Ganancias en $',
-        data: [2500,1900,2100,1800,2500,3000,2800,3200,4000,4200,4500,5000],
+        data: totales,
         backgroundColor: [
-            'rgba(85, 85, 85, 1)'
+            'rgba(85, 85, 85, 1)',
+            
         ],
         borderColor: [
             'rgba(255, 99, 132, 1)'
@@ -31,8 +38,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }]
     },
     options: {
-      responsive: true
+      responsive: true,
     }
+
   });
 
-});
+  } catch (error) {
+    console.error("error para traer los datos de ingresos", error)
+  }
+  
+
+ 
+
+
+ });
+
