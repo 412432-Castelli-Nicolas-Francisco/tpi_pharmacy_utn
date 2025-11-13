@@ -81,7 +81,14 @@ async function cargarYRenderizarEmpleados() {
     data.forEach((empleado) => {
         const tr = document.createElement("tr");
         tr.setAttribute("data-id", empleado.codEmpleado);
-        const fechaIngreso = (empleado.fechaIngreso || "").toString().split("T")[0] ?? "";
+        
+        // Formatear fecha a dd/mm/yyyy
+        const fechaObj = new Date(empleado.fechaIngreso);
+        const dia = String(fechaObj.getDate()).padStart(2, '0');
+        const mes = String(fechaObj.getMonth() + 1).padStart(2, '0');
+        const año = fechaObj.getFullYear();
+        const fechaIngreso = `${dia}/${mes}/${año}`;
+        
         const nombreCompleto = [empleado.nomEmpleado, empleado.apeEmpleado].filter(Boolean).join(" ");
         tr.innerHTML = `
           <td>${empleado.codEmpleado ?? ""}</td>
@@ -226,9 +233,15 @@ document.addEventListener("DOMContentLoaded", () => {
             if (btn.classList.contains('btn-editar')) {
                 abrirModalEditar(Number(id));
             } else if (btn.classList.contains('btn-eliminar')) {
-                // Mostrar confirmación modal en lugar de window.confirm
-                const confirmed = await showConfirm('¿Eliminar el empleado seleccionado?');
+                // Mostrar modal de confirmación personalizado
+                const confirmed = await showConfirmationModal(
+                    '¿Eliminar empleado?',
+                    'Esta acción no se puede deshacer. Se eliminará permanentemente el registro del empleado.',
+                    'Eliminar',
+                    'Cancelar'
+                );
                 if (!confirmed) return;
+                
                 // comportamiento simple de eliminación en modo offline
                 if (OFFLINE_MODE) {
                     const idx = MOCK_EMPLEADOS.findIndex(x => Number(x.codEmpleado) === Number(id));

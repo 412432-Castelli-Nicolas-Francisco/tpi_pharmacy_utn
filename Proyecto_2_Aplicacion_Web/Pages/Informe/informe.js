@@ -6,6 +6,9 @@ const API_CONFIG = {
     baseUrl: 'https://pharm-api-production.up.railway.app' // URL de tu API
 };
 
+// Variable global para rastrear el tipo de consulta actual
+let currentQueryType = null;
+
 // Obtener token de las cookies (igual que en tu proyecto)
 function getToken() {
     const cookieRow = document.cookie
@@ -240,14 +243,12 @@ async function consultarRecetasObraSocial() {
     const obraSocial = document.getElementById('obraSocial3').value;
     const estado = document.getElementById('estadoAutorizacion').value;
 
-    if (!obraSocial) {
-        alert('Por favor seleccione una obra social');
-        return null;
-    }
+    // Obra Social ahora es opcional
+    const params = {};
 
-    const params = {
-        obraSocial: obraSocial
-    };
+    if (obraSocial) {
+        params.obraSocial = obraSocial;
+    }
 
     if (estado) {
         params.estado = estado;
@@ -280,7 +281,10 @@ async function consultarReintegros() {
         params.nombreObraSocial = obraSocial;
     }
 
-    return await fetchAPI('/api/informes/reintegros-obras-sociales', params);
+    console.log('🔍 Parámetros de Reintegros:', params);
+    const resultado = await fetchAPI('/api/informes/reintegros-obras-sociales', params);
+    console.log('📊 Resultado de Reintegros:', resultado);
+    return resultado;
 }
 
 async function consultarVentasObraSocial() {
@@ -342,6 +346,9 @@ function limpiarFiltros() {
 // ========================================
 
 async function ejecutarConsulta(tipoConsulta) {
+    // Guardar tipo de consulta para exportación
+    currentQueryType = tipoConsulta;
+    
     // Mostrar panel de resultados
     const resultadosPanel = document.getElementById('resultados-panel');
     resultadosPanel.classList.add('active');
@@ -576,20 +583,239 @@ function mostrarTabla(headers, data) {
 // FUNCIONES DE EXPORTACIÓN
 // ========================================
 
-// TODO: Implementar exportación real a Excel usando una librería como SheetJS
+/**
+ * Obtener nombre del tipo de consulta para el reporte
+ */
+function getNombreConsulta(tipo) {
+    const nombres = {
+        'ventas-medicamentos': 'Ventas de Medicamentos por Período',
+        'top-estacion': 'Top 5 Medicamentos y Vendedores por Estación',
+        'clientes-autorizados': 'Clientes con Compras Autorizadas',
+        'recetas-obra-social': 'Recetas por Obra Social',
+        'reintegros': 'Reintegros por Período',
+        'ventas-obra-social': 'Reporte de Ventas por Obra Social'
+    };
+    return nombres[tipo] || 'Reporte de Consultas';
+}
+
+/**
+ * Exportar datos a Excel
+ */
 function exportarExcel() {
-    alert('Funcionalidad de exportación a Excel - TODO: Implementar con librería SheetJS');
-    // Ejemplo: https://docs.sheetjs.com/docs/getting-started/installation/
+    try {
+        const tabla = document.querySelector('.results-table');
+        if (!tabla) {
+            alert('No hay datos para exportar');
+            return;
+        }
+
+        // Obtener todas las filas (encabezado + datos)
+        const rows = [];
+        
+        // Agregar encabezado
+        const headers = [];
+        tabla.querySelectorAll('thead th').forEach(th => {
+            headers.push(th.textContent.trim());
+        });
+        rows.push(headers);
+        
+        // Agregar filas de datos
+        tabla.querySelectorAll('tbody tr').forEach(tr => {
+            const row = [];
+            tr.querySelectorAll('td').forEach(td => {
+                row.push(td.textContent.trim());
+            });
+            rows.push(row);
+        });
+
+        // Crear workbook y agregar hoja
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        
+        // Ajustar ancho de columnas
+        const columnWidths = headers.map(() => 20);
+        ws['!cols'] = columnWidths.map(w => ({ wch: w }));
+        
+        XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
+        
+        // Descargar archivo
+        const nombreArchivo = `reporte_${new Date().getTime()}.xlsx`;
+        XLSX.writeFile(wb, nombreArchivo);
+        
+        console.log('✅ Archivo Excel descargado:', nombreArchivo);
+    } catch (error) {
+        console.error('❌ Error al exportar Excel:', error);
+        alert('Error al generar el archivo Excel');
+    }
 }
 
-// TODO: Implementar exportación real a PDF usando una librería como jsPDF
+/**
+ * Exportar datos a PDF
+ */
 function exportarPDF() {
-    alert('Funcionalidad de exportación a PDF - TODO: Implementar con librería jsPDF');
-    // Ejemplo: https://github.com/parallax/jsPDF
+    try {
+        const tabla = document.querySelector('.results-table');
+        if (!tabla) {
+            alert('No hay datos para exportar');
+            return;
+        }
+
+        // Crear elemento HTML para el PDF
+        const element = document.createElement('div');
+        element.style.padding = '20px';
+        element.style.fontFamily = 'Arial, sans-serif';
+        
+        // Título
+        const titulo = document.createElement('h1');
+        titulo.textContent = 'Farma System - ' + getNombreConsulta(currentQueryType || '');
+        titulo.style.marginBottom = '20px';
+        element.appendChild(titulo);
+        
+        // Fecha de generación
+        const fecha = document.createElement('p');
+        fecha.textContent = `Fecha de generación: ${new Date().toLocaleString('es-AR')}`;
+        fecha.style.marginBottom = '20px';
+        fecha.style.fontSize = '12px';
+        fecha.style.color = '#666';
+        element.appendChild(fecha);
+        
+        // Clonar tabla
+        const tablaClon = tabla.cloneNode(true);
+        tablaClon.style.width = '100%';
+        tablaClon.style.borderCollapse = 'collapse';
+        tablaClon.style.fontSize = '11px';
+        
+        // Estilar tabla para PDF
+        tablaClon.querySelectorAll('th').forEach(th => {
+            th.style.backgroundColor = '#299b63';
+            th.style.color = 'white';
+            th.style.padding = '10px';
+            th.style.border = '1px solid #ddd';
+            th.style.textAlign = 'left';
+            th.style.fontWeight = 'bold';
+        });
+        
+        tablaClon.querySelectorAll('td').forEach(td => {
+            td.style.padding = '8px';
+            td.style.border = '1px solid #ddd';
+        });
+        
+        tablaClon.querySelectorAll('tbody tr:nth-child(even)').forEach(tr => {
+            tr.style.backgroundColor = '#f8f9fa';
+        });
+        
+        element.appendChild(tablaClon);
+        
+        // Configurar opciones del PDF
+        const opt = {
+            margin: 10,
+            filename: `reporte_${new Date().getTime()}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { orientation: 'landscape', unit: 'mm', format: 'a4' }
+        };
+        
+        // Generar PDF
+        html2pdf().set(opt).from(element).save();
+        
+        console.log('✅ PDF generado:', opt.filename);
+    } catch (error) {
+        console.error('❌ Error al exportar PDF:', error);
+        alert('Error al generar el PDF');
+    }
 }
 
+/**
+ * Imprimir reporte (abre diálogo de impresión del navegador)
+ */
 function imprimirReporte() {
-    window.print();
+    try {
+        const tabla = document.querySelector('.results-table');
+        if (!tabla) {
+            alert('No hay datos para imprimir');
+            return;
+        }
+
+        // Crear ventana para imprimir
+        const ventana = window.open('', '', 'height=600, width=900');
+        
+        // Contenido HTML para imprimir
+        const html = `
+            <!DOCTYPE html>
+            <html lang="es">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Imprimir Reporte - Farma System</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        margin: 20px;
+                        background-color: white;
+                    }
+                    h1 {
+                        text-align: center;
+                        color: #299b63;
+                        margin-bottom: 10px;
+                    }
+                    .fecha {
+                        text-align: right;
+                        font-size: 12px;
+                        color: #666;
+                        margin-bottom: 20px;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 20px;
+                    }
+                    thead {
+                        background-color: #299b63;
+                        color: white;
+                    }
+                    th {
+                        padding: 12px;
+                        text-align: left;
+                        border: 1px solid #ddd;
+                        font-weight: bold;
+                    }
+                    td {
+                        padding: 10px;
+                        border: 1px solid #ddd;
+                    }
+                    tbody tr:nth-child(even) {
+                        background-color: #f8f9fa;
+                    }
+                    tbody tr:hover {
+                        background-color: #e8f5e9;
+                    }
+                    @media print {
+                        body { margin: 10px; }
+                        table { font-size: 11px; }
+                    }
+                </style>
+            </head>
+            <body>
+                <h1>Farma System - ${getNombreConsulta(currentQueryType || '')}</h1>
+                <div class="fecha">Fecha: ${new Date().toLocaleString('es-AR')}</div>
+                ${tabla.outerHTML}
+                <script>
+                    window.onload = function() {
+                        window.print();
+                    }
+                </script>
+            </body>
+            </html>
+        `;
+        
+        ventana.document.write(html);
+        ventana.document.close();
+        
+        console.log('✅ Diálogo de impresión abierto');
+    } catch (error) {
+        console.error('❌ Error al imprimir:', error);
+        alert('Error al abrir el diálogo de impresión');
+    }
 }
 
 // ========================================

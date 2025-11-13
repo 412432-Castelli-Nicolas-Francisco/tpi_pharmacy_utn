@@ -53,14 +53,21 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     // Render facturas
     facturas.forEach((factura) => {
       const tr = document.createElement("tr");
+      // Formatear fecha a dd/mm/yyyy
+      const fechaObj = new Date(factura.fecha);
+      const dia = String(fechaObj.getDate()).padStart(2, '0');
+      const mes = String(fechaObj.getMonth() + 1).padStart(2, '0');
+      const año = fechaObj.getFullYear();
+      const fechaFormato = `${dia}/${mes}/${año}`;
+      
       tr.innerHTML = `
         <td>${factura.codFacturaVenta}</td>
         <td>${factura.nombreCliente}</td>
         <td>${factura.nombreSucursal}</td>
         <td>${factura.nombreEmpleado}</td>
-        <td>${factura.fecha.split("T")[0]}</td>
+        <td>${fechaFormato}</td>
         <td>${factura.metodoPago}</td>
-        <td><strong>${factura.total}</strong></td>
+        <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
         <td>
           <div class="action-buttons">
             <button class="button button-info btn-detalles" 
@@ -116,12 +123,15 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
       facturaSeleccionada.detalles.forEach((d) => {
         const trDet = document.createElement("tr");
+        // Determinar descripción: usar descripcion, si no nombreMedicamento, si no nombreArticulo, si no "Sin descripción"
+        const descripcionFinal = d.descripcion || d.nombreMedicamento || d.nombreArticulo || "Sin descripción";
         trDet.innerHTML = `
           <td>${d.codigoDetalle ?? "—"}</td>
           <td>${d.tipoDetalle ?? "—"}</td>
-          <td>${d.precioUnitario ?? "—"}</td>
+          <td>${descripcionFinal}</td>
+          <td>$ ${parseFloat(d.precioUnitario ?? 0).toFixed(2)}</td>
           <td>${d.cantidad ?? "—"}</td>
-          <td>${d.subtotal ?? "—"}</td>
+          <td>$ ${parseFloat(d.subtotal ?? 0).toFixed(2)}</td>
         `;
         bodyDetalle.appendChild(trDet);
       });
@@ -182,11 +192,14 @@ window.document.addEventListener("DOMContentLoaded", async () => {
             const cant = detalle.cantidad || 0;
             const subtotalCalculado = cant * precioUnit;
             
+            // Determinar descripción: usar descripcion, si no nombreMedicamento, si no nombreProducto, si no "Medicamento sin nombre"
+            const descripcionFinal = detalle.descripcion || detalle.nombreMedicamento || detalle.nombreProducto || 'Medicamento sin nombre';
+            
             console.log(`Medicamento: cantidad=${cant}, precio=${precioUnit}, subtotal=${subtotalCalculado}`);
             
             const obj = {
               codMedicamento: detalle.codMedicamento,
-              descripcion: detalle.descripcion || detalle.nombreProducto || 'Medicamento sin nombre',
+              descripcion: descripcionFinal,
               cantidad: cant,
               codCobertura: detalle.codCobertura || null,
               precioUnitario: precioUnit,
@@ -200,11 +213,14 @@ window.document.addEventListener("DOMContentLoaded", async () => {
             const cant = detalle.cantidad || 0;
             const subtotalCalculado = cant * precioUnit;
             
+            // Determinar descripción: usar descripcion, si no nombreArticulo, si no nombreProducto, si no "Artículo sin nombre"
+            const descripcionFinal = detalle.descripcion || detalle.nombreArticulo || detalle.nombreProducto || 'Artículo sin nombre';
+            
             console.log(`Artículo: cantidad=${cant}, precio=${precioUnit}, subtotal=${subtotalCalculado}`);
             
             const obj = {
               codArticulo: detalle.codArticulo,
-              descripcion: detalle.descripcion || detalle.nombreProducto || 'Artículo sin nombre',
+              descripcion: descripcionFinal,
               cantidad: cant,
               precioUnitario: precioUnit,
               subtotal: subtotalCalculado,
@@ -277,6 +293,8 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 let detalles = [];
 let detallesArticulos = [];
 let detallesMedicamentos = [];
+let articulosDisponibles = []; // Almacenar artículos disponibles
+let medicamentosDisponibles = []; // Almacenar medicamentos disponibles
 
 // Función helper para llenar combobox preservando la opción por defecto
 function llenarSelect(selectId, datos, valorProp, textoProp, textoDefault = "Elija una opción...") {
@@ -532,10 +550,15 @@ document.addEventListener("click", async (e) => {
   const btn = e.target.closest(".btn-eliminar");
   if (!btn) return;
 
-  // Confirmación antes de eliminar
-  if (!confirm("¿Está seguro de que desea eliminar esta factura?")) {
-    return;
-  }
+  // Confirmación con modal antes de eliminar
+  const confirmed = await showConfirmationModal(
+    '¿Eliminar factura?',
+    'Esta acción no se puede deshacer. Se eliminará permanentemente la factura y todos sus detalles.',
+    'Eliminar',
+    'Cancelar'
+  );
+  
+  if (!confirmed) return;
 
   const idFactura = parseInt(btn.dataset.id);
   
@@ -557,14 +580,14 @@ document.addEventListener("click", async (e) => {
       const grangranParentElement = granParentElement.parentElement;
       grangranParentElement.style.display = "none";
       
-      console.log("Factura eliminada correctamente");
+      console.log("✅ Factura eliminada correctamente");
     } else {
-      alert("Error al eliminar la factura");
+      alert("❌ Error al eliminar la factura");
       console.error("Error:", response.statusText);
     }
   } catch (error) {
     console.error("Error al eliminar factura:", error);
-    alert("No se pudo eliminar la factura");
+    alert("❌ No se pudo eliminar la factura");
   }
 });
 
@@ -612,6 +635,9 @@ seleccion.addEventListener("change", async () => {
         return;
       }
 
+      // Almacenar artículos disponibles globalmente
+      articulosDisponibles = articulosData;
+
       const selectArticulos = document.getElementById("codArticulo");
       if (!selectArticulos) {
         console.error("No se encontró el elemento codArticulo");
@@ -651,6 +677,10 @@ seleccion.addEventListener("change", async () => {
       );
       const medicamentosData = await medicamentos.json();
       console.log("medicamentos: ", medicamentosData);
+      
+      // Almacenar medicamentos disponibles globalmente
+      medicamentosDisponibles = medicamentosData;
+      
       const selectMedicamentos = document.getElementById("codMedicamento");
       selectMedicamentos.innerHTML = '<option value="" selected hidden disabled>Elija un Medicamento...</option>';
       medicamentosData.forEach((m) => {
@@ -753,11 +783,11 @@ function actualizarListaDetalles() {
             </div>
             <div class="detalle-row">
               <span class="label">Precio Unitario:</span>
-              <span class="value">$${parseFloat(precioUnitario).toFixed(2)}</span>
+              <span class="value">$ ${parseFloat(precioUnitario).toFixed(2)}</span>
             </div>
             <div class="detalle-row subtotal-row">
               <span class="label">Subtotal:</span>
-              <span class="value subtotal-value">$${parseFloat(subtotal).toFixed(2)}</span>
+              <span class="value subtotal-value">$ ${parseFloat(subtotal).toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -891,11 +921,11 @@ function actualizarTotalFactura() {
   });
   
   if (subtotalEl) {
-    subtotalEl.textContent = `$${parseFloat(totalCalculado).toFixed(2)}`;
+    subtotalEl.textContent = `$ ${parseFloat(totalCalculado).toFixed(2)}`;
   }
   if (totalEl) {
     // Mostrar el total calculado (que es lo correcto)
-    totalEl.textContent = `$${parseFloat(totalCalculado).toFixed(2)}`;
+    totalEl.textContent = `$ ${parseFloat(totalCalculado).toFixed(2)}`;
   }
 }
 
@@ -923,9 +953,18 @@ botonAgregarDetalles.addEventListener("click", () => {
       return;
     }
 
+    // Buscar el artículo en la lista de disponibles para obtener descripcion y precio
+    const articuloSeleccionado = articulosDisponibles.find(a => String(a.codArticulo) === String(articulo));
+    const descripcion = articuloSeleccionado ? articuloSeleccionado.descripcion : "Artículo sin nombre";
+    const precioUnitario = articuloSeleccionado ? parseFloat(articuloSeleccionado.precioVenta || articuloSeleccionado.precio || 0) : 0;
+    const subtotal = parseFloat(cantidad) * precioUnitario;
+
     const objDetalle = {
       codArticulo: articulo,
-      cantidad: cantidad,
+      descripcion: descripcion,
+      cantidad: parseFloat(cantidad),
+      precioUnitario: precioUnitario,
+      subtotal: subtotal,
     };
     
     if (modoEdicion) {
@@ -951,11 +990,20 @@ botonAgregarDetalles.addEventListener("click", () => {
       return;
     }
 
+    // Buscar el medicamento en la lista de disponibles para obtener descripcion y precio
+    const medicamentoSeleccionado = medicamentosDisponibles.find(m => String(m.codMedicamento) === String(medicamento));
+    const descripcion = medicamentoSeleccionado ? medicamentoSeleccionado.descripcion : "Medicamento sin nombre";
+    const precioUnitario = medicamentoSeleccionado ? parseFloat(medicamentoSeleccionado.precioVenta || medicamentoSeleccionado.precio || 0) : 0;
+    const subtotal = parseFloat(cantidad) * precioUnitario;
+
     const cobertura = selectCobertura ? selectCobertura : null;
     const objDetalle = {
       codMedicamento: medicamento,
-      cantidad: cantidad,
+      descripcion: descripcion,
+      cantidad: parseFloat(cantidad),
       codCobertura: cobertura,
+      precioUnitario: precioUnitario,
+      subtotal: subtotal,
     };
     
     if (modoEdicion) {

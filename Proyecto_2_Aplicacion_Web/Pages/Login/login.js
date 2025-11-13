@@ -74,10 +74,15 @@ loginForm.addEventListener("submit", async (e) => {
     document.cookie = `token=${data.token}; path=/; max-age=3600; samesite=lax`;
     // Limpiar campos del formulario
     loginForm.reset();
-    showAlert('success', 'Inicio de sesión correcto. Redirigiendo...', 1200);
+    
+    // Mostrar modal de bienvenida mientras se carga la página
+    const modalPromise = showWelcomeModal(usuario);
+    
+    // Esperar a que el modal termine su animación antes de redirigir
+    // El modal durará 2.5s de animación + 0.3s de fade-out = 2.8s
     setTimeout(() => {
       window.location.href = "../DashBoard/dashboard.html";
-    }, 900);
+    }, 2900);
 
   } catch (error) {
     console.error("Error en la solicitud:", error);
