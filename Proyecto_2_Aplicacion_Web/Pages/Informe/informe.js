@@ -662,20 +662,24 @@ function exportarPDF() {
 
         // Crear elemento HTML para el PDF
         const element = document.createElement('div');
-        element.style.padding = '20px';
+        element.style.padding = '15px';
         element.style.fontFamily = 'Arial, sans-serif';
+        element.style.width = '100%';
+        element.style.wordWrap = 'break-word';
+        element.style.overflow = 'visible';
         
         // Título
         const titulo = document.createElement('h1');
         titulo.textContent = 'Farma System - ' + getNombreConsulta(currentQueryType || '');
-        titulo.style.marginBottom = '20px';
+        titulo.style.marginBottom = '10px';
+        titulo.style.fontSize = '18px';
         element.appendChild(titulo);
         
         // Fecha de generación
         const fecha = document.createElement('p');
         fecha.textContent = `Fecha de generación: ${new Date().toLocaleString('es-AR')}`;
-        fecha.style.marginBottom = '20px';
-        fecha.style.fontSize = '12px';
+        fecha.style.marginBottom = '15px';
+        fecha.style.fontSize = '11px';
         fecha.style.color = '#666';
         element.appendChild(fecha);
         
@@ -683,21 +687,28 @@ function exportarPDF() {
         const tablaClon = tabla.cloneNode(true);
         tablaClon.style.width = '100%';
         tablaClon.style.borderCollapse = 'collapse';
-        tablaClon.style.fontSize = '11px';
+        tablaClon.style.fontSize = '10px';
+        tablaClon.style.tableLayout = 'fixed';
+        tablaClon.style.wordWrap = 'break-word';
         
         // Estilar tabla para PDF
         tablaClon.querySelectorAll('th').forEach(th => {
             th.style.backgroundColor = '#299b63';
             th.style.color = 'white';
-            th.style.padding = '10px';
+            th.style.padding = '8px';
             th.style.border = '1px solid #ddd';
             th.style.textAlign = 'left';
             th.style.fontWeight = 'bold';
+            th.style.wordWrap = 'break-word';
+            th.style.whiteSpace = 'normal';
         });
         
         tablaClon.querySelectorAll('td').forEach(td => {
-            td.style.padding = '8px';
+            td.style.padding = '6px';
             td.style.border = '1px solid #ddd';
+            td.style.wordWrap = 'break-word';
+            td.style.whiteSpace = 'normal';
+            td.style.overflow = 'visible';
         });
         
         tablaClon.querySelectorAll('tbody tr:nth-child(even)').forEach(tr => {
@@ -706,13 +717,24 @@ function exportarPDF() {
         
         element.appendChild(tablaClon);
         
-        // Configurar opciones del PDF
+        // Configurar opciones del PDF mejoradas para no cortar tablas
         const opt = {
-            margin: 10,
+            margin: [8, 8, 8, 8],
             filename: `reporte_${new Date().getTime()}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2 },
-            jsPDF: { orientation: 'landscape', unit: 'mm', format: 'a4' }
+            html2canvas: { 
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                logging: false
+            },
+            jsPDF: { 
+                orientation: 'landscape', 
+                unit: 'mm', 
+                format: 'a4',
+                compress: true
+            },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
         };
         
         // Generar PDF
@@ -737,7 +759,7 @@ function imprimirReporte() {
         }
 
         // Crear ventana para imprimir
-        const ventana = window.open('', '', 'height=600, width=900');
+        const ventana = window.open('', '', 'height=600, width=1200');
         
         // Contenido HTML para imprimir
         const html = `
@@ -748,50 +770,76 @@ function imprimirReporte() {
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>Imprimir Reporte - Farma System</title>
                 <style>
+                    * {
+                        margin: 0;
+                        padding: 0;
+                        box-sizing: border-box;
+                    }
                     body {
                         font-family: Arial, sans-serif;
-                        margin: 20px;
+                        padding: 15px;
                         background-color: white;
+                        color: #333;
                     }
                     h1 {
                         text-align: center;
                         color: #299b63;
-                        margin-bottom: 10px;
+                        margin-bottom: 8px;
+                        font-size: 20px;
                     }
                     .fecha {
                         text-align: right;
-                        font-size: 12px;
+                        font-size: 11px;
                         color: #666;
-                        margin-bottom: 20px;
+                        margin-bottom: 15px;
                     }
                     table {
                         width: 100%;
                         border-collapse: collapse;
-                        margin-top: 20px;
+                        margin-top: 10px;
+                        font-size: 10px;
+                        table-layout: fixed;
+                        word-wrap: break-word;
                     }
                     thead {
                         background-color: #299b63;
                         color: white;
+                        display: table-header-group;
                     }
                     th {
-                        padding: 12px;
+                        padding: 8px;
                         text-align: left;
                         border: 1px solid #ddd;
                         font-weight: bold;
+                        white-space: normal;
+                        word-wrap: break-word;
                     }
                     td {
-                        padding: 10px;
+                        padding: 6px;
                         border: 1px solid #ddd;
+                        white-space: normal;
+                        word-wrap: break-word;
+                        overflow: visible;
                     }
                     tbody tr:nth-child(even) {
                         background-color: #f8f9fa;
                     }
-                    tbody tr:hover {
-                        background-color: #e8f5e9;
-                    }
                     @media print {
-                        body { margin: 10px; }
-                        table { font-size: 11px; }
+                        body { 
+                            margin: 8px;
+                            padding: 8px;
+                        }
+                        table { 
+                            font-size: 10px;
+                        }
+                        h1 {
+                            margin-bottom: 5px;
+                            font-size: 18px;
+                        }
+                        .fecha {
+                            margin-bottom: 10px;
+                            font-size: 10px;
+                        }
                     }
                 </style>
             </head>
@@ -801,7 +849,10 @@ function imprimirReporte() {
                 ${tabla.outerHTML}
                 <script>
                     window.onload = function() {
-                        window.print();
+                        // Pequeño delay para asegurar que la tabla está renderizada
+                        setTimeout(function() {
+                            window.print();
+                        }, 500);
                     }
                 </script>
             </body>
