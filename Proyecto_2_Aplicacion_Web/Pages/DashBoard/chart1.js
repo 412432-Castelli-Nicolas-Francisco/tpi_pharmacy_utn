@@ -1,4 +1,25 @@
- const ctx = document.getElementById('lineChart').getContext('2d');
+ 
+ window.document.addEventListener("DOMContentLoaded", async ()=>{
+  try {
+    const ingresosMesuales = await fetch("https://pharm-api-production.up.railway.app/api/dashboard/ingresos-por-mes-anio-actual",{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const ingresosMesualesData = await ingresosMesuales.json();
+        console.log("ingreos mensuales ",ingresosMesualesData);     
+
+        const totales = []
+        console.log("totales: ", totales);
+        
+        ingresosMesualesData.forEach(element => {
+             const totalMes = element.totalMes
+             totales.push(totalMes);
+       
+       
+        });
+
+        const ctx = document.getElementById('lineChart').getContext('2d');
 
   new Chart(ctx, {
     type: 'line',
@@ -6,7 +27,7 @@
       labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
       datasets: [{
         label: 'Ganancias en $',
-        data: [2500,1900,2100,1800,2500,3000,2800,3200,4000,4200,4500,5000],
+        data: totales,
         backgroundColor: [
             'rgba(85, 85, 85, 1)',
             
@@ -20,4 +41,27 @@
     options: {
       responsive: true,
     }
+
   });
+
+  } catch (error) {
+    console.error("error para traer los datos de ingresos", error)
+  }
+  
+
+ 
+
+
+ });
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+  
+
+ 
