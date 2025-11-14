@@ -656,6 +656,14 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
+      console.log("=== DATOS DE FACTURA SELECCIONADA ===");
+      console.log("Factura completa:", facturaSeleccionada);
+      console.log("codEmpleado:", facturaSeleccionada.codEmpleado);
+      console.log("codFormaPago:", facturaSeleccionada.codFormaPago);
+      console.log("codMetodoPago:", facturaSeleccionada.codMetodoPago);
+      console.log("codCliente:", facturaSeleccionada.codCliente);
+      console.log("codSucursal:", facturaSeleccionada.codSucursal);
+
       // Abrir modal
       modal.classList.add("is-open");
 
@@ -666,15 +674,24 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("codEmpleado").value = String(
         facturaSeleccionada.codEmpleado || ""
       );
+      
+      // CORRECCIÓN: Usar codMetodoPago en lugar de codFormaPago
       document.getElementById("formaPago").value = String(
-        facturaSeleccionada.codFormaPago || ""
+        facturaSeleccionada.codMetodoPago || facturaSeleccionada.codFormaPago || ""
       );
+      
       document.getElementById("codCliente").value = String(
         facturaSeleccionada.codCliente || ""
       );
       document.getElementById("codSucursal").value = String(
         facturaSeleccionada.codSucursal || ""
       );
+
+      console.log("Valores asignados a los selects:");
+      console.log("codEmpleado select:", document.getElementById("codEmpleado").value);
+      console.log("formaPago select:", document.getElementById("formaPago").value);
+      console.log("codCliente select:", document.getElementById("codCliente").value);
+      console.log("codSucursal select:", document.getElementById("codSucursal").value);
 
       console.log("Factura seleccionada cargada:", {
         codEmpleado: facturaSeleccionada.codEmpleado,
@@ -1004,6 +1021,12 @@ if (nuevaVenta) {
     document.getElementById("contenedorDinamico").innerHTML = "";
     document.getElementById("detallesAgregados").innerHTML = "0";
     actualizarListaDetalles();
+
+    // Resetear totales a 0
+    const subtotalEl = document.getElementById("subtotal");
+    const totalEl = document.getElementById("total");
+    if (subtotalEl) subtotalEl.textContent = "0.00";
+    if (totalEl) totalEl.textContent = "0.00";
 
     // Habilitar campos para nueva venta
     document.getElementById("codEmpleado").disabled = false;
