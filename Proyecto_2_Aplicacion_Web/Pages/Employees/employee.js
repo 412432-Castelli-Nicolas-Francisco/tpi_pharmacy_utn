@@ -313,26 +313,37 @@ async function abrirModalCrear() {
 async function abrirModalEditar(codEmpleado) {
     const form = document.getElementById("employeeForm");
     if (!form) return;
-    form.reset();
-    form.dataset.modo = "edit";
-    form.dataset.id = String(codEmpleado);
-    document.getElementById("modal-title").textContent = "Editar Empleado";
-    document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Guardar';
-    await cargarSelects();
-    setMaxFechaIngreso();
+    
+    // Abrir modal primero
+    abrirModal();
+    
+    // Mostrar spinner de carga
+    const modal = document.getElementById("modal-empleado");
+    const modalBody = modal ? modal.querySelector(".modal-body") : null;
+    if (modalBody) {
+        modalBody.classList.add("loading");
+    }
+    
+    try {
+        form.reset();
+        form.dataset.modo = "edit";
+        form.dataset.id = String(codEmpleado);
+        document.getElementById("modal-title").textContent = "Editar Empleado";
+        document.getElementById("btnSubmit").innerHTML = '<i class="fas fa-save"></i> Guardar';
+        await cargarSelects();
+        setMaxFechaIngreso();
 
-    // Aplicar readonly a los campos que no deben ser modificables
-    const fieldsToLock = document.querySelectorAll('[data-readonly="true"]');
-    fieldsToLock.forEach(field => {
-        field.setAttribute('readonly', 'readonly');
-        field.setAttribute('disabled', 'disabled');
-    });
+        // Aplicar readonly a los campos que no deben ser modificables
+        const fieldsToLock = document.querySelectorAll('[data-readonly="true"]');
+        fieldsToLock.forEach(field => {
+            field.setAttribute('readonly', 'readonly');
+            field.setAttribute('disabled', 'disabled');
+        });
 
-    let empleado = null;
-    if (OFFLINE_MODE) {
-        empleado = MOCK_EMPLEADOS.find(e => Number(e.codEmpleado) === Number(codEmpleado));
-    } else {
-        try {
+        let empleado = null;
+        if (OFFLINE_MODE) {
+            empleado = MOCK_EMPLEADOS.find(e => Number(e.codEmpleado) === Number(codEmpleado));
+        } else {
             const token = getToken();
             if (!token) {
                 alert("Sesión expirada. Por favor, inicie sesión nuevamente.");
@@ -352,39 +363,41 @@ async function abrirModalEditar(codEmpleado) {
             }
             
             empleado = await response.json();
-        } catch (error) {
-            console.error("Error al cargar empleado:", error);
-            alert("Error al cargar los datos del empleado");
-            return;
+        }
+
+        if (empleado) {
+            const setIf = (id, value) => { 
+                const el = document.getElementById(id); 
+                if (el) {
+                    el.value = value ?? ""; 
+                    // Si es un select y tiene disabled, quitarlo temporalmente para setear el valor
+                    if (el.tagName === 'SELECT' && el.hasAttribute('disabled')) {
+                        el.removeAttribute('disabled');
+                        el.value = value ?? "";
+                        el.setAttribute('disabled', 'disabled');
+                    }
+                }
+            };
+            setIf('nomEmpleado', empleado.nomEmpleado);
+            setIf('apeEmpleado', empleado.apeEmpleado);
+            setIf('nroTel', empleado.nroTel);
+            setIf('email', empleado.email);
+            setIf('calle', empleado.calle);
+            setIf('altura', empleado.altura);
+            setIf('fechaIngreso', (empleado.fechaIngreso || '').toString().split('T')[0] || '');
+            setIf('codTipoEmpleado', empleado.codTipoEmpleado ?? '');
+            setIf('codTipoDocumento', empleado.codTipoDocumento ?? '');
+            setIf('codSucursal', empleado.codSucursal ?? '');
+        }
+    } catch (error) {
+        console.error("Error al cargar empleado:", error);
+        alert("Error al cargar los datos del empleado");
+    } finally {
+        // Quitar spinner de carga
+        if (modalBody) {
+            modalBody.classList.remove("loading");
         }
     }
-
-    if (empleado) {
-        const setIf = (id, value) => { 
-            const el = document.getElementById(id); 
-            if (el) {
-                el.value = value ?? ""; 
-                // Si es un select y tiene disabled, quitarlo temporalmente para setear el valor
-                if (el.tagName === 'SELECT' && el.hasAttribute('disabled')) {
-                    el.removeAttribute('disabled');
-                    el.value = value ?? "";
-                    el.setAttribute('disabled', 'disabled');
-                }
-            }
-        };
-        setIf('nomEmpleado', empleado.nomEmpleado);
-        setIf('apeEmpleado', empleado.apeEmpleado);
-        setIf('nroTel', empleado.nroTel);
-        setIf('email', empleado.email);
-        setIf('calle', empleado.calle);
-        setIf('altura', empleado.altura);
-        setIf('fechaIngreso', (empleado.fechaIngreso || '').toString().split('T')[0] || '');
-        setIf('codTipoEmpleado', empleado.codTipoEmpleado ?? '');
-        setIf('codTipoDocumento', empleado.codTipoDocumento ?? '');
-        setIf('codSucursal', empleado.codSucursal ?? '');
-    }
-
-    abrirModal();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
