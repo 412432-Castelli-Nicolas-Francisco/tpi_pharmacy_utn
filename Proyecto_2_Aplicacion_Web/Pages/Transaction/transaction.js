@@ -667,18 +667,25 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
       // Abrir modal
       modal.classList.add("is-open");
-
-      // Cargar datos de los combobox ANTES de asignar valores
-      await cargarDatosFormulario();
-
-      // Ahora sí, cargar datos en el formulario modal
-      document.getElementById("codEmpleado").value = String(
-        facturaSeleccionada.codEmpleado || ""
-      );
       
-      // CORRECCIÓN: Usar codMetodoPago en lugar de codFormaPago
-      document.getElementById("formaPago").value = String(
-        facturaSeleccionada.codMetodoPago || facturaSeleccionada.codFormaPago || ""
+      // Mostrar spinner de carga
+      const modalBody = modal.querySelector(".modal-body");
+      if (modalBody) {
+        modalBody.classList.add("loading");
+      }
+
+      try {
+        // Cargar datos de los combobox ANTES de asignar valores
+        await cargarDatosFormulario();
+
+        // Ahora sí, cargar datos en el formulario modal
+        document.getElementById("codEmpleado").value = String(
+          facturaSeleccionada.codEmpleado || ""
+        );
+        
+        // CORRECCIÓN: Usar codMetodoPago en lugar de codFormaPago
+        document.getElementById("formaPago").value = String(
+          facturaSeleccionada.codMetodoPago || facturaSeleccionada.codFormaPago || ""
       );
       
       document.getElementById("codCliente").value = String(
@@ -735,6 +742,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
             const obj = {
               codMedicamento: detalle.codMedicamento,
+              tipoDetalle: "Medicamento",
               descripcion: descripcionFinal,
               cantidad: cant,
               precioUnitario: precioUnit,
@@ -764,6 +772,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
             const obj = {
               codArticulo: detalle.codArticulo,
+              tipoDetalle: "Artículo",
               descripcion: descripcionFinal,
               cantidad: cant,
               precioUnitario: precioUnit,
@@ -805,13 +814,26 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("formaPago").disabled = true;
       document.getElementById("codCliente").disabled = true;
       document.getElementById("codSucursal").disabled = true;
+      
+      // IMPORTANTE: Habilitar el selector de tipo en modo edición para agregar más detalles
+      const tipoSelect = document.getElementById("tipo");
+      if (tipoSelect) {
+        tipoSelect.disabled = false;
+      }
 
       // Limpiar el contenedor dinámico
       document.getElementById("contenedorDinamico").innerHTML = "";
 
-      // Abrir modal
-      modal.classList.add("is-open");
+      // Abrir modal (ya se abrió antes, esto es redundante pero lo dejamos)
+      // modal.classList.add("is-open");
       console.log("Factura cargada para editar:", facturaSeleccionada);
+      
+      } finally {
+        // Quitar spinner de carga
+        if (modalBody) {
+          modalBody.classList.remove("loading");
+        }
+      }
     });
 
     // Cerrar modal
@@ -1431,6 +1453,13 @@ function actualizarListaDetalles() {
   if (detalles.length === 0) {
     detallesList.innerHTML =
       '<p class="empty-state">No hay detalles agregados aún</p>';
+    
+    // IMPORTANTE: Resetear totales a 0 cuando no hay detalles
+    const subtotalEl = document.getElementById("subtotalFactura");
+    const totalEl = document.getElementById("totalFactura");
+    if (subtotalEl) subtotalEl.textContent = "0.00";
+    if (totalEl) totalEl.textContent = "0.00";
+    
     return;
   }
 
@@ -1442,11 +1471,19 @@ function actualizarListaDetalles() {
       let precioUnitario = detalle.precioUnitario || 0;
       let subtotal = detalle.subtotal || cantidad * precioUnitario;
 
-      if (detalle.codMedicamento) {
+      console.log(`📦 Detalle ${index}:`, detalle);
+      console.log(`  - tipoDetalle: "${detalle.tipoDetalle}"`);
+      console.log(`  - codMedicamento: ${detalle.codMedicamento}`);
+      console.log(`  - codArticulo: ${detalle.codArticulo}`);
+
+      // Determinar tipo: primero por tipoDetalle, luego por códigos
+      if (detalle.tipoDetalle === "Medicamento" || detalle.codMedicamento) {
         tipo = "Medicamento";
-      } else if (detalle.codArticulo) {
+      } else if (detalle.tipoDetalle === "Articulo" || detalle.tipoDetalle === "Artículo" || detalle.codArticulo) {
         tipo = "Artículo";
       }
+      
+      console.log(`  - Tipo detectado: "${tipo}"`);
 
       return `
       <div class="detalle-item">
@@ -1458,10 +1495,8 @@ function actualizarListaDetalles() {
           <div class="detalle-details">
             <div class="detalle-row">
               <span class="label">Cantidad:</span>
-              <div class="cantidad-control">
-                <button type="button" class="btn-cantidad" data-index="${index}" data-accion="restar" title="Reducir cantidad">−</button>
+              <div class="cantidad-control" data-index="${index}">
                 <span class="cantidad-valor">${cantidad}</span>
-                <button type="button" class="btn-cantidad" data-index="${index}" data-accion="sumar" title="Aumentar cantidad">+</button>
               </div>
             </div>
             <div class="detalle-row">
@@ -1479,7 +1514,7 @@ function actualizarListaDetalles() {
           </div>
         </div>
         <div class="detalle-actions">
-          <button type="button" class="btn-editar-detalle" data-index="${index}" title="Editar detalle">
+          <button type="button" class="btn-editar-detalle" data-index="${index}" title="Editar cantidad">
             <i class="fas fa-edit"></i> Editar
           </button>
           <button type="button" class="btn-eliminar-detalle" data-index="${index}" title="Eliminar detalle">
@@ -1494,14 +1529,103 @@ function actualizarListaDetalles() {
   // Actualizar el total
   actualizarTotalFactura();
 
+  // Agregar listeners para editar cantidad (mostrar botones +/-)
+  document.querySelectorAll(".btn-editar-detalle").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const index = parseInt(btn.dataset.index);
+      const detalle = detalles[index];
+      const cantidadControl = document.querySelector(`.cantidad-control[data-index="${index}"]`);
+      
+      // Verificar si ya está en modo edición
+      const yaEstaEditando = cantidadControl.querySelector('.btn-cantidad');
+      
+      if (yaEstaEditando) {
+        // Si ya está editando, volver a modo normal
+        cantidadControl.innerHTML = `<span class="cantidad-valor">${detalle.cantidad}</span>`;
+        btn.innerHTML = '<i class="fas fa-edit"></i> Editar';
+      } else {
+        // Activar modo edición: mostrar botones +/-
+        cantidadControl.innerHTML = `
+          <button type="button" class="btn-cantidad" data-index="${index}" data-accion="restar" title="Reducir cantidad">−</button>
+          <span class="cantidad-valor">${detalle.cantidad}</span>
+          <button type="button" class="btn-cantidad" data-index="${index}" data-accion="sumar" title="Aumentar cantidad">+</button>
+        `;
+        btn.innerHTML = '<i class="fas fa-check"></i> Listo';
+        
+        // Agregar listeners a los nuevos botones +/-
+        cantidadControl.querySelectorAll(".btn-cantidad").forEach((btnCantidad) => {
+          btnCantidad.addEventListener("click", (e) => {
+            e.preventDefault();
+            const accion = btnCantidad.dataset.accion;
+            
+            // Obtener stock disponible para validación
+            let stockDisponible = Infinity;
+            
+            if (detalle.codMedicamento) {
+              const productoSeleccionado = medicamentosDisponibles.find(
+                m => String(m.codMedicamento) === String(detalle.codMedicamento)
+              );
+              stockDisponible = parseFloat(productoSeleccionado?.stockDisponible || Infinity);
+            } else if (detalle.codArticulo) {
+              const productoSeleccionado = articulosDisponibles.find(
+                a => String(a.codArticulo) === String(detalle.codArticulo)
+              );
+              stockDisponible = parseFloat(productoSeleccionado?.stockDisponible || Infinity);
+            }
+
+            if (accion === "sumar") {
+              // Validar stock antes de sumar
+              if (detalles[index].cantidad + 1 > stockDisponible) {
+                alert(`Stock insuficiente. Disponible: ${stockDisponible}`);
+                return;
+              }
+              detalles[index].cantidad++;
+            } else if (accion === "restar" && detalles[index].cantidad > 1) {
+              detalles[index].cantidad--;
+            }
+
+            // Recalcular subtotal
+            detalles[index].subtotal =
+              detalles[index].cantidad * (detalles[index].precioUnitario || 0);
+
+            // Actualizar la lista
+            actualizarListaDetalles();
+          });
+        });
+      }
+    });
+  });
+
   // Agregar listeners para cambiar cantidad con botones +/-
   document.querySelectorAll(".btn-cantidad").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       const index = parseInt(btn.dataset.index);
       const accion = btn.dataset.accion;
+      const detalle = detalles[index];
+
+      // Obtener stock disponible para validación
+      let stockDisponible = Infinity;
+      
+      if (detalle.codMedicamento) {
+        const productoSeleccionado = medicamentosDisponibles.find(
+          m => String(m.codMedicamento) === String(detalle.codMedicamento)
+        );
+        stockDisponible = parseFloat(productoSeleccionado?.stockDisponible || Infinity);
+      } else if (detalle.codArticulo) {
+        const productoSeleccionado = articulosDisponibles.find(
+          a => String(a.codArticulo) === String(detalle.codArticulo)
+        );
+        stockDisponible = parseFloat(productoSeleccionado?.stockDisponible || Infinity);
+      }
 
       if (accion === "sumar") {
+        // Validar stock antes de sumar
+        if (detalles[index].cantidad + 1 > stockDisponible) {
+          alert(`Stock insuficiente. Disponible: ${stockDisponible}`);
+          return;
+        }
         detalles[index].cantidad++;
       } else if (accion === "restar" && detalles[index].cantidad > 1) {
         detalles[index].cantidad--;
@@ -1513,62 +1637,6 @@ function actualizarListaDetalles() {
 
       // Actualizar la lista
       actualizarListaDetalles();
-    });
-  });
-
-  // Agregar listeners para editar detalles
-  document.querySelectorAll(".btn-editar-detalle").forEach((btn) => {
-    btn.addEventListener("click", async (e) => {
-      e.preventDefault();
-      const index = parseInt(btn.dataset.index);
-      const detalle = detalles[index];
-
-      // Marcar que estamos en modo edición
-      detallesList.dataset.editandoIndex = index;
-
-      // Habilitar el combobox de tipo
-      const tipoSelect = document.getElementById("tipo");
-      if (tipoSelect) {
-        tipoSelect.disabled = false;
-      }
-
-      // Cambiar texto del botón
-      const btnAgregar = document.getElementById("agregarDetalle");
-      if (btnAgregar) {
-        btnAgregar.innerHTML =
-          '<i class="fas fa-refresh"></i> Actualizar Detalle';
-        btnAgregar.classList.add("editing-mode");
-      }
-
-      // Determinar si es medicamento o artículo
-      if (detalle.codMedicamento) {
-        document.getElementById("tipo").value = "Medicamento";
-        // Trigger cambio para mostrar formulario medicamento
-        document.getElementById("tipo").dispatchEvent(new Event("change"));
-
-        // Esperar a que los datos se carguen y LUEGO rellenar
-        await new Promise((resolve) => setTimeout(resolve, 800)); // Esperar a que se carguen los datos del API
-
-        document.getElementById("codMedicamento").value =
-          detalle.codMedicamento;
-        document.getElementById("cantidadMedicamento").value = detalle.cantidad;
-        // Coberturas deshabilitadas
-      } else if (detalle.codArticulo) {
-        document.getElementById("tipo").value = "Articulo";
-        // Trigger cambio para mostrar formulario artículo
-        document.getElementById("tipo").dispatchEvent(new Event("change"));
-
-        // Esperar a que los datos se carguen y LUEGO rellenar
-        await new Promise((resolve) => setTimeout(resolve, 800)); // Esperar a que se carguen los datos del API
-
-        document.getElementById("codArticulo").value = detalle.codArticulo;
-        document.getElementById("cantidadArticulo").value = detalle.cantidad;
-      }
-
-      // Scroll al formulario
-      document
-        .getElementById("formDetalles")
-        .scrollIntoView({ behavior: "smooth" });
     });
   });
 
@@ -1712,7 +1780,8 @@ botonAgregarDetalles.addEventListener("click", () => {
     console.log("Subtotal calculado:", subtotal);
 
     const objDetalle = {
-      codArticulo: articulo,
+      codArticulo: parseInt(articulo),
+      tipoDetalle: "Artículo",
       descripcion: descripcion,
       cantidad: parseFloat(cantidad),
       precioUnitario: precioUnitario,
@@ -1796,7 +1865,8 @@ botonAgregarDetalles.addEventListener("click", () => {
     console.log("Subtotal calculado:", subtotal);
 
     const objDetalle = {
-      codMedicamento: medicamento,
+      codMedicamento: parseInt(medicamento),
+      tipoDetalle: "Medicamento",
       descripcion: descripcion,
       cantidad: parseFloat(cantidad),
       precioUnitario: precioUnitario,
@@ -1876,6 +1946,12 @@ botonAgregar.addEventListener("click", async (e) => {
     cobertura: null  // Coberturas deshabilitadas
   }));
 
+  console.log("🔍 DETALLES ANTES DE ENVIAR:");
+  console.log("detallesArticulos original:", detallesArticulos);
+  console.log("detallesMedicamentos original:", detallesMedicamentos);
+  console.log("detalleArticulosAPI procesado:", detalleArticulosAPI);
+  console.log("detalleMedicamentosAPI procesado:", detalleMedicamentosAPI);
+
   const factura = {
     codEmpleado: parseInt(codEmpleado),
     codCliente: parseInt(codCliente),
@@ -1884,6 +1960,9 @@ botonAgregar.addEventListener("click", async (e) => {
     detalleArticulos: detalleArticulosAPI.length > 0 ? detalleArticulosAPI : [],
     detalleMedicamentos: detalleMedicamentosAPI.length > 0 ? detalleMedicamentosAPI : []
   };
+  
+  console.log("📦 FACTURA A ENVIAR:");
+  console.log(JSON.stringify(factura, null, 2));
 
   try {
     // Verificar si estamos en modo edición
