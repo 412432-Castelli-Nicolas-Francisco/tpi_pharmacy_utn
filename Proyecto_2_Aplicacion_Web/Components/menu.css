@@ -280,6 +280,8 @@ body {
     font-weight: 500;
     position: relative;
     margin-left: 0;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .nav-link:hover {
@@ -358,6 +360,8 @@ body {
     transition: all 0.2s;
     border-radius: 6px;
     margin: 0 0.5rem;
+    width: calc(100% - 1rem);
+    box-sizing: border-box;
 }
 
 .dropdown-link:hover {

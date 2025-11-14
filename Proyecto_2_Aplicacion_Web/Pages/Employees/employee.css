@@ -225,28 +225,31 @@ main.table {
    ============================================ */
 .table-body::-webkit-scrollbar,
 .table-body-detalles::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
 }
 
 .table-body::-webkit-scrollbar-track,
 .table-body-detalles::-webkit-scrollbar-track {
-    background: #f7fafc;
+    background: #e9ecef;
     border-radius: 10px;
+    border: 1px solid #dee2e6;
 }
 
 .table-body::-webkit-scrollbar-thumb,
 .table-body-detalles::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: linear-gradient(180deg, var(--primary-light), var(--primary-color));
+    background: linear-gradient(180deg, #4CAF50, #299b63);
     transition: all 0.3s ease;
     border: 2px solid #f7fafc;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .table-body::-webkit-scrollbar-thumb:hover,
 .table-body-detalles::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, var(--primary-color), var(--primary-dark));
+    background: linear-gradient(180deg, #299b63, #1e7a4d);
     border-color: #edf2f7;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
 }
 
 /* ============================================
@@ -262,7 +265,7 @@ table {
 table th,
 table td {
     padding: 24px 24px;
-    text-align: left;
+    text-align: center;
     font-size: 14px;
     overflow: hidden; /* Para elipsis */
     text-overflow: ellipsis;

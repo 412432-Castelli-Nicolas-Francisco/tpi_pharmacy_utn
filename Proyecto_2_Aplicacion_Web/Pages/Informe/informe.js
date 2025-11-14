@@ -599,9 +599,9 @@ function getNombreConsulta(tipo) {
 }
 
 /**
- * Exportar datos a Excel
+ * Exportar datos a CSV
  */
-function exportarExcel() {
+function exportarCSV() {
     try {
         const tabla = document.querySelector('.results-table');
         if (!tabla) {
@@ -628,24 +628,30 @@ function exportarExcel() {
             rows.push(row);
         });
 
-        // Crear workbook y agregar hoja
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(rows);
+        // Crear contenido CSV
+        const csvContent = rows.map(row => 
+            row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+        ).join('\n');
         
-        // Ajustar ancho de columnas
-        const columnWidths = headers.map(() => 20);
-        ws['!cols'] = columnWidths.map(w => ({ wch: w }));
+        // Crear blob con BOM para UTF-8
+        const BOM = '\uFEFF';
+        const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
         
-        XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
+        // Descargar archivo CSV
+        const nombreArchivo = `reporte_${new Date().getTime()}.csv`;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = nombreArchivo;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
         
-        // Descargar archivo
-        const nombreArchivo = `reporte_${new Date().getTime()}.xlsx`;
-        XLSX.writeFile(wb, nombreArchivo);
-        
-        console.log('✅ Archivo Excel descargado:', nombreArchivo);
+        console.log('✅ Archivo CSV descargado:', nombreArchivo);
     } catch (error) {
-        console.error('❌ Error al exportar Excel:', error);
-        alert('Error al generar el archivo Excel');
+        console.error('❌ Error al exportar CSV:', error);
+        alert('Error al generar el archivo CSV');
     }
 }
 

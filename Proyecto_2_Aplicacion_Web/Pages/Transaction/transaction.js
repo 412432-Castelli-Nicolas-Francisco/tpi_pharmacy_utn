@@ -4,7 +4,396 @@ function getToken() {
     .find((row) => row.startsWith("token="));
   return tokenRow ? tokenRow.split("=")[1] : null;
 }
+
+// ========================================
+// FUNCIONES PARA MODAL VER FACTURA (LECTURA)
+// ========================================
+
+async function abrirModalVerFactura(codFacturaVenta) {
+  try {
+    const datos = await obtenerDetallesFactura(codFacturaVenta);
+    mostrarFacturaCompleta(datos);
+    document.getElementById("modal-ver-factura").classList.add("is-open");
+  } catch (error) {
+    console.error("Error al abrir modal:", error);
+    alert("Error al cargar los detalles de la factura");
+  }
+}
+
+async function obtenerDetallesFactura(codFacturaVenta) {
+  const token = getToken();
+  if (!token) {
+    throw new Error("No hay token de autenticación");
+  }
+
+  const response = await fetch(
+    `https://pharm-api-production.up.railway.app/api/Facturas/${codFacturaVenta}/detalles`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Error en la API: ${response.status}`);
+  }
+
+  return await response.json();
+}
+
+function mostrarFacturaCompleta(datosFactura) {
+  // Actualizar título con número de factura
+  document.getElementById("titulo-numero-factura").textContent = datosFactura.codFacturaVenta || "-";
+  
+  // Llenar campos de texto (formato visual)
+  document.getElementById("facturaEmpleado-txt").textContent = datosFactura.nombreEmpleado || "—";
+  document.getElementById("facturaCliente-txt").textContent = datosFactura.nombreCliente || "—";
+  document.getElementById("facturaSucursal-txt").textContent = datosFactura.nombreSucursal || "—";
+  document.getElementById("facturaMetodoPago-txt").textContent = datosFactura.metodoPago || "—";
+  
+  // Formatear fecha
+  if (datosFactura.fecha) {
+    const fecha = new Date(datosFactura.fecha);
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const año = fecha.getFullYear();
+    document.getElementById("facturaFecha-txt").textContent = `${dia}/${mes}/${año}`;
+  } else {
+    document.getElementById("facturaFecha-txt").textContent = "—";
+  }
+
+  // Llenar tabla de detalles
+  if (datosFactura.detalles && Array.isArray(datosFactura.detalles)) {
+    llenarDetallesFactura(datosFactura.detalles);
+  }
+
+  // Calcular descuento
+  let descuentoTexto = "Sin descuento";
+  if (datosFactura.porcentajeDescuento && datosFactura.porcentajeDescuento > 0) {
+    descuentoTexto = `${datosFactura.porcentajeDescuento}%`;
+  } else if (datosFactura.descuento && datosFactura.descuento > 0) {
+    // Si solo viene monto de descuento, calculamos porcentaje aproximado
+    const subtotal = parseFloat(datosFactura.subtotal || datosFactura.total);
+    const descuentoMonto = parseFloat(datosFactura.descuento);
+    if (subtotal > 0) {
+      const porcentaje = ((descuentoMonto / subtotal) * 100).toFixed(2);
+      descuentoTexto = `${porcentaje}%`;
+    }
+  }
+  
+  document.getElementById("facturaDescuento").textContent = descuentoTexto;
+  
+  // Mostrar total
+  document.getElementById("facturaTotal").textContent = 
+    parseFloat(datosFactura.total || 0).toFixed(2);
+}
+
+function llenarDetallesFactura(detalles) {
+  const tbody = document.getElementById("detalles-list-factura");
+  tbody.innerHTML = "";
+
+  detalles.forEach((detalle) => {
+    const tr = document.createElement("tr");
+    
+    // Determinar tipo (Medicamento o Artículo)
+    let tipo = "—";
+    
+    // Primero intentar con tipoDetalle (M/A)
+    if (detalle.tipoDetalle) {
+      console.log("tipoDetalle:", detalle.tipoDetalle);
+      if (detalle.tipoDetalle === "M") {
+        tipo = "Medicamento";
+      } else if (detalle.tipoDetalle === "A") {
+        tipo = "Artículo";
+      } else {
+        tipo = detalle.tipoDetalle; // Si es algo diferente, mostrar tal cual
+      }
+    }
+    // Si no hay tipoDetalle, intentar deducir por propiedades
+    else if (detalle.codMedicamento) {
+      tipo = "Medicamento";
+    } else if (detalle.codArticulo) {
+      tipo = "Artículo";
+    }
+    
+    // Obtener nombre
+    const nombre = detalle.nombreMedicamento || detalle.nombreArticulo || "—";
+    
+    tr.innerHTML = `
+      <td>${detalle.codigoDetalle || "—"}</td>
+      <td>${tipo}</td>
+      <td>${nombre}</td>
+      <td>$ ${parseFloat(detalle.precioUnitario || 0).toFixed(2)}</td>
+      <td>${detalle.cantidad || "—"}</td>
+      <td>$ ${parseFloat(detalle.subtotal || 0).toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  // Actualizar contador de productos
+  document.getElementById("productos-total").textContent = detalles.length;
+}
+
+function cerrarModalVerFactura() {
+  document.getElementById("modal-ver-factura").classList.remove("is-open");
+}
+
+// ========================================
+// FUNCIONES DE FILTRADO
+// ========================================
+
+let facturasCopia = []; // Guardar copia original de facturas
+
+function abrirModalFiltros() {
+  // Contar filtros activos al abrir
+  contarFiltrosActivos();
+  document.getElementById("modal-filtros").classList.add("is-open");
+}
+
+function cerrarModalFiltros() {
+  document.getElementById("modal-filtros").classList.remove("is-open");
+}
+
+function contarFiltrosActivos() {
+  let count = 0;
+  if (document.getElementById("filtro-factura").value) count++;
+  if (document.getElementById("filtro-empleado").value) count++;
+  if (document.getElementById("filtro-sucursal").value) count++;
+  if (document.getElementById("filtro-fecha-desde").value) count++;
+  if (document.getElementById("filtro-fecha-hasta").value) count++;
+  if (document.getElementById("filtro-pago").value) count++;
+  
+  const contador = document.getElementById("filtros-activos-count");
+  const countSpan = document.getElementById("count-activos");
+  
+  if (count > 0) {
+    countSpan.textContent = count;
+    contador.style.display = "inline";
+  } else {
+    contador.style.display = "none";
+  }
+}
+
+function filtrarFacturas() {
+  const filtroFactura = document.getElementById("filtro-factura").value.toLowerCase();
+  const filtroEmpleado = document.getElementById("filtro-empleado").value.toLowerCase();
+  const filtroSucursal = document.getElementById("filtro-sucursal").value.toLowerCase();
+  const filtroFechaDesde = document.getElementById("filtro-fecha-desde").value;
+  const filtroFechaHasta = document.getElementById("filtro-fecha-hasta").value;
+  const filtroPago = document.getElementById("filtro-pago").value;
+
+  const facturasFiltradas = facturasCopia.filter((factura) => {
+    // Filtro por número de factura
+    if (filtroFactura && !factura.codFacturaVenta.toString().includes(filtroFactura)) {
+      return false;
+    }
+
+    // Filtro por empleado
+    if (filtroEmpleado && !factura.nombreEmpleado.toLowerCase().includes(filtroEmpleado)) {
+      return false;
+    }
+
+    // Filtro por sucursal
+    if (filtroSucursal && !factura.nombreSucursal.toLowerCase().includes(filtroSucursal)) {
+      return false;
+    }
+
+    // Filtro por rango de fechas
+    if (filtroFechaDesde || filtroFechaHasta) {
+      const fechaFactura = new Date(factura.fecha).toISOString().split("T")[0];
+      
+      if (filtroFechaDesde && fechaFactura < filtroFechaDesde) {
+        return false;
+      }
+      
+      if (filtroFechaHasta && fechaFactura > filtroFechaHasta) {
+        return false;
+      }
+    }
+
+    // Filtro por forma de pago
+    if (filtroPago && factura.metodoPago !== filtroPago) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // Renderizar tabla filtrada
+  const tb = document.getElementById("tabla-ventas-body");
+  tb.innerHTML = "";
+
+  if (facturasFiltradas.length === 0) {
+    tb.innerHTML =
+      "<tr><td colspan='8' style='text-align: center; padding: 20px; color: #a0aec0;'>No se encontraron facturas que coincidan con los filtros</td></tr>";
+  }
+
+  contarFiltrosActivos();
+  cerrarModalFiltros();
+
+  facturasFiltradas.forEach((factura) => {
+    const tr = document.createElement("tr");
+    const fechaObj = new Date(factura.fecha);
+    const dia = String(fechaObj.getDate()).padStart(2, "0");
+    const mes = String(fechaObj.getMonth() + 1).padStart(2, "0");
+    const año = fechaObj.getFullYear();
+    const fechaFormato = `${dia}/${mes}/${año}`;
+
+    tr.innerHTML = `
+      <td>${factura.codFacturaVenta}</td>
+      <td>${factura.nombreCliente}</td>
+      <td>${factura.nombreSucursal}</td>
+      <td>${factura.nombreEmpleado}</td>
+      <td>${fechaFormato}</td>
+      <td>${factura.metodoPago}</td>
+      <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+      <td>
+        <div class="action-buttons">
+          <button class="button button-info btn-detalles" 
+            data-id="${factura.codFacturaVenta}"
+            title="Ver Detalles">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button class="button button-warning btn-editar" 
+            data-id="${factura.codFacturaVenta}"
+            title="Editar Factura">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="button button-danger btn-eliminar" 
+            data-id="${factura.codFacturaVenta}"
+            title="Eliminar Factura">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+  
+  contarFiltrosActivos();
+  cerrarModalFiltros();
+}
+
+function limpiarFiltros() {
+  document.getElementById("filtro-factura").value = "";
+  document.getElementById("filtro-empleado").value = "";
+  document.getElementById("filtro-sucursal").value = "";
+  document.getElementById("filtro-fecha-desde").value = "";
+  document.getElementById("filtro-fecha-hasta").value = "";
+  document.getElementById("filtro-pago").value = "";
+  
+  // Deshabilitar select de empleado
+  const selectEmpleado = document.getElementById("filtro-empleado");
+  selectEmpleado.disabled = true;
+  selectEmpleado.innerHTML = '<option value="">Todos</option>';
+  
+  // Actualizar contador
+  contarFiltrosActivos();
+  
+  // Mostrar todas las facturas nuevamente
+  const tb = document.getElementById("tabla-ventas-body");
+  tb.innerHTML = "";
+
+  facturasCopia.forEach((factura) => {
+    const tr = document.createElement("tr");
+    const fechaObj = new Date(factura.fecha);
+    const dia = String(fechaObj.getDate()).padStart(2, "0");
+    const mes = String(fechaObj.getMonth() + 1).padStart(2, "0");
+    const año = fechaObj.getFullYear();
+    const fechaFormato = `${dia}/${mes}/${año}`;
+
+    tr.innerHTML = `
+      <td>${factura.codFacturaVenta}</td>
+      <td>${factura.nombreCliente}</td>
+      <td>${factura.nombreSucursal}</td>
+      <td>${factura.nombreEmpleado}</td>
+      <td>${fechaFormato}</td>
+      <td>${factura.metodoPago}</td>
+      <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+      <td>
+        <div class="action-buttons">
+          <button class="button button-info btn-detalles" 
+            data-id="${factura.codFacturaVenta}"
+            title="Ver Detalles">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+  
+  contarFiltrosActivos();
+}
+
+// ========================================
+// FUNCIONES PARA CARGAR EMPLEADOS DINÁMICAMENTE
+// ========================================
+
+async function cargarEmpleadosPorSucursal(codSucursal) {
+  const token = getToken();
+  if (!token) {
+    console.error("No hay token de autenticación");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "https://pharm-api-production.up.railway.app/api/Empleados",
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Error en la API: ${response.status}`);
+    }
+
+    const empleados = await response.json();
+
+    // Filtrar empleados por sucursal
+    const empleadosFiltrados = empleados.filter(
+      (emp) => emp.codSucursal === codSucursal
+    );
+
+    // Limpiar y llenar select
+    const selectEmpleado = document.getElementById("filtro-empleado");
+    selectEmpleado.innerHTML = '<option value="">Todos</option>';
+
+    empleadosFiltrados.forEach((empleado) => {
+      const option = document.createElement("option");
+      option.value = empleado.nomEmpleado;
+      option.textContent = empleado.nomEmpleado;
+      selectEmpleado.appendChild(option);
+    });
+
+    // Habilitar select
+    selectEmpleado.disabled = false;
+  } catch (error) {
+    console.error("Error al cargar empleados:", error);
+    alert("Error al cargar los empleados");
+  }
+}
+
 window.document.addEventListener("DOMContentLoaded", async () => {
+  // Botones cerrar modal ver factura
+  document.getElementById("close-modal-ver-factura")?.addEventListener("click", cerrarModalVerFactura);
+  document.getElementById("close-modal-ver-factura-btn")?.addEventListener("click", cerrarModalVerFactura);
+  
+  // Cerrar modal al hacer click fuera
+  document.getElementById("modal-ver-factura")?.addEventListener("click", (e) => {
+    if (e.target.id === "modal-ver-factura") {
+      cerrarModalVerFactura();
+    }
+  });
+
   // modal referencias
   const detalleCont = document.getElementById("modal-detalles");
   const bodyDetalle = document.getElementById("details-table-body");
@@ -35,8 +424,45 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     }
 
     facturas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+    
+    // Guardar copia para filtrado
+    facturasCopia = JSON.parse(JSON.stringify(facturas));
 
     const tb = document.getElementById("tabla-ventas-body");
+
+    // Llenar select de sucursales
+    const sucursalesSet = new Set(facturas.map(f => f.nombreSucursal));
+    const sucursalesSelect = document.getElementById("filtro-sucursal");
+    sucursalesSet.forEach((sucursal) => {
+      if (sucursal) {
+        const option = document.createElement("option");
+        option.value = sucursal;
+        option.textContent = sucursal;
+        sucursalesSelect.appendChild(option);
+      }
+    });
+
+    // Event listener para cargar empleados cuando se seleccione sucursal
+    sucursalesSelect?.addEventListener("change", (e) => {
+      const sucursalSeleccionada = e.target.value;
+      const selectEmpleado = document.getElementById("filtro-empleado");
+
+      if (sucursalSeleccionada) {
+        // Buscar el codSucursal basado en el nombre de la sucursal
+        const facturaDeLaSucursal = facturas.find(
+          (f) => f.nombreSucursal === sucursalSeleccionada
+        );
+
+        if (facturaDeLaSucursal) {
+          cargarEmpleadosPorSucursal(facturaDeLaSucursal.codSucursal);
+        }
+      } else {
+        // Si no hay sucursal seleccionada, deshabilitar empleado
+        selectEmpleado.disabled = true;
+        selectEmpleado.innerHTML = '<option value="">Todos</option>';
+        selectEmpleado.value = "";
+      }
+    });
 
     // Validar si hay facturas
     if (facturas.length === 0) {
@@ -70,79 +496,56 @@ window.document.addEventListener("DOMContentLoaded", async () => {
               title="Ver Detalles">
               <i class="fas fa-eye"></i>
             </button>
+            <button class="button button-warning btn-editar" 
+              data-id="${factura.codFacturaVenta}"
+              title="Editar Factura">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="button button-danger btn-eliminar" 
+              data-id="${factura.codFacturaVenta}"
+              title="Eliminar Factura">
+              <i class="fas fa-trash"></i>
+            </button>
             </div>
             </td>
             `;
       tb.appendChild(tr);
     });
-    // Buttons editar y borrar ventas
-    /*
-            <button class="button button-warning btn-editar" 
-              data-id="${factura.codFacturaVenta}" 
-              title="Editar">
-              <i class="fas fa-edit"></i>
-            </button>
-
-            <button class="button button-danger btn-eliminar" 
-            data-id="${factura.codFacturaVenta}"
-            title="Eliminar">
-            <i class="fas fa-trash"></i>
-            </button>
-    */
+    
+    // Event listeners para modal de filtros
+    document.getElementById("btn-abrir-filtros")?.addEventListener("click", abrirModalFiltros);
+    document.getElementById("close-modal-filtros")?.addEventListener("click", cerrarModalFiltros);
+    document.getElementById("btn-aplicar-filtros")?.addEventListener("click", filtrarFacturas);
+    document.getElementById("btn-limpiar-filtros")?.addEventListener("click", limpiarFiltros);
+    
+    // Cerrar modal al hacer click fuera
+    document.getElementById("modal-filtros")?.addEventListener("click", (e) => {
+      if (e.target.id === "modal-filtros") {
+        cerrarModalFiltros();
+      }
+    });
+    
+    // Actualizar contador de filtros activos en tiempo real
+    document.getElementById("filtro-factura")?.addEventListener("input", contarFiltrosActivos);
+    document.getElementById("filtro-descuento")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-sucursal")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-empleado")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-fecha-desde")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-fecha-hasta")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-pago")?.addEventListener("change", contarFiltrosActivos);
+    
+    // Validar que no se ingresen fechas mayores a hoy
+    const hoy = new Date().toISOString().split("T")[0];
+    document.getElementById("filtro-fecha-desde")?.setAttribute("max", hoy);
+    document.getElementById("filtro-fecha-hasta")?.setAttribute("max", hoy);
+    
     // Delegación de eventos para botones
     document.addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-detalles");
       if (!btn) return;
 
       const idFactura = parseInt(btn.dataset.id);
-      const numFacturaDetalleSpan = document.getElementById("details-numero");
-      numFacturaDetalleSpan.textContent = idFactura;
-      const facturaSeleccionada = facturas.find(
-        (fact) => fact.codFacturaVenta === idFactura
-      );
-
-      // Validar que la factura existe
-      if (!facturaSeleccionada) {
-        console.error("Factura no encontrada:", idFactura);
-        alert("Error: No se encontró la factura");
-        return;
-      }
-
-      // Validar que tiene detalles
-      if (
-        !facturaSeleccionada.detalles ||
-        !Array.isArray(facturaSeleccionada.detalles)
-      ) {
-        console.warn("La factura no tiene detalles");
-        bodyDetalle.innerHTML =
-          "<tr><td colspan='5'>No hay detalles disponibles</td></tr>";
-        detalleCont.classList.add("is-open");
-        return;
-      }
-
-      // limpiar tabla de detalles antes de cargar
-      bodyDetalle.innerHTML = "";
-
-      facturaSeleccionada.detalles.forEach((d) => {
-        const trDet = document.createElement("tr");
-        // Determinar descripción: usar descripcion, si no nombreMedicamento, si no nombreArticulo, si no "Sin descripción"
-        const descripcionFinal =
-          d.descripcion ||
-          d.nombreMedicamento ||
-          d.nombreArticulo ||
-          "Sin descripción";
-        trDet.innerHTML = `
-          <td>${d.codigoDetalle ?? "—"}</td>
-          <td>${d.tipoDetalle ?? "—"}</td>
-          <td>${descripcionFinal}</td>
-          <td>$ ${parseFloat(d.precioUnitario ?? 0).toFixed(2)}</td>
-          <td>${d.cantidad ?? "—"}</td>
-          <td>$ ${parseFloat(d.subtotal ?? 0).toFixed(2)}</td>
-        `;
-        bodyDetalle.appendChild(trDet);
-      });
-
-      detalleCont.classList.add("is-open");
+      abrirModalVerFactura(idFactura);
     });
 
     // Botón editar factura
@@ -634,7 +1037,7 @@ document.addEventListener("click", async (e) => {
 
   try {
     const response = await fetch(
-      `https://pharm-api-production.up.railway.app/api/facturas/${idFactura}`,
+      `https://pharm-api-production.up.railway.app/api/Facturas/${idFactura}`,
       {
         method: "DELETE",
         headers: {
@@ -1196,7 +1599,7 @@ botonAgregar.addEventListener("click", async (e) => {
     const modoEditar = botonAgregar.dataset.modo === "editar";
     const idFactura = botonAgregar.dataset.idFactura;
 
-    let url = "https://pharm-api-production.up.railway.app/api/facturas";
+    let url = "https://pharm-api-production.up.railway.app/api/Facturas";
     let metodo = "POST";
     let mensajeExito = "¡Factura creada correctamente!";
 
