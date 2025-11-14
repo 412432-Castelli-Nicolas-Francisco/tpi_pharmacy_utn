@@ -71,12 +71,12 @@ function renderizarEmpleados(empleados) {
         
         const nombreCompleto = [empleado.nomEmpleado, empleado.apeEmpleado].filter(Boolean).join(" ");
         tr.innerHTML = `
-          <td>${empleado.codEmpleado ?? ""}</td>
-          <td title="${nombreCompleto}">${nombreCompleto}</td>
-          <td title="${empleado.nomSucursal ?? ""}">${empleado.nomSucursal ?? ""}</td>
-          <td>${fechaIngreso}</td>
-          <td>${empleado.tipoEmpleado ?? ""}</td>
-          <td>
+          <td data-label="Cod Empleado">${empleado.codEmpleado}</td>
+          <td data-label="Empleado">${nombreCompleto}</td>
+          <td data-label="Sucursal" title="${empleado.nomSucursal ?? ""}">${empleado.nomSucursal ?? ""}</td>
+          <td data-label="Fecha Ingreso">${fechaIngreso}</td>
+          <td data-label="Puesto">${empleado.tipoEmpleado ?? ""}</td>
+          <td data-label="Acciones">
             <div class="action-buttons">
               <button class="button button-warning btn-editar" data-id="${empleado.codEmpleado}" title="Editar Empleado">
                 <i class="fas fa-edit"></i>
@@ -103,7 +103,9 @@ function setMaxFechaIngreso() {
 }
 
 function abrirModal() {
+    console.log("Función abrirModal llamada");
     const modal = document.getElementById("modal-empleado");
+    console.log("Modal encontrado:", modal);
     if (!modal) return;
     // Mover temporalmente el overlay al <body> para evitar problemas con
     // contenedores transformados/overflow que puedan recortar el fixed.
@@ -112,12 +114,16 @@ function abrirModal() {
         modal._origParent = modal.parentElement;
         modal._nextSibling = modal.nextSibling;
         document.body.appendChild(modal);
+        console.log("Modal movido al body");
     }
 
-    modal.style.display = "flex";
+    // IMPORTANTE: Remover display none inline antes de agregar clase
+    modal.style.display = "";
+    modal.style.removeProperty("display");
     void modal.offsetWidth;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+    console.log("Modal abierto con clase is-open");
     const firstInput = modal.querySelector("input, select, textarea, button");
     if (firstInput) firstInput.focus();
 }
@@ -382,23 +388,39 @@ async function abrirModalEditar(codEmpleado) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+    console.log("DOM Loaded - Inicializando eventos");
     await cargarSelects();
     cargarYRenderizarEmpleados();
     const btnAbrir = document.getElementById("btn-nueva-venta");
     const btnCerrar = document.getElementById("close-modal");
     const btnCancelar = document.getElementById("cancel-modal");
-    if (btnAbrir) btnAbrir.addEventListener("click", abrirModalCrear);
+    console.log("Botón abrir encontrado:", btnAbrir);
+    if (btnAbrir) {
+        // Usar tanto click como touchend para mobile
+        const handleClick = (e) => {
+            console.log("Click/Touch en botón registrar empleado", e.type);
+            e.preventDefault();
+            e.stopPropagation();
+            abrirModalCrear();
+        };
+        btnAbrir.addEventListener("click", handleClick);
+        btnAbrir.addEventListener("touchend", handleClick, { passive: false });
+    }
     if (btnCerrar) btnCerrar.addEventListener("click", cerrarModal);
     if (btnCancelar) btnCancelar.addEventListener("click", cerrarModal);
     // Delegación para botones de la tabla (Editar / Eliminar)
     const tbody = document.getElementById('tabla-ventas-body');
+    console.log("Tbody encontrado:", tbody);
     if (tbody) {
         tbody.addEventListener('click', async (e) => {
+            console.log("Click en tbody, target:", e.target);
             const btn = e.target.closest('.btn-editar, .btn-eliminar');
+            console.log("Botón encontrado:", btn);
             if (!btn) return;
             const id = btn.getAttribute('data-id');
             if (!id) return;
             if (btn.classList.contains('btn-editar')) {
+                console.log("Abriendo modal editar para ID:", id);
                 abrirModalEditar(Number(id));
             } else if (btn.classList.contains('btn-eliminar')) {
                 // Mostrar modal de confirmación personalizado

@@ -56,13 +56,13 @@ async function obtenerDetallesFactura(codFacturaVenta) {
 function mostrarFacturaCompleta(datosFactura) {
   // Actualizar título con número de factura
   document.getElementById("titulo-numero-factura").textContent = datosFactura.codFacturaVenta || "-";
-  
+
   // Llenar campos de texto (formato visual)
   document.getElementById("facturaEmpleado-txt").textContent = datosFactura.nombreEmpleado || "—";
   document.getElementById("facturaCliente-txt").textContent = datosFactura.nombreCliente || "—";
   document.getElementById("facturaSucursal-txt").textContent = datosFactura.nombreSucursal || "—";
   document.getElementById("facturaMetodoPago-txt").textContent = datosFactura.metodoPago || "—";
-  
+
   // Formatear fecha
   if (datosFactura.fecha) {
     const fecha = new Date(datosFactura.fecha);
@@ -80,28 +80,28 @@ function mostrarFacturaCompleta(datosFactura) {
   }
 
   // Mostrar total (descuento removido)
-  document.getElementById("facturaTotal").textContent = 
+  document.getElementById("facturaTotal").textContent =
     parseFloat(datosFactura.total || 0).toFixed(2);
 }
 
 function llenarDetallesFactura(detalles) {
   console.log("📋 Llenando tabla con", detalles.length, "detalles:", detalles);
   const tbody = document.getElementById("detalles-list-factura");
-  
+
   if (!tbody) {
     console.error("❌ No se encontró el elemento 'detalles-list-factura'");
     return;
   }
-  
+
   tbody.innerHTML = "";
 
   detalles.forEach((detalle, index) => {
     console.log(`  📌 Detalle ${index + 1}:`, detalle);
     const tr = document.createElement("tr");
-    
+
     // Determinar tipo (Medicamento o Artículo)
     let tipo = "—";
-    
+
     // Primero intentar con tipoDetalle (M/A)
     if (detalle.tipoDetalle) {
       console.log("tipoDetalle:", detalle.tipoDetalle);
@@ -119,10 +119,10 @@ function llenarDetallesFactura(detalles) {
     } else if (detalle.codArticulo) {
       tipo = "Artículo";
     }
-    
+
     // Obtener nombre
     const nombre = detalle.nombreMedicamento || detalle.nombreArticulo || "—";
-    
+
     tr.innerHTML = `
       <td>${detalle.codigoDetalle || "—"}</td>
       <td>${tipo}</td>
@@ -133,7 +133,7 @@ function llenarDetallesFactura(detalles) {
     `;
     tbody.appendChild(tr);
   });
-  
+
   // Actualizar contador de productos
   document.getElementById("productos-total").textContent = detalles.length;
 }
@@ -166,10 +166,10 @@ function contarFiltrosActivos() {
   if (document.getElementById("filtro-fecha-desde").value) count++;
   if (document.getElementById("filtro-fecha-hasta").value) count++;
   if (document.getElementById("filtro-pago").value) count++;
-  
+
   const contador = document.getElementById("filtros-activos-count");
   const countSpan = document.getElementById("count-activos");
-  
+
   if (count > 0) {
     countSpan.textContent = count;
     contador.style.display = "inline";
@@ -205,11 +205,11 @@ function filtrarFacturas() {
     // Filtro por rango de fechas
     if (filtroFechaDesde || filtroFechaHasta) {
       const fechaFactura = new Date(factura.fecha).toISOString().split("T")[0];
-      
+
       if (filtroFechaDesde && fechaFactura < filtroFechaDesde) {
         return false;
       }
-      
+
       if (filtroFechaHasta && fechaFactura > filtroFechaHasta) {
         return false;
       }
@@ -244,14 +244,14 @@ function filtrarFacturas() {
     const fechaFormato = `${dia}/${mes}/${año}`;
 
     tr.innerHTML = `
-      <td>${factura.codFacturaVenta}</td>
-      <td>${factura.nombreCliente}</td>
-      <td>${factura.nombreSucursal}</td>
-      <td>${factura.nombreEmpleado}</td>
-      <td>${fechaFormato}</td>
-      <td>${factura.metodoPago}</td>
-      <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
-      <td>
+      <td data-label="Nro Factura">${factura.codFacturaVenta}</td>
+      <td data-label="Cliente">${factura.nombreCliente}</td>
+      <td data-label="Sucursal">${factura.nombreSucursal}</td>
+      <td data-label="Empleado">${factura.nombreEmpleado}</td>
+      <td data-label="Fecha Venta">${fechaFormato}</td>
+      <td data-label="Método de Pago">${factura.metodoPago}</td>
+      <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+      <td data-label="Acciones">
         <div class="action-buttons">
           <button class="button button-info btn-detalles" 
             data-id="${factura.codFacturaVenta}"
@@ -273,7 +273,7 @@ function filtrarFacturas() {
     `;
     tb.appendChild(tr);
   });
-  
+
   contarFiltrosActivos();
   cerrarModalFiltros();
 }
@@ -285,15 +285,15 @@ function limpiarFiltros() {
   document.getElementById("filtro-fecha-desde").value = "";
   document.getElementById("filtro-fecha-hasta").value = "";
   document.getElementById("filtro-pago").value = "";
-  
+
   // Deshabilitar select de empleado
   const selectEmpleado = document.getElementById("filtro-empleado");
   selectEmpleado.disabled = true;
   selectEmpleado.innerHTML = '<option value="">Todos</option>';
-  
+
   // Actualizar contador
   contarFiltrosActivos();
-  
+
   // Mostrar todas las facturas nuevamente
   const tb = document.getElementById("tabla-ventas-body");
   tb.innerHTML = "";
@@ -307,14 +307,14 @@ function limpiarFiltros() {
     const fechaFormato = `${dia}/${mes}/${año}`;
 
     tr.innerHTML = `
-      <td>${factura.codFacturaVenta}</td>
-      <td>${factura.nombreCliente}</td>
-      <td>${factura.nombreSucursal}</td>
-      <td>${factura.nombreEmpleado}</td>
-      <td>${fechaFormato}</td>
-      <td>${factura.metodoPago}</td>
-      <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
-      <td>
+      <td data-label="Nro Factura">${factura.codFacturaVenta}</td>
+      <td data-label="Cliente">${factura.nombreCliente}</td>
+      <td data-label="Sucursal">${factura.nombreSucursal}</td>
+      <td data-label="Empleado">${factura.nombreEmpleado}</td>
+      <td data-label="Fecha Venta">${fechaFormato}</td>
+      <td data-label="Método de Pago">${factura.metodoPago}</td>
+      <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+      <td data-label="Acciones">
         <div class="action-buttons">
           <button class="button button-info btn-detalles" 
             data-id="${factura.codFacturaVenta}"
@@ -326,7 +326,7 @@ function limpiarFiltros() {
     `;
     tb.appendChild(tr);
   });
-  
+
   contarFiltrosActivos();
 }
 
@@ -387,7 +387,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
   // Botones cerrar modal ver factura
   document.getElementById("close-modal-ver-factura")?.addEventListener("click", cerrarModalVerFactura);
   document.getElementById("close-modal-ver-factura-btn")?.addEventListener("click", cerrarModalVerFactura);
-  
+
   // Cerrar modal al hacer click fuera
   document.getElementById("modal-ver-factura")?.addEventListener("click", (e) => {
     if (e.target.id === "modal-ver-factura") {
@@ -425,7 +425,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     }
 
     facturas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-    
+
     // Guardar copia para filtrado
     facturasCopia = JSON.parse(JSON.stringify(facturas));
 
@@ -483,14 +483,14 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       const fechaFormato = `${dia}/${mes}/${año}`;
 
       tr.innerHTML = `
-        <td>${factura.codFacturaVenta}</td>
-        <td>${factura.nombreCliente}</td>
-        <td>${factura.nombreSucursal}</td>
-        <td>${factura.nombreEmpleado}</td>
-        <td>${fechaFormato}</td>
-        <td>${factura.metodoPago}</td>
-        <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
-        <td>
+        <td data-label="Nro Factura">${factura.codFacturaVenta}</td>
+        <td data-label="Cliente">${factura.nombreCliente}</td>
+        <td data-label="Sucursal">${factura.nombreSucursal}</td>
+        <td data-label="Empleado">${factura.nombreEmpleado}</td>
+        <td data-label="Fecha Venta">${fechaFormato}</td>
+        <td data-label="Método de Pago">${factura.metodoPago}</td>
+        <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+        <td data-label="Acciones">
           <div class="action-buttons">
             <button class="button button-info btn-detalles" 
               data-id="${factura.codFacturaVenta}"
@@ -512,20 +512,20 @@ window.document.addEventListener("DOMContentLoaded", async () => {
             `;
       tb.appendChild(tr);
     });
-    
+
     // Event listeners para modal de filtros
     document.getElementById("btn-abrir-filtros")?.addEventListener("click", abrirModalFiltros);
     document.getElementById("close-modal-filtros")?.addEventListener("click", cerrarModalFiltros);
     document.getElementById("btn-aplicar-filtros")?.addEventListener("click", filtrarFacturas);
     document.getElementById("btn-limpiar-filtros")?.addEventListener("click", limpiarFiltros);
-    
+
     // Cerrar modal al hacer click fuera
     document.getElementById("modal-filtros")?.addEventListener("click", (e) => {
       if (e.target.id === "modal-filtros") {
         cerrarModalFiltros();
       }
     });
-    
+
     // Actualizar contador de filtros activos en tiempo real
     document.getElementById("filtro-factura")?.addEventListener("input", contarFiltrosActivos);
     document.getElementById("filtro-descuento")?.addEventListener("change", contarFiltrosActivos);
@@ -534,16 +534,16 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("filtro-fecha-desde")?.addEventListener("change", contarFiltrosActivos);
     document.getElementById("filtro-fecha-hasta")?.addEventListener("change", contarFiltrosActivos);
     document.getElementById("filtro-pago")?.addEventListener("change", contarFiltrosActivos);
-    
+
     // Validar que no se ingresen fechas mayores a hoy
     const hoy = new Date().toISOString().split("T")[0];
     document.getElementById("filtro-fecha-desde")?.setAttribute("max", hoy);
     document.getElementById("filtro-fecha-hasta")?.setAttribute("max", hoy);
-    
+
     // Validación de rango de fechas
     const fechaDesde = document.getElementById("filtro-fecha-desde");
     const fechaHasta = document.getElementById("filtro-fecha-hasta");
-    
+
     fechaDesde?.addEventListener("change", () => {
       const valorDesde = fechaDesde.value;
       if (valorDesde) {
@@ -559,7 +559,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         }
       }
     });
-    
+
     fechaHasta?.addEventListener("change", () => {
       const valorHasta = fechaHasta.value;
       const valorDesde = fechaDesde.value;
@@ -574,7 +574,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         fechaHasta.value = valorDesde;
       }
     });
-    
+
     // Delegación de eventos para botones
     document.addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-detalles");
@@ -1258,14 +1258,14 @@ function actualizarListaDetalles() {
             <div class="detalle-row">
               <span class="label">Precio Unitario:</span>
               <span class="value">$ ${parseFloat(precioUnitario).toFixed(
-                2
-              )}</span>
+        2
+      )}</span>
             </div>
             <div class="detalle-row subtotal-row">
               <span class="label">Subtotal:</span>
               <span class="value subtotal-value">$ ${parseFloat(
-                subtotal
-              ).toFixed(2)}</span>
+        subtotal
+      ).toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -1456,8 +1456,8 @@ botonAgregarDetalles.addEventListener("click", () => {
       : "Artículo sin nombre";
     const precioUnitario = articuloSeleccionado
       ? parseFloat(
-          articuloSeleccionado.precioVenta || articuloSeleccionado.precio || 0
-        )
+        articuloSeleccionado.precioVenta || articuloSeleccionado.precio || 0
+      )
       : 0;
     const subtotal = parseFloat(cantidad) * precioUnitario;
 
@@ -1510,10 +1510,10 @@ botonAgregarDetalles.addEventListener("click", () => {
       : "Medicamento sin nombre";
     const precioUnitario = medicamentoSeleccionado
       ? parseFloat(
-          medicamentoSeleccionado.precioVenta ||
-            medicamentoSeleccionado.precio ||
-            0
-        )
+        medicamentoSeleccionado.precioVenta ||
+        medicamentoSeleccionado.precio ||
+        0
+      )
       : 0;
     const subtotal = parseFloat(cantidad) * precioUnitario;
 
@@ -1631,10 +1631,9 @@ botonAgregar.addEventListener("click", async (e) => {
     });
 
     if (!respuesta.ok) {
-      const errorData = await respuesta.json();
+      const errorData = await respuesta.text();
       throw new Error(
-        errorData.message ||
-          `Error al ${modoEditar ? "actualizar" : "crear"} la factura`
+        errorData || `Error al ${modoEditar ? "actualizar" : "crear"} la factura`
       );
     }
 

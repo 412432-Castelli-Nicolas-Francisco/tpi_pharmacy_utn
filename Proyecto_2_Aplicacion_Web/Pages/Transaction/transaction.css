@@ -270,7 +270,7 @@ table {
 table th,
 table td {
     padding: 16px 12px;
-    text-align: center;
+    text-align: center !important;
     font-size: 14px;
 }
 
@@ -341,6 +341,7 @@ thead th {
     border-bottom: 2px solid var(--primary-color);
     z-index: 10;
     transition: all 0.3s ease;
+    text-align: center !important;
 }
 
 thead th:first-child {
@@ -406,6 +407,7 @@ tbody td {
     color: #4a5568;
     font-weight: 500;
     background-color: inherit;
+    text-align: center !important;
 }
 
 tbody tr:hover td {
@@ -437,6 +439,7 @@ tbody tr.deleted {
 
 .action-buttons .button i {
     margin: 0;
+    pointer-events: none;
 }
 
 /* ============================================
@@ -459,6 +462,8 @@ tbody tr.deleted {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .button::before {
@@ -566,7 +571,7 @@ tbody tr.deleted {
 }
 
 .modal-overlay.is-open {
-    display: flex;
+    display: flex !important;
     opacity: 1;
     pointer-events: auto;
 }
@@ -2307,26 +2312,31 @@ tbody tr.deleted {
     main.table {
         padding: 0 !important;
         margin-left: 0 !important;
+        overflow: visible !important;
     }
 
     .container {
         padding: 0 !important;
+        overflow: visible !important;
     }
 
     .table-header {
-        padding: 16px 12px;
+        padding: 20px 16px;
         flex-direction: column;
-        gap: 12px;
+        gap: 14px;
         border-radius: 0;
         margin: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     }
 
     .table-header h1 {
-        font-size: 20px;
+        font-size: 22px;
         text-align: center;
+        margin-bottom: 4px;
     }
 
-    .filter-section {
+    .header-actions {
+        display: flex;
         flex-direction: column;
         gap: 10px;
         width: 100%;
@@ -2335,61 +2345,115 @@ tbody tr.deleted {
     .button {
         width: 100%;
         justify-content: center;
-        padding: 12px;
+        padding: 14px 16px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 8px;
     }
 
-    /* Tabla responsive */
-    .table-responsive {
-        overflow-x: auto;
+    /* Tabla con scroll horizontal */
+    .table-body {
+        padding: 16px;
+        overflow-x: auto !important;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
         width: 100%;
-        padding: 0;
-        margin: 0;
     }
 
     table {
         width: 100%;
-        min-width: 100%;
+        min-width: 800px;
+        font-size: 13px;
+        display: table !important;
     }
 
     thead th {
-        font-size: 10px;
-        padding: 10px 6px;
+        font-size: 12px;
+        padding: 12px 10px;
         white-space: nowrap;
+        font-weight: 700;
+        position: sticky;
+        top: 0;
+        background: #f8f9fa;
+        z-index: 10;
+        text-align: center;
     }
 
     tbody td {
-        font-size: 11px;
-        padding: 10px 6px;
+        font-size: 13px;
+        padding: 12px 10px;
+        line-height: 1.4;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    tbody tr {
+        min-height: 50px;
     }
 
     .action-buttons {
-        gap: 4px;
+        gap: 6px;
         flex-wrap: nowrap;
+        display: flex;
     }
 
     .action-buttons .button {
-        padding: 8px;
-        min-width: auto;
+        padding: 8px 10px;
+        min-width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
     }
 
+    /* Modal de filtros más accesible */
     .modal-filtros-content {
-        width: 95vw;
-        max-width: 95vw;
-        margin: 0 10px;
-        max-height: 90vh;
+        width: 94vw;
+        max-width: 94vw;
+        margin: 0 3vw;
+        max-height: 88vh;
+        border-radius: 12px;
+    }
+
+    .modal-filtros-content .modal-header {
+        padding: 20px;
+    }
+
+    .modal-filtros-content .modal-header h3 {
+        font-size: 20px;
+    }
+
+    .modal-filtros-content .modal-body {
+        padding: 20px;
     }
 
     .filtros-grid {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 16px;
+    }
+
+    .filter-group label {
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        padding: 12px 14px;
+        font-size: 15px;
+        border-radius: 8px;
     }
 
     .filtros-actions {
         flex-direction: column;
-        gap: 8px;
+        gap: 10px;
+        margin-top: 20px;
     }
 
     .filtros-actions .button {
         width: 100%;
+        padding: 14px;
+        font-size: 16px;
     }
 }
