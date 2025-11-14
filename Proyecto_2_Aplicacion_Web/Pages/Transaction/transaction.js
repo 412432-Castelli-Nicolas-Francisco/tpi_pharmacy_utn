@@ -340,6 +340,56 @@ let articulosDisponibles = []; // Almacenar artículos disponibles
 let medicamentosDisponibles = []; // Almacenar medicamentos disponibles
 
 // Función helper para llenar combobox preservando la opción por defecto
+// Función para cargar empleados según la sucursal seleccionada
+async function cargarEmpleadosPorSucursal(codSucursal) {
+  if (!codSucursal) {
+    // Si no hay sucursal, mostrar todos los empleados
+    llenarSelect(
+      "codEmpleado",
+      [],
+      "codEmpleado",
+      "nombreCompleto",
+      "Elija un Empleado..."
+    );
+    return;
+  }
+
+  try {
+    const respuesta = await fetch(
+      `https://pharm-api-production.up.railway.app/api/Empleados/Sucursal/${codSucursal}`,
+      {
+        headers: {
+          Authorization: `Bearer ${getToken()}`,
+        },
+      }
+    );
+
+    if (!respuesta.ok) {
+      throw new Error(`Error al obtener empleados: ${respuesta.status}`);
+    }
+
+    const empleadosData = await respuesta.json();
+    console.log("Empleados de la sucursal:", empleadosData);
+
+    // Crear array con nombre completo para mostrar
+    const empleadosFormatted = empleadosData.map((e) => ({
+      codEmpleado: e.codEmpleado,
+      nombreCompleto: `${e.nomEmpleado}, ${e.apeEmpleado}`,
+    }));
+
+    llenarSelect(
+      "codEmpleado",
+      empleadosFormatted,
+      "codEmpleado",
+      "nombreCompleto",
+      "Elija un Empleado..."
+    );
+  } catch (error) {
+    console.error("Error al cargar empleados por sucursal:", error);
+    alert("Error al cargar los empleados de la sucursal");
+  }
+}
+
 function llenarSelect(
   selectId,
   datos,
@@ -429,7 +479,7 @@ async function cargarDatosFormulario() {
       codEmpleado: e.codEmpleado,
       nombreCompleto: `${e.nomEmpleado}, ${e.apeEmpleado}`,
     }));
-
+    
     llenarSelect(
       "codEmpleado",
       empleadosFormatted,
@@ -437,6 +487,8 @@ async function cargarDatosFormulario() {
       "nombreCompleto",
       "Elija un Empleado..."
     );
+    
+
 
     // data para Select de formas de Pago
     const formasPagos = await fetch(
@@ -530,6 +582,15 @@ if (nuevaVenta) {
 
     // Cargar datos de los combobox
     await cargarDatosFormulario();
+
+    // Agregar event listener al select de sucursal para cargar empleados dinámicamente
+    const selectSucursal = document.getElementById("codSucursal");
+    if (selectSucursal) {
+      selectSucursal.addEventListener("change", (e) => {
+        const codSucursal = e.target.value;
+        cargarEmpleadosPorSucursal(codSucursal);
+      });
+    }
   });
 } //Cerrar modal
 const botonCerrar = document.getElementById("close-modal");
