@@ -495,22 +495,45 @@ document.addEventListener("DOMContentLoaded", () => {
             const codEmpleado = form.dataset.id;
             
             // Recopilar datos del formulario según formato de la API
-            const formData = {
-                nomEmpleado: document.getElementById("nomEmpleado").value.trim(),
-                apeEmpleado: document.getElementById("apeEmpleado").value.trim(),
-                nroTel: document.getElementById("nroTel").value.trim(),
-                calle: document.getElementById("calle").value.trim(),
-                altura: parseInt(document.getElementById("altura").value),
-                email: document.getElementById("email").value.trim(),
-                fechaIngreso: document.getElementById("fechaIngreso").value,
-                codTipoEmpleado: parseInt(document.getElementById("codTipoEmpleado").value),
-                codTipoDocumento: parseInt(document.getElementById("codTipoDocumento").value),
-                codSucursal: parseInt(document.getElementById("codSucursal").value)
-            };
+            let formData;
             
-            // IMPORTANTE: En modo edición, agregar codEmpleado al formData
             if (modo === "edit") {
-                formData.codEmpleado = parseInt(codEmpleado);
+                // En modo edición, enviar todos los campos (aunque algunos no se modifiquen)
+                formData = {
+                    codEmpleado: parseInt(codEmpleado),
+                    nomEmpleado: document.getElementById("nomEmpleado").value.trim(),
+                    apeEmpleado: document.getElementById("apeEmpleado").value.trim(),
+                    nroTel: document.getElementById("nroTel").value.trim(),
+                    calle: document.getElementById("calle").value.trim(),
+                    altura: parseInt(document.getElementById("altura").value),
+                    email: document.getElementById("email").value.trim(),
+                    fechaIngreso: document.getElementById("fechaIngreso").value,
+                    codTipoEmpleado: parseInt(document.getElementById("codTipoEmpleado").value),
+                    codSucursal: parseInt(document.getElementById("codSucursal").value)
+                };
+                
+                // Obtener codTipoDocumento aunque esté disabled
+                const codTipoDocSelect = document.getElementById("codTipoDocumento");
+                if (codTipoDocSelect) {
+                    const wasDisabled = codTipoDocSelect.hasAttribute('disabled');
+                    if (wasDisabled) codTipoDocSelect.removeAttribute('disabled');
+                    formData.codTipoDocumento = parseInt(codTipoDocSelect.value);
+                    if (wasDisabled) codTipoDocSelect.setAttribute('disabled', 'disabled');
+                }
+            } else {
+                // En modo creación, enviar todos los campos
+                formData = {
+                    nomEmpleado: document.getElementById("nomEmpleado").value.trim(),
+                    apeEmpleado: document.getElementById("apeEmpleado").value.trim(),
+                    nroTel: document.getElementById("nroTel").value.trim(),
+                    calle: document.getElementById("calle").value.trim(),
+                    altura: parseInt(document.getElementById("altura").value),
+                    email: document.getElementById("email").value.trim(),
+                    fechaIngreso: document.getElementById("fechaIngreso").value,
+                    codTipoEmpleado: parseInt(document.getElementById("codTipoEmpleado").value),
+                    codTipoDocumento: parseInt(document.getElementById("codTipoDocumento").value),
+                    codSucursal: parseInt(document.getElementById("codSucursal").value)
+                };
             }
             
             console.log("=== DATOS A ENVIAR ===");
@@ -518,21 +541,15 @@ document.addEventListener("DOMContentLoaded", () => {
             console.log("FormData:", JSON.stringify(formData, null, 2));
             
             // Validaciones básicas
-            if (!formData.nomEmpleado || !formData.apeEmpleado || !formData.email) {
+            if (!formData.email) {
                 alert("Por favor complete todos los campos obligatorios");
                 return;
             }
             
-            // En modo edición, obtener los valores de campos disabled
-            if (modo === "edit") {
-                // Para campos deshabilitados, obtener el valor del dataset o del elemento
-                const codTipoDocSelect = document.getElementById("codTipoDocumento");
-                if (codTipoDocSelect && codTipoDocSelect.hasAttribute('disabled')) {
-                    // Quitar disabled temporalmente para obtener el valor
-                    codTipoDocSelect.removeAttribute('disabled');
-                    formData.codTipoDocumento = parseInt(codTipoDocSelect.value);
-                    codTipoDocSelect.setAttribute('disabled', 'disabled');
-                }
+            // Validación adicional para modo creación
+            if (modo === "create" && (!formData.nomEmpleado || !formData.apeEmpleado)) {
+                alert("Por favor complete todos los campos obligatorios");
+                return;
             }
             
             if (OFFLINE_MODE) {
@@ -566,6 +583,11 @@ document.addEventListener("DOMContentLoaded", () => {
                         url = `${API_BASE_URL}/Empleados/${codEmpleado}`;
                         method = "PUT";
                     }
+                    
+                    console.log("🌐 ENVIANDO REQUEST A LA API:");
+                    console.log("URL:", url);
+                    console.log("Método:", method);
+                    console.log("Body:", JSON.stringify(formData, null, 2));
                     
                     const response = await fetch(url, {
                         method: method,

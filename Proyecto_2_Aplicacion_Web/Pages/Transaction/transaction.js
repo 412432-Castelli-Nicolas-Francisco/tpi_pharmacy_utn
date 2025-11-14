@@ -2052,6 +2052,8 @@ botonAgregarDetalles.addEventListener("click", () => {
 
 const botonAgregar = document.getElementById("btnSubmit");
 botonAgregar.addEventListener("click", async (e) => {
+  e.preventDefault();
+  
   // Validar que todos los campos requeridos estén completos
   const codEmpleado = document.getElementById("codEmpleado").value;
   const codCliente = document.getElementById("codCliente").value;
@@ -2105,6 +2107,11 @@ botonAgregar.addEventListener("click", async (e) => {
     const modoEditar = botonAgregar.dataset.modo === "editar";
     const idFactura = botonAgregar.dataset.idFactura;
 
+    console.log("🔍 VERIFICANDO MODO:");
+    console.log("dataset.modo:", botonAgregar.dataset.modo);
+    console.log("modoEditar:", modoEditar);
+    console.log("idFactura:", idFactura);
+
     let url = "https://pharm-api-production.up.railway.app/api/Facturas";
     let metodo = "POST";
     let mensajeExito = "¡Factura creada correctamente!";
@@ -2114,7 +2121,19 @@ botonAgregar.addEventListener("click", async (e) => {
       url = `${url}/${idFactura}`;
       metodo = "PUT";
       mensajeExito = "¡Factura actualizada correctamente!";
+      console.log("✅ MODO EDICIÓN ACTIVADO");
+      console.log("URL:", url);
+      console.log("Método:", metodo);
+    } else {
+      console.log("📝 MODO CREACIÓN ACTIVADO");
+      console.log("URL:", url);
+      console.log("Método:", metodo);
     }
+
+    console.log("🌐 ENVIANDO REQUEST:");
+    console.log("URL completa:", url);
+    console.log("Método HTTP:", metodo);
+    console.log("Body:", JSON.stringify(factura, null, 2));
 
     const respuesta = await fetch(url, {
       method: metodo,
@@ -2127,6 +2146,10 @@ botonAgregar.addEventListener("click", async (e) => {
 
     if (!respuesta.ok) {
       const errorData = await respuesta.text();
+      console.error("❌ ERROR EN RESPUESTA:");
+      console.error("Status:", respuesta.status);
+      console.error("Status Text:", respuesta.statusText);
+      console.error("Error Data:", errorData);
       throw new Error(
         errorData ||
           `Error al ${modoEditar ? "actualizar" : "crear"} la factura`
