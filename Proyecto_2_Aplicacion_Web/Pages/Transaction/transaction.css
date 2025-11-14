@@ -2108,7 +2108,7 @@ tbody tr.deleted {
 
 .modal-filtros-content {
     width: 90%;
-    max-width: 900px;
+    max-width: 1100px;
     background: white;
     border-radius: 12px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
@@ -2507,4 +2507,10 @@ tbody tr.deleted {
     to {
         transform: translate(-50%, -50%) rotate(360deg);
     }
+}
+
+.filter-group-empleado {
+    min-width: 220px;
+    max-width: 320px;
+    width: 260px;
 }
