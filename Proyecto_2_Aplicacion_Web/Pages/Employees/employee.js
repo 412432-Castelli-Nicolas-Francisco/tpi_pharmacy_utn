@@ -481,9 +481,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const modo = form.dataset.modo;
             const codEmpleado = form.dataset.id;
             
-            // Recopilar datos del formulario
+            // Recopilar datos del formulario según formato de la API
             const formData = {
-                codEmpleado: modo === "edit" ? parseInt(codEmpleado) : 0,
                 nomEmpleado: document.getElementById("nomEmpleado").value.trim(),
                 apeEmpleado: document.getElementById("apeEmpleado").value.trim(),
                 nroTel: document.getElementById("nroTel").value.trim(),
@@ -495,6 +494,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 codTipoDocumento: parseInt(document.getElementById("codTipoDocumento").value),
                 codSucursal: parseInt(document.getElementById("codSucursal").value)
             };
+            
+            // IMPORTANTE: En modo edición, agregar codEmpleado al formData
+            if (modo === "edit") {
+                formData.codEmpleado = parseInt(codEmpleado);
+            }
+            
+            console.log("=== DATOS A ENVIAR ===");
+            console.log("Modo:", modo);
+            console.log("FormData:", JSON.stringify(formData, null, 2));
             
             // Validaciones básicas
             if (!formData.nomEmpleado || !formData.apeEmpleado || !formData.email) {
@@ -555,10 +563,18 @@ document.addEventListener("DOMContentLoaded", () => {
                         body: JSON.stringify(formData)
                     });
                     
+                    console.log("=== RESPUESTA DE LA API ===");
+                    console.log("Status:", response.status);
+                    console.log("OK:", response.ok);
+                    
                     if (!response.ok) {
                         const errorText = await response.text();
+                        console.error("Error de la API:", errorText);
                         throw new Error(`Error en la API: ${response.status} - ${errorText}`);
                     }
+                    
+                    const result = await response.json();
+                    console.log("Respuesta exitosa:", result);
                     
                     alert(modo === "create" ? "Empleado creado exitosamente" : "Empleado actualizado exitosamente");
                     cerrarModal();

@@ -1023,8 +1023,8 @@ if (nuevaVenta) {
     actualizarListaDetalles();
 
     // Resetear totales a 0
-    const subtotalEl = document.getElementById("subtotal");
-    const totalEl = document.getElementById("total");
+    const subtotalEl = document.getElementById("subtotalFactura");
+    const totalEl = document.getElementById("totalFactura");
     if (subtotalEl) subtotalEl.textContent = "0.00";
     if (totalEl) totalEl.textContent = "0.00";
 
@@ -1224,8 +1224,8 @@ if (sucursalSelect) {
     }
     
     // Limpiar totales
-    const subtotalEl = document.getElementById("subtotal");
-    const totalEl = document.getElementById("total");
+    const subtotalEl = document.getElementById("subtotalFactura");
+    const totalEl = document.getElementById("totalFactura");
     if (subtotalEl) subtotalEl.textContent = "0.00";
     if (totalEl) totalEl.textContent = "0.00";
     
@@ -1275,7 +1275,15 @@ seleccion.addEventListener("change", async () => {
 
       const articulosData = await articulos.json();
       console.log("articulos ", articulosData);
-      console.log("Ejemplo de artículo con todos sus campos:", articulosData[0]);
+      console.log("=== ESTRUCTURA COMPLETA DE ARTÍCULO ===");
+      if (articulosData[0]) {
+        console.log("Ejemplo artículo:", articulosData[0]);
+        console.log("Campos de precio:");
+        console.log("- precioVenta:", articulosData[0].precioVenta);
+        console.log("- precio:", articulosData[0].precio);
+        console.log("- precioUnitario:", articulosData[0].precioUnitario);
+        console.log("Todos los campos:", Object.keys(articulosData[0]));
+      }
 
       // Validar que articulosData es un array
       if (!Array.isArray(articulosData)) {
@@ -1295,10 +1303,19 @@ seleccion.addEventListener("change", async () => {
       // Limpiar y dejar opción por defecto
       selectArticulos.innerHTML =
         '<option value="" selected hidden disabled>Elija un Artículo...</option>';
-      articulosData.forEach((a) => {
+      
+      // FILTRAR: Solo mostrar artículos con stock disponible > 0
+      const articulosConStock = articulosData.filter(a => {
+        const stock = parseFloat(a.stockDisponible || 0);
+        return stock > 0;
+      });
+      
+      console.log(`Artículos con stock: ${articulosConStock.length} de ${articulosData.length}`);
+      
+      articulosConStock.forEach((a) => {
         const opcion = document.createElement("option");
         opcion.value = a.codArticulo;
-        opcion.textContent = a.descripcion;
+        opcion.textContent = `${a.descripcion} (Stock: ${a.stockDisponible})`;
         selectArticulos.append(opcion);
       });
     } catch (error) {
@@ -1354,7 +1371,15 @@ seleccion.addEventListener("change", async () => {
       
       const medicamentosData = await medicamentos.json();
       console.log("medicamentos: ", medicamentosData);
-      console.log("Ejemplo de medicamento con todos sus campos:", medicamentosData[0]);
+      console.log("=== ESTRUCTURA COMPLETA DE MEDICAMENTO ===");
+      if (medicamentosData[0]) {
+        console.log("Ejemplo medicamento:", medicamentosData[0]);
+        console.log("Campos de precio:");
+        console.log("- precioVenta:", medicamentosData[0].precioVenta);
+        console.log("- precio:", medicamentosData[0].precio);
+        console.log("- precioUnitario:", medicamentosData[0].precioUnitario);
+        console.log("Todos los campos:", Object.keys(medicamentosData[0]));
+      }
 
       // Almacenar medicamentos disponibles globalmente
       medicamentosDisponibles = medicamentosData;
@@ -1362,10 +1387,19 @@ seleccion.addEventListener("change", async () => {
       const selectMedicamentos = document.getElementById("codMedicamento");
       selectMedicamentos.innerHTML =
         '<option value="" selected hidden disabled>Elija un Medicamento...</option>';
-      medicamentosData.forEach((m) => {
+      
+      // FILTRAR: Solo mostrar medicamentos con stock disponible > 0
+      const medicamentosConStock = medicamentosData.filter(m => {
+        const stock = parseFloat(m.stockDisponible || 0);
+        return stock > 0;
+      });
+      
+      console.log(`Medicamentos con stock: ${medicamentosConStock.length} de ${medicamentosData.length}`);
+      
+      medicamentosConStock.forEach((m) => {
         const opcion = document.createElement("option");
         opcion.value = m.codMedicamento;
-        opcion.textContent = m.descripcion;
+        opcion.textContent = `${m.descripcion} (Stock: ${m.stockDisponible})`;
         selectMedicamentos.append(opcion);
       });
 
@@ -1549,30 +1583,43 @@ function actualizarListaDetalles() {
 
 // Función para recalcular y actualizar el total de la factura
 function actualizarTotalFactura() {
+  console.log("🔄 Actualizando totales...");
+  console.log("Array detalles:", detalles);
+  
   // Recalcular todos los subtotales primero
   const totalCalculado = detalles.reduce((sum, detalle) => {
     // Asegurar que cada detalle tiene el subtotal correcto
     const precioUnit = parseFloat(detalle.precioUnitario) || 0;
     const cant = parseInt(detalle.cantidad) || 0;
     const subtotalItem = cant * precioUnit;
+    console.log(`Detalle: cant=${cant}, precio=${precioUnit}, subtotal=${subtotalItem}`);
     return sum + subtotalItem;
   }, 0);
 
   const subtotalEl = document.getElementById("subtotalFactura");
   const totalEl = document.getElementById("totalFactura");
 
-  console.log("📊 Cálculo de Total:", {
-    detallesCount: detalles.length,
-    totalCalculado: totalCalculado,
-    detalles: detalles,
-  });
+  console.log("📊 Elementos del DOM:");
+  console.log("subtotalEl:", subtotalEl);
+  console.log("totalEl:", totalEl);
+  console.log("Total calculado:", totalCalculado);
 
   if (subtotalEl) {
-    subtotalEl.textContent = `${parseFloat(totalCalculado).toFixed(2)}`;
+    const nuevoValor = parseFloat(totalCalculado).toFixed(2);
+    console.log("Actualizando subtotal a:", nuevoValor);
+    subtotalEl.textContent = nuevoValor;
+    console.log("Subtotal después de actualizar:", subtotalEl.textContent);
+  } else {
+    console.error("❌ No se encontró el elemento subtotalFactura");
   }
+  
   if (totalEl) {
-    // Mostrar el total calculado (que es lo correcto)
-    totalEl.textContent = `${parseFloat(totalCalculado).toFixed(2)}`;
+    const nuevoValor = parseFloat(totalCalculado).toFixed(2);
+    console.log("Actualizando total a:", nuevoValor);
+    totalEl.textContent = nuevoValor;
+    console.log("Total después de actualizar:", totalEl.textContent);
+  } else {
+    console.error("❌ No se encontró el elemento totalFactura");
   }
 }
 
@@ -1645,11 +1692,15 @@ botonAgregarDetalles.addEventListener("click", () => {
       ? articuloSeleccionado.descripcion
       : "Artículo sin nombre";
     const precioUnitario = articuloSeleccionado
-      ? parseFloat(
-        articuloSeleccionado.precioVenta || articuloSeleccionado.precio || 0
-      )
+      ? parseFloat(articuloSeleccionado.precioUnitario || 0)
       : 0;
     const subtotal = parseFloat(cantidad) * precioUnitario;
+
+    console.log("💰 DATOS DEL DETALLE ARTÍCULO:");
+    console.log("Descripción:", descripcion);
+    console.log("Precio Unitario:", precioUnitario);
+    console.log("Cantidad:", parseFloat(cantidad));
+    console.log("Subtotal calculado:", subtotal);
 
     const objDetalle = {
       codArticulo: articulo,
@@ -1658,6 +1709,8 @@ botonAgregarDetalles.addEventListener("click", () => {
       precioUnitario: precioUnitario,
       subtotal: subtotal,
     };
+    
+    console.log("Objeto detalle a agregar:", objDetalle);
 
     if (modoEdicion) {
       // Actualizar detalle existente
@@ -1723,13 +1776,15 @@ botonAgregarDetalles.addEventListener("click", () => {
       ? medicamentoSeleccionado.descripcion
       : "Medicamento sin nombre";
     const precioUnitario = medicamentoSeleccionado
-      ? parseFloat(
-        medicamentoSeleccionado.precioVenta ||
-        medicamentoSeleccionado.precio ||
-        0
-      )
+      ? parseFloat(medicamentoSeleccionado.precioUnitario || 0)
       : 0;
     const subtotal = parseFloat(cantidad) * precioUnitario;
+
+    console.log("💰 DATOS DEL DETALLE MEDICAMENTO:");
+    console.log("Descripción:", descripcion);
+    console.log("Precio Unitario:", precioUnitario);
+    console.log("Cantidad:", parseFloat(cantidad));
+    console.log("Subtotal calculado:", subtotal);
 
     const objDetalle = {
       codMedicamento: medicamento,
@@ -1738,6 +1793,8 @@ botonAgregarDetalles.addEventListener("click", () => {
       precioUnitario: precioUnitario,
       subtotal: subtotal,
     };
+    
+    console.log("Objeto detalle a agregar:", objDetalle);
 
     if (modoEdicion) {
       // Actualizar detalle existente
