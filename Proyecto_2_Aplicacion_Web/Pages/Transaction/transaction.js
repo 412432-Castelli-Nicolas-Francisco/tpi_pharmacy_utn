@@ -489,7 +489,10 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         <td data-label="Empleado">${factura.nombreEmpleado}</td>
         <td data-label="Fecha Venta">${fechaFormato}</td>
         <td data-label="Método de Pago">${factura.metodoPago}</td>
-        <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+        <td data-label="Importe"><strong>${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(factura.total)}</strong></td>
         <td data-label="Acciones">
           <div class="action-buttons">
             <button class="button button-info btn-detalles" 
@@ -581,7 +584,60 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       if (!btn) return;
 
       const idFactura = parseInt(btn.dataset.id);
-      abrirModalVerFactura(idFactura);
+      const numFacturaDetalleSpan = document.getElementById("details-numero");
+      numFacturaDetalleSpan.textContent = idFactura;
+      const facturaSeleccionada = facturas.find(
+        (fact) => fact.codFacturaVenta === idFactura
+      );
+
+      // Validar que la factura existe
+      if (!facturaSeleccionada) {
+        console.error("Factura no encontrada:", idFactura);
+        alert("Error: No se encontró la factura");
+        return;
+      }
+
+      // Validar que tiene detalles
+      if (
+        !facturaSeleccionada.detalles ||
+        !Array.isArray(facturaSeleccionada.detalles)
+      ) {
+        console.warn("La factura no tiene detalles");
+        bodyDetalle.innerHTML =
+          "<tr><td colspan='5'>No hay detalles disponibles</td></tr>";
+        detalleCont.classList.add("is-open");
+        return;
+      }
+
+      // limpiar tabla de detalles antes de cargar
+      bodyDetalle.innerHTML = "";
+
+      facturaSeleccionada.detalles.forEach((d) => {
+        const trDet = document.createElement("tr");
+        // Determinar descripción: usar descripcion, si no nombreMedicamento, si no nombreArticulo, si no "Sin descripción"
+        const descripcionFinal =
+          d.descripcion ||
+          d.nombreMedicamento ||
+          d.nombreArticulo ||
+          "Sin descripción";
+        trDet.innerHTML = `
+          <td>${d.codigoDetalle ?? "—"}</td>
+          <td>${d.tipoDetalle ?? "—"}</td>
+          <td>${descripcionFinal}</td>
+          <td> ${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(d.precioUnitario)}</td>
+          <td>${d.cantidad ?? "—"}</td>
+          <td> ${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(d.subtotal)}</td>
+        `;
+        bodyDetalle.appendChild(trDet);
+      });
+
+      detalleCont.classList.add("is-open");
     });
 
     // Botón editar factura
@@ -1048,6 +1104,13 @@ if (limpiarDetalle) {
     const detallesAgregados = document.getElementById("detallesAgregados");
     detallesAgregados.innerHTML = 0;
     document.getElementById("contenedorDinamico").innerHTML = "";
+    
+    // Reactivar selector de tipo
+    const tipoSelect = document.getElementById("tipo");
+    if (tipoSelect) {
+      tipoSelect.disabled = false;
+    }
+    
     actualizarListaDetalles();
     console.log("detalles guardados: ", detalles);
   });
@@ -1101,14 +1164,66 @@ document.addEventListener("click", async (e) => {
 
 //condicion si es medicamento o articulo
 const seleccion = document.getElementById("tipo");
+
+// Listener para cambio de sucursal - limpiar detalles y recargar medicamentos
+const sucursalSelect = document.getElementById("codSucursal");
+if (sucursalSelect) {
+  sucursalSelect.addEventListener("change", () => {
+    console.log("Sucursal cambiada - limpiando detalles...");
+    
+    // Limpiar todos los detalles agregados
+    detalles = [];
+    detallesArticulos = [];
+    detallesMedicamentos = [];
+    
+    // Actualizar contador de detalles
+    const detallesAgregados = document.getElementById("detallesAgregados");
+    if (detallesAgregados) {
+      detallesAgregados.innerHTML = 0;
+    }
+    
+    // Actualizar lista visual de detalles
+    actualizarListaDetalles();
+    
+    // Limpiar formulario de detalles
+    const formularioDetalle = document.getElementById("formDetalles");
+    if (formularioDetalle) {
+      formularioDetalle.reset();
+    }
+    
+    // Limpiar contenedor dinámico
+    document.getElementById("contenedorDinamico").innerHTML = "";
+    
+    // Reactivar selector de tipo
+    const tipoSelect = document.getElementById("tipo");
+    if (tipoSelect) {
+      tipoSelect.disabled = false;
+    }
+    
+    // Limpiar totales
+    const subtotalEl = document.getElementById("subtotal");
+    const totalEl = document.getElementById("total");
+    if (subtotalEl) subtotalEl.textContent = "0.00";
+    if (totalEl) totalEl.textContent = "0.00";
+    
+    console.log("✅ Detalles limpiados por cambio de sucursal");
+  });
+}
+
 seleccion.addEventListener("change", async () => {
   if (seleccion.value === "Articulo") {
     contenedorDinamico.innerHTML = `
-                        <label for="">Articulo</label>
-                        <select name="codArticulo" id="codArticulo"><option id="prueba" value="" selected hidden disabled>Elija un Articulo...</option></select>
-                        <label for="">Cantidad</label>
-                        <input type="number" name="" id="cantidadArticulo" placeholder="Ingrese cantidad" min="1">
-                        <span id="error-cantidad-articulo" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
+                        <div class="form-group">
+                          <label for="codArticulo">Artículo <span class="required">*</span></label>
+                          <select name="codArticulo" id="codArticulo" required>
+                            <option value="" selected hidden disabled>Elija un Artículo...</option>
+                          </select>
+                        </div>
+                        <div class="form-group">
+                          <label for="cantidadArticulo">Cantidad <span class="required">*</span></label>
+                          <input type="number" name="" id="cantidadArticulo" placeholder="Ingrese cantidad" min="1" required>
+                          <span id="error-cantidad-articulo" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
+                        </div>
                         `;
     try {
       const sucursalId = String(document.getElementById("codSucursal").value);
@@ -1137,6 +1252,7 @@ seleccion.addEventListener("change", async () => {
 
       const articulosData = await articulos.json();
       console.log("articulos ", articulosData);
+      console.log("Ejemplo de artículo con todos sus campos:", articulosData[0]);
 
       // Validar que articulosData es un array
       if (!Array.isArray(articulosData)) {
@@ -1170,25 +1286,52 @@ seleccion.addEventListener("change", async () => {
     }
   } else {
     contenedorDinamico.innerHTML = `
-                      <label for="">Descripcion</label>
-                      <select name="codMedicamento" id="codMedicamento"><option value="" selected hidden disabled>Elija un Medicamento...</option></select>
-                      <label for="">Cantidad</label>
-                      <input type="number" name="" id="cantidadMedicamento" placeholder="Ingrese cantidad" required min="1">
-                      <span id="error-cantidad-medicamento" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
-                      <label for="">Requiere Receta</label>
-                      <input type="checkbox" name="" id="checkbox" style="transform:scale(1.4)">`;
+                      <div class="form-group">
+                        <label for="codMedicamento">Descripción del Medicamento <span class="required">*</span></label>
+                        <select name="codMedicamento" id="codMedicamento" required>
+                          <option value="" selected hidden disabled>Elija un Medicamento...</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label for="cantidadMedicamento">Cantidad <span class="required">*</span></label>
+                        <input type="number" name="" id="cantidadMedicamento" placeholder="Ingrese cantidad" required min="1">
+                        <span id="error-cantidad-medicamento" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
+                      </div>
+                      <div class="form-group checkbox-group">
+                        <label for="checkbox">
+                          <input type="checkbox" name="" id="checkbox" style="margin-right: 8px;">
+                          Requiere Receta
+                        </label>
+                      </div>`;
     //popular los select de contenedor dinamico
     try {
+      const sucursalId = String(document.getElementById("codSucursal").value);
+      console.log("sucursal ID para medicamentos:", sucursalId);
+
+      // Validar que sucursal está seleccionada
+      if (!sucursalId) {
+        console.warn("Selecciona una sucursal primero para cargar medicamentos");
+        return;
+      }
+
       const medicamentos = await fetch(
-        "https://pharm-api-production.up.railway.app/api/medicamentos",
+        `https://pharm-api-production.up.railway.app/api/medicamentos/sucursal/${sucursalId}`,
         {
           headers: {
             Authorization: `Bearer ${getToken()}`,
           },
         }
       );
+      
+      // Validar que la petición fue exitosa
+      if (!medicamentos.ok) {
+        console.error(`Error al obtener medicamentos: ${medicamentos.status}`);
+        return;
+      }
+      
       const medicamentosData = await medicamentos.json();
       console.log("medicamentos: ", medicamentosData);
+      console.log("Ejemplo de medicamento con todos sus campos:", medicamentosData[0]);
 
       // Almacenar medicamentos disponibles globalmente
       medicamentosDisponibles = medicamentosData;
@@ -1257,13 +1400,13 @@ function actualizarListaDetalles() {
             </div>
             <div class="detalle-row">
               <span class="label">Precio Unitario:</span>
-              <span class="value">$ ${parseFloat(precioUnitario).toFixed(
+              <span class="value">${parseFloat(precioUnitario).toFixed(
         2
       )}</span>
             </div>
             <div class="detalle-row subtotal-row">
               <span class="label">Subtotal:</span>
-              <span class="value subtotal-value">$ ${parseFloat(
+              <span class="value subtotal-value">${parseFloat(
         subtotal
       ).toFixed(2)}</span>
             </div>
@@ -1402,11 +1545,11 @@ function actualizarTotalFactura() {
   });
 
   if (subtotalEl) {
-    subtotalEl.textContent = `$ ${parseFloat(totalCalculado).toFixed(2)}`;
+    subtotalEl.textContent = `${parseFloat(totalCalculado).toFixed(2)}`;
   }
   if (totalEl) {
     // Mostrar el total calculado (que es lo correcto)
-    totalEl.textContent = `$ ${parseFloat(totalCalculado).toFixed(2)}`;
+    totalEl.textContent = `${parseFloat(totalCalculado).toFixed(2)}`;
   }
 }
 
@@ -1443,14 +1586,38 @@ botonAgregarDetalles.addEventListener("click", () => {
 
     // Validar que la cantidad sea mayor a cero
     if (parseFloat(cantidad) <= 0) {
-      if (errorSpan) errorSpan.style.display = "block";
+      if (errorSpan) {
+        errorSpan.textContent = "La cantidad debe ser mayor a cero";
+        errorSpan.style.display = "block";
+      }
       return;
     }
 
-    // Buscar el artículo en la lista de disponibles para obtener descripcion y precio
+    // Buscar el artículo en la lista de disponibles para obtener descripcion, precio y stock
     const articuloSeleccionado = articulosDisponibles.find(
       (a) => String(a.codArticulo) === String(articulo)
     );
+    
+    console.log("Artículo seleccionado:", articuloSeleccionado);
+    console.log("Stock disponible:", articuloSeleccionado?.stockDisponible);
+    console.log("Cantidad solicitada:", cantidad);
+    
+    // Validar stock disponible
+    if (articuloSeleccionado && articuloSeleccionado.stockDisponible !== undefined) {
+      const stockDisponible = parseFloat(articuloSeleccionado.stockDisponible || 0);
+      console.log("Validando stock - Disponible:", stockDisponible, "Solicitado:", parseFloat(cantidad));
+      if (parseFloat(cantidad) > stockDisponible) {
+        if (errorSpan) {
+          errorSpan.textContent = `Stock insuficiente. Disponible: ${stockDisponible}`;
+          errorSpan.style.display = "block";
+        }
+        alert(`Stock insuficiente. Disponible: ${stockDisponible}`);
+        return;
+      }
+    } else {
+      console.warn("El artículo no tiene información de stock:", articuloSeleccionado);
+    }
+    
     const descripcion = articuloSeleccionado
       ? articuloSeleccionado.descripcion
       : "Artículo sin nombre";
@@ -1497,14 +1664,38 @@ botonAgregarDetalles.addEventListener("click", () => {
 
     // Validar que la cantidad sea mayor a cero
     if (parseFloat(cantidad) <= 0) {
-      if (errorSpan) errorSpan.style.display = "block";
+      if (errorSpan) {
+        errorSpan.textContent = "La cantidad debe ser mayor a cero";
+        errorSpan.style.display = "block";
+      }
       return;
     }
 
-    // Buscar el medicamento en la lista de disponibles para obtener descripcion y precio
+    // Buscar el medicamento en la lista de disponibles para obtener descripcion, precio y stock
     const medicamentoSeleccionado = medicamentosDisponibles.find(
       (m) => String(m.codMedicamento) === String(medicamento)
     );
+    
+    console.log("Medicamento seleccionado:", medicamentoSeleccionado);
+    console.log("Stock disponible:", medicamentoSeleccionado?.stockDisponible);
+    console.log("Cantidad solicitada:", cantidad);
+    
+    // Validar stock disponible
+    if (medicamentoSeleccionado && medicamentoSeleccionado.stockDisponible !== undefined) {
+      const stockDisponible = parseFloat(medicamentoSeleccionado.stockDisponible || 0);
+      console.log("Validando stock - Disponible:", stockDisponible, "Solicitado:", parseFloat(cantidad));
+      if (parseFloat(cantidad) > stockDisponible) {
+        if (errorSpan) {
+          errorSpan.textContent = `Stock insuficiente. Disponible: ${stockDisponible}`;
+          errorSpan.style.display = "block";
+        }
+        alert(`Stock insuficiente. Disponible: ${stockDisponible}`);
+        return;
+      }
+    } else {
+      console.warn("El medicamento no tiene información de stock:", medicamentoSeleccionado);
+    }
+    
     const descripcion = medicamentoSeleccionado
       ? medicamentoSeleccionado.descripcion
       : "Medicamento sin nombre";
@@ -1554,10 +1745,10 @@ botonAgregarDetalles.addEventListener("click", () => {
     btnAgregar.classList.remove("editing-mode");
   }
 
-  // Deshabilitar combobox de tipo después de agregar/actualizar
+  // Reactivar selector de tipo para poder agregar más detalles
   const tipoSelect = document.getElementById("tipo");
   if (tipoSelect) {
-    tipoSelect.disabled = true;
+    tipoSelect.disabled = false;
   }
 
   // Limpiar el formulario de detalles

@@ -523,7 +523,10 @@ function generarResultados(tipoConsulta, data) {
                     item.obraSocial != null ? item.obraSocial : '-',
                     item.cliente != null ? item.cliente : '-',
                     item.medicamento != null ? item.medicamento : '-',
-                    item.totalAReintegrar != null ? `$${item.totalAReintegrar}` : '-'
+                    item.totalAReintegrar != null ? new Intl.NumberFormat('es-AR', {
+                        style: 'currency',
+                        currency: 'ARS'
+                        }).format(item.totalAReintegrar) : '-'
                 ];
             });
             break;
@@ -534,8 +537,14 @@ function generarResultados(tipoConsulta, data) {
                 item.obraSocial != null ? item.obraSocial : '-',
                 item.cantidadVentas != null ? item.cantidadVentas : '-',
                 item.clientesDistintos != null ? item.clientesDistintos : '-',
-                item.totalRecaudado != null ? `$${item.totalRecaudado}` : '-',
-                item.promedioVenta != null ? `$${item.promedioVenta}` : '-',
+                item.totalRecaudado != null ? new Intl.NumberFormat('es-AR', {
+                        style: 'currency',
+                        currency: 'ARS'
+                        }).format(item.totalRecaudado) : '-',
+                item.promedioVenta != null ? new Intl.NumberFormat('es-AR', {
+                        style: 'currency',
+                        currency: 'ARS'
+                        }).format(item.promedioVenta) : '-',
                 item.porcentajeTotalRecaudado != null ? `${item.porcentajeTotalRecaudado}%` : '-',
                 item.reintegrosPendientes != null ? item.reintegrosPendientes : '-'
             ]);

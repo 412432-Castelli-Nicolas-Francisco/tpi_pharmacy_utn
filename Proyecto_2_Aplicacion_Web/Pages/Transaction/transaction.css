@@ -1337,7 +1337,7 @@ tbody tr.deleted {
 
 .tipo-badge {
     font-size: 12px;
-    color: white;
+    color: white !important;
     background: var(--primary-color);
     padding: 4px 10px;
     border-radius: 4px;
