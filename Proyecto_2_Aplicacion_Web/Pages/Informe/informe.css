@@ -30,12 +30,27 @@
            ============================================ */
 .main {
     position: relative;
-    margin-left: var(--sidebar-width);
-    margin-top: var(--topbar-height);
     min-height: calc(100vh - var(--topbar-height));
     background: #f8f9fa;
     padding: 40px 32px;
     transition: margin-left var(--transition-speed) ease;
+}
+
+/* En desktop aplicar márgenes para sidebar y topbar */
+@media (min-width: 769px) {
+    .main {
+        margin-left: var(--sidebar-width);
+        margin-top: var(--topbar-height);
+    }
+}
+
+/* En mobile sin márgenes */
+@media (max-width: 768px) {
+    .main {
+        margin-left: 0 !important;
+        margin-top: var(--topbar-height);
+        padding: 12px 8px !important;
+    }
 }
 
 /* ============================================

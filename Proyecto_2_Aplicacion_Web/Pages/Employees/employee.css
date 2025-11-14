@@ -1527,3 +1527,110 @@ tbody tr.deleted {
     --primary-light: #e8f5ef;
     --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
+
+/* ============================================
+   MEDIA QUERIES ADICIONALES PARA MOBILE
+   ============================================ */
+@media (max-width: 768px) {
+    /* Eliminar márgenes laterales en mobile */
+    main.table {
+        padding: 0 !important;
+        margin-left: 0 !important;
+    }
+
+    .container {
+        padding: 0 !important;
+    }
+
+    .table-header {
+        padding: 16px 12px;
+        flex-direction: column;
+        gap: 12px;
+        border-radius: 0;
+        margin: 0;
+    }
+
+    .table-header h1 {
+        font-size: 20px;
+        text-align: center;
+    }
+
+    .input-group {
+        width: 100%;
+    }
+
+    .table-header .input {
+        width: 100%;
+    }
+
+    .button-container {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .button {
+        width: 100%;
+        padding: 12px;
+        justify-content: center;
+    }
+
+    /* Tabla responsive */
+    .table-responsive {
+        overflow-x: auto;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+    table {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    thead th {
+        font-size: 10px;
+        padding: 10px 6px;
+        white-space: nowrap;
+    }
+
+    tbody td {
+        font-size: 11px;
+        padding: 10px 6px;
+    }
+
+    .action-buttons {
+        gap: 4px;
+        flex-wrap: nowrap;
+        justify-content: center;
+    }
+
+    .action-buttons .button {
+        padding: 8px;
+        min-width: auto;
+    }
+
+    .modal-content {
+        width: 95vw;
+        padding: 16px;
+        max-height: 90vh;
+        margin: 0 10px;
+    }
+
+    .modal-header h2 {
+        font-size: 18px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .modal-buttons {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .modal-buttons .button {
+        width: 100%;
+    }
+}

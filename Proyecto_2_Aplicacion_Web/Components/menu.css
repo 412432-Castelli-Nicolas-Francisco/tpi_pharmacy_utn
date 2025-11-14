@@ -492,11 +492,13 @@ body {
     justify-content: flex-start !important;
     padding: 0.75rem 1rem !important;
 }
-/* Asegurar que el main (contenido) conserve el margen correcto */
-.sidebar.collapsed ~ .main,
-.sidebar.collapsed + .main,
-.sidebar:not(.collapsed) ~ .main {
-    margin-left: var(--sidebar-width) !important;
+/* Asegurar que el main (contenido) conserve el margen correcto en desktop */
+@media (min-width: 769px) {
+    .sidebar.collapsed ~ .main,
+    .sidebar.collapsed + .main,
+    .sidebar:not(.collapsed) ~ .main {
+        margin-left: var(--sidebar-width) !important;
+    }
 }
 
 .sidebar.collapsed .sidebar-collapse-toggle {
@@ -556,8 +558,9 @@ body {
    ============================================ */
 @media (max-width: 768px) {
     .topbar {
-        padding: 0 1rem;
-        gap: 1rem;
+        padding: 0 0.5rem;
+        gap: 0.5rem;
+        height: 60px;
     }
 
     .topbar .menu-toggle {
@@ -565,7 +568,7 @@ body {
     }
 
     .topbar .logo h2 {
-        font-size: 1.1rem;
+        font-size: 1rem;
     }
 
     .user-name {
@@ -573,12 +576,13 @@ body {
     }
 
     .user-avatar {
-        width: 36px;
-        height: 36px;
+        width: 32px;
+        height: 32px;
     }
 
     .user-info {
-        right: 0.75rem;
+        right: 0.5rem;
+        gap: 0.5rem;
     }
 
     .sidebar {
@@ -598,35 +602,14 @@ body {
         padding-top: 1rem;
     }
 
-    /* Make datetime compact on small screens to avoid overlap */
-    .datetime-container {
-        padding: 0.3rem 0.6rem;
-        gap: 0.5rem;
-        font-size: 0.85rem;
-    }
-}
-
-@media (max-width: 769px) {
-    .topbar {
-        height: 60px;
-        padding: 0 0.75rem;
-    }
-
-    .topbar .logo h2 {
-        font-size: 1rem;
-    }
-
-    .user-avatar {
-        width: 32px;
-        height: 32px;
+    /* Ocultar completamente la caja de fecha/hora en mobile */
+    .datetime-container { 
+        display: none !important; 
     }
 
     :root {
         --topbar-height: 60px;
     }
-
-    /* Ocultar completamente la caja de fecha/hora en pantallas <= 769px (móvil/tablet) */
-    .datetime-container { display: none !important; }
 }
 
 /* ============================================
@@ -642,6 +625,14 @@ body {
      margin-left: var(--sidebar-width);
      margin-right: 24px; /* espacio a la derecha para respirar */
      transition: margin-left var(--transition-speed), margin-top var(--transition-speed);
+}
+
+/* En desktop mantener los márgenes */
+@media (min-width: 769px) {
+    .container .main {
+        margin-left: var(--sidebar-width);
+        margin-right: 24px;
+    }
 }
 
 /* Limitar el ancho del contenido dentro del main y centrarlo
@@ -722,16 +713,33 @@ body {
     .container .main {
         margin-left: 0 !important;
         margin-right: 0 !important;
-        padding-left: 0;
-        padding-right: 0;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
     }
 
     main.table {
         margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
     }
 
     .main {
         margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    /* Asegurar que el contenedor principal también use 100% */
+    .container {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        width: 100% !important;
     }
 }
 
