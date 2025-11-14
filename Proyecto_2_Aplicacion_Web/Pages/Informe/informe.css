@@ -30,12 +30,27 @@
            ============================================ */
 .main {
     position: relative;
-    margin-left: var(--sidebar-width);
-    margin-top: var(--topbar-height);
     min-height: calc(100vh - var(--topbar-height));
     background: #f8f9fa;
     padding: 40px 32px;
     transition: margin-left var(--transition-speed) ease;
+}
+
+/* En desktop aplicar márgenes para sidebar y topbar */
+@media (min-width: 769px) {
+    .main {
+        margin-left: var(--sidebar-width);
+        margin-top: var(--topbar-height);
+    }
+}
+
+/* En mobile sin márgenes */
+@media (max-width: 768px) {
+    .main {
+        margin-left: 0 !important;
+        margin-top: var(--topbar-height);
+        padding: 16px !important;
+    }
 }
 
 /* ============================================
@@ -67,6 +82,13 @@
     border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
+@media (max-width: 768px) {
+    .consulta-selector {
+        padding: 20px;
+        border-radius: 12px;
+    }
+}
+
 .selector-label {
     font-size: 16px;
     font-weight: 600;
@@ -75,6 +97,13 @@
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .selector-label {
+        font-size: 15px;
+        margin-bottom: 12px;
+    }
 }
 
 .selector-label i {
@@ -93,6 +122,14 @@
     cursor: pointer;
     transition: all 0.3s ease;
     font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .consulta-select {
+        padding: 14px 16px;
+        font-size: 15px;
+        border-radius: 10px;
+    }
 }
 
 .consulta-select:disabled {

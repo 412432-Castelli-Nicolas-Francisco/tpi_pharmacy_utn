@@ -74,13 +74,118 @@ html, body {
 }
 
 @media (max-width: 768px) {
+  .main.about-page {
+    padding: 16px !important;
+    margin-left: 0 !important;
+  }
+
   .page-header {
     max-width: 100%;
-    padding-left: 16px;
-    padding-right: 16px;
-    margin-left: 0;
-    margin-right: 0;
+    padding: 28px 20px;
+    margin: 0 0 24px 0;
     border-radius: 12px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .icon-container {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+  }
+
+  .icon-container svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .page-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .page-header p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0;
+  }
+
+  .info-card {
+    padding: 24px 20px;
+    border-radius: 12px;
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 14px;
+  }
+
+  .info-card h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .info-card p {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .info-card ul {
+    font-size: 14px;
+    line-height: 1.8;
+    padding-left: 20px;
+  }
+
+  .info-card ul li {
+    margin-bottom: 8px;
+  }
+
+  .team-section {
+    margin-top: 24px;
+  }
+
+  .team-section h2 {
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+
+  .team-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .member-card {
+    padding: 24px 20px;
+    text-align: center;
+    border-radius: 12px;
+  }
+
+  .member-avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 14px;
+  }
+
+  .member-name {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .member-role {
+    font-size: 14px;
   }
 }
 

@@ -225,28 +225,31 @@ main.table {
    ============================================ */
 .table-body::-webkit-scrollbar,
 .table-body-detalles::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
 }
 
 .table-body::-webkit-scrollbar-track,
 .table-body-detalles::-webkit-scrollbar-track {
-    background: #f7fafc;
+    background: #e9ecef;
     border-radius: 10px;
+    border: 1px solid #dee2e6;
 }
 
 .table-body::-webkit-scrollbar-thumb,
 .table-body-detalles::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: linear-gradient(180deg, var(--primary-light), var(--primary-color));
+    background: linear-gradient(180deg, #4CAF50, #299b63);
     transition: all 0.3s ease;
     border: 2px solid #f7fafc;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .table-body::-webkit-scrollbar-thumb:hover,
 .table-body-detalles::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, var(--primary-color), var(--primary-dark));
+    background: linear-gradient(180deg, #299b63, #1e7a4d);
     border-color: #edf2f7;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
 }
 
 /* ============================================
@@ -262,7 +265,7 @@ table {
 table th,
 table td {
     padding: 24px 24px;
-    text-align: left;
+    text-align: center !important;
     font-size: 14px;
     overflow: hidden; /* Para elipsis */
     text-overflow: ellipsis;
@@ -318,6 +321,7 @@ thead th {
     border-bottom: 2px solid var(--primary-color);
     z-index: 10;
     transition: all 0.3s ease;
+    text-align: center !important;
 }
 
 thead th:first-child {
@@ -413,6 +417,7 @@ tbody td {
     color: #4a5568;
     font-weight: 500;
     background-color: inherit;
+    text-align: center !important;
 }
 
 tbody tr:hover td {
@@ -444,6 +449,7 @@ tbody tr.deleted {
 
 .action-buttons .button i {
     margin: 0;
+    pointer-events: none;
 }
 
 /* ============================================
@@ -466,6 +472,8 @@ tbody tr.deleted {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .button::before {
@@ -577,7 +585,7 @@ tbody tr.deleted {
 
 /* Mostrar overlay y permitir interacciones cuando tenga is-open */
 .modal-overlay.is-open {
-    display: flex;
+    display: flex !important;
     opacity: 1;
     pointer-events: auto;
 }
@@ -1523,4 +1531,164 @@ tbody tr.deleted {
     --primary-dark: #228854;
     --primary-light: #e8f5ef;
     --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ============================================
+   MEDIA QUERIES ADICIONALES PARA MOBILE
+   ============================================ */
+@media (max-width: 768px) {
+    /* Eliminar márgenes laterales en mobile */
+    main.table {
+        padding: 0 !important;
+        margin-left: 0 !important;
+        overflow: visible !important;
+    }
+
+    .container {
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .table-header {
+        padding: 20px 16px;
+        flex-direction: column;
+        gap: 14px;
+        border-radius: 0;
+        margin: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-header h1 {
+        font-size: 22px;
+        text-align: center;
+        margin-bottom: 4px;
+    }
+
+    .input-group {
+        width: 100%;
+    }
+
+    .table-header .input {
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 15px;
+        border-radius: 8px;
+    }
+
+    .button-container {
+        width: 100%;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .button {
+        width: 100%;
+        padding: 14px 16px;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    /* Tabla con scroll horizontal */
+    .table-body {
+        padding: 16px;
+        overflow-x: auto !important;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+    }
+
+    table {
+        width: 100%;
+        min-width: 700px;
+        font-size: 13px;
+        display: table !important;
+    }
+
+    thead th {
+        font-size: 12px;
+        padding: 12px 10px;
+        white-space: nowrap;
+        font-weight: 700;
+        position: sticky;
+        top: 0;
+        background: #f8f9fa;
+        z-index: 10;
+        text-align: center;
+    }
+
+    tbody td {
+        font-size: 13px;
+        padding: 12px 10px;
+        line-height: 1.4;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    tbody tr {
+        min-height: 50px;
+    }
+
+    .action-buttons {
+        gap: 6px;
+        flex-wrap: nowrap;
+        justify-content: center;
+        display: flex;
+    }
+
+    .action-buttons .button {
+        padding: 8px 10px;
+        min-width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    /* Modales más accesibles */
+    .modal-content {
+        width: 94vw;
+        padding: 20px;
+        max-height: 88vh;
+        margin: 0 3vw;
+        border-radius: 12px;
+    }
+
+    .modal-header h2 {
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 12px 14px;
+        font-size: 15px;
+        border-radius: 8px;
+    }
+
+    .modal-buttons {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .modal-buttons .button {
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+    }
 }

@@ -888,3 +888,94 @@
     height: 14px;
   }
 }
+
+/* ============================================
+   MEDIA QUERIES PARA MOBILE - 100% ANCHO
+   ============================================ */
+@media (max-width: 768px) {
+  .main {
+    padding: 16px !important;
+    margin-left: 0 !important;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    padding: 24px 20px;
+    flex-direction: row;
+    border-radius: 12px;
+    min-height: 100px;
+  }
+
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .number {
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  .card-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .icon-box {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-box svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .charts-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0;
+  }
+
+  .chart-card {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .chart-card h3 {
+    font-size: 18px;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  canvas {
+    max-height: 280px !important;
+  }
+
+  /* Mejorar leyendas de gráficos */
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    justify-content: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+}

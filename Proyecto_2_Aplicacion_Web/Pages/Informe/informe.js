@@ -523,7 +523,10 @@ function generarResultados(tipoConsulta, data) {
                     item.obraSocial != null ? item.obraSocial : '-',
                     item.cliente != null ? item.cliente : '-',
                     item.medicamento != null ? item.medicamento : '-',
-                    item.totalAReintegrar != null ? `$${item.totalAReintegrar}` : '-'
+                    item.totalAReintegrar != null ? new Intl.NumberFormat('es-AR', {
+                        style: 'currency',
+                        currency: 'ARS'
+                        }).format(item.totalAReintegrar) : '-'
                 ];
             });
             break;
@@ -534,8 +537,14 @@ function generarResultados(tipoConsulta, data) {
                 item.obraSocial != null ? item.obraSocial : '-',
                 item.cantidadVentas != null ? item.cantidadVentas : '-',
                 item.clientesDistintos != null ? item.clientesDistintos : '-',
-                item.totalRecaudado != null ? `$${item.totalRecaudado}` : '-',
-                item.promedioVenta != null ? `$${item.promedioVenta}` : '-',
+                item.totalRecaudado != null ? new Intl.NumberFormat('es-AR', {
+                        style: 'currency',
+                        currency: 'ARS'
+                        }).format(item.totalRecaudado) : '-',
+                item.promedioVenta != null ? new Intl.NumberFormat('es-AR', {
+                        style: 'currency',
+                        currency: 'ARS'
+                        }).format(item.promedioVenta) : '-',
                 item.porcentajeTotalRecaudado != null ? `${item.porcentajeTotalRecaudado}%` : '-',
                 item.reintegrosPendientes != null ? item.reintegrosPendientes : '-'
             ]);
@@ -599,9 +608,9 @@ function getNombreConsulta(tipo) {
 }
 
 /**
- * Exportar datos a Excel
+ * Exportar datos a CSV
  */
-function exportarExcel() {
+function exportarCSV() {
     try {
         const tabla = document.querySelector('.results-table');
         if (!tabla) {
@@ -628,24 +637,30 @@ function exportarExcel() {
             rows.push(row);
         });
 
-        // Crear workbook y agregar hoja
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(rows);
+        // Crear contenido CSV
+        const csvContent = rows.map(row => 
+            row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+        ).join('\n');
         
-        // Ajustar ancho de columnas
-        const columnWidths = headers.map(() => 20);
-        ws['!cols'] = columnWidths.map(w => ({ wch: w }));
+        // Crear blob con BOM para UTF-8
+        const BOM = '\uFEFF';
+        const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
         
-        XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
+        // Descargar archivo CSV
+        const nombreArchivo = `reporte_${new Date().getTime()}.csv`;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = nombreArchivo;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
         
-        // Descargar archivo
-        const nombreArchivo = `reporte_${new Date().getTime()}.xlsx`;
-        XLSX.writeFile(wb, nombreArchivo);
-        
-        console.log('✅ Archivo Excel descargado:', nombreArchivo);
+        console.log('✅ Archivo CSV descargado:', nombreArchivo);
     } catch (error) {
-        console.error('❌ Error al exportar Excel:', error);
-        alert('Error al generar el archivo Excel');
+        console.error('❌ Error al exportar CSV:', error);
+        alert('Error al generar el archivo CSV');
     }
 }
 
@@ -907,6 +922,51 @@ function imprimirReporte() {
         el.addEventListener('input', () => validateNotFuture(el));
         el.addEventListener('change', () => validateNotFuture(el));
         validateNotFuture(el);
+    });
+    
+    // Validación de rangos de fechas
+    const rangos = [
+        { desde: 'fechaInicio1', hasta: 'fechaFin1' },
+        { desde: 'fechaInicio4', hasta: 'fechaFin4' },
+        { desde: 'fechaInicio5', hasta: 'fechaFin5' }
+    ];
+    
+    rangos.forEach(rango => {
+        const inputDesde = document.getElementById(rango.desde);
+        const inputHasta = document.getElementById(rango.hasta);
+        
+        if (!inputDesde || !inputHasta) return;
+        
+        inputDesde.addEventListener('change', () => {
+            const valorDesde = inputDesde.value;
+            if (valorDesde) {
+                // Establecer mínimo de fecha hasta = fecha desde
+                inputHasta.setAttribute('min', valorDesde);
+                // Si no hay fecha hasta, establecer hoy por defecto
+                if (!inputHasta.value) {
+                    inputHasta.value = today;
+                }
+                // Si fecha hasta es anterior a fecha desde, ajustarla
+                if (inputHasta.value && inputHasta.value < valorDesde) {
+                    inputHasta.value = valorDesde;
+                }
+            }
+        });
+        
+        inputHasta.addEventListener('change', () => {
+            const valorHasta = inputHasta.value;
+            const valorDesde = inputDesde.value;
+            // Si hay fecha hasta pero no fecha desde, establecer fecha desde como hoy
+            if (valorHasta && !valorDesde) {
+                inputDesde.value = today;
+                inputHasta.setAttribute('min', today);
+            }
+            // Validar que fecha hasta no sea anterior a fecha desde
+            if (valorDesde && valorHasta && valorHasta < valorDesde) {
+                alert('La fecha hasta no puede ser anterior a la fecha desde');
+                inputHasta.value = valorDesde;
+            }
+        });
     });
 })();
 

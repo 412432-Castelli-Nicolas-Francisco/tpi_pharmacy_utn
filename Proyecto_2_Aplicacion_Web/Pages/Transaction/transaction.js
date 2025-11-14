@@ -4,7 +4,397 @@ function getToken() {
     .find((row) => row.startsWith("token="));
   return tokenRow ? tokenRow.split("=")[1] : null;
 }
+
+// ========================================
+// FUNCIONES PARA MODAL VER FACTURA (LECTURA)
+// ========================================
+
+async function abrirModalVerFactura(codFacturaVenta) {
+  try {
+    console.log("🔍 Abriendo modal para factura:", codFacturaVenta);
+    const datos = await obtenerDetallesFactura(codFacturaVenta);
+    console.log("📦 Datos recibidos:", datos);
+    mostrarFacturaCompleta(datos);
+    document.getElementById("modal-ver-factura").classList.add("is-open");
+  } catch (error) {
+    console.error("❌ Error al abrir modal:", error);
+    alert("Error al cargar los detalles de la factura: " + error.message);
+  }
+}
+
+async function obtenerDetallesFactura(codFacturaVenta) {
+  const token = getToken();
+  if (!token) {
+    throw new Error("No hay token de autenticación");
+  }
+
+  console.log("🌐 Llamando API para factura:", codFacturaVenta);
+  const url = `https://pharm-api-production.up.railway.app/api/Facturas/${codFacturaVenta}/detalles`;
+  console.log("📍 URL:", url);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  console.log("📡 Response status:", response.status);
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("❌ Error response:", errorText);
+    throw new Error(`Error en la API: ${response.status} - ${errorText}`);
+  }
+
+  const data = await response.json();
+  console.log("✅ Datos parseados:", data);
+  return data;
+}
+
+function mostrarFacturaCompleta(datosFactura) {
+  // Actualizar título con número de factura
+  document.getElementById("titulo-numero-factura").textContent = datosFactura.codFacturaVenta || "-";
+
+  // Llenar campos de texto (formato visual)
+  document.getElementById("facturaEmpleado-txt").textContent = datosFactura.nombreEmpleado || "—";
+  document.getElementById("facturaCliente-txt").textContent = datosFactura.nombreCliente || "—";
+  document.getElementById("facturaSucursal-txt").textContent = datosFactura.nombreSucursal || "—";
+  document.getElementById("facturaMetodoPago-txt").textContent = datosFactura.metodoPago || "—";
+
+  // Formatear fecha
+  if (datosFactura.fecha) {
+    const fecha = new Date(datosFactura.fecha);
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const año = fecha.getFullYear();
+    document.getElementById("facturaFecha-txt").textContent = `${dia}/${mes}/${año}`;
+  } else {
+    document.getElementById("facturaFecha-txt").textContent = "—";
+  }
+
+  // Llenar tabla de detalles
+  if (datosFactura.detalles && Array.isArray(datosFactura.detalles)) {
+    llenarDetallesFactura(datosFactura.detalles);
+  }
+
+  // Mostrar total (descuento removido)
+  document.getElementById("facturaTotal").textContent =
+    parseFloat(datosFactura.total || 0).toFixed(2);
+}
+
+function llenarDetallesFactura(detalles) {
+  console.log("📋 Llenando tabla con", detalles.length, "detalles:", detalles);
+  const tbody = document.getElementById("detalles-list-factura");
+
+  if (!tbody) {
+    console.error("❌ No se encontró el elemento 'detalles-list-factura'");
+    return;
+  }
+
+  tbody.innerHTML = "";
+
+  detalles.forEach((detalle, index) => {
+    console.log(`  📌 Detalle ${index + 1}:`, detalle);
+    const tr = document.createElement("tr");
+
+    // Determinar tipo (Medicamento o Artículo)
+    let tipo = "—";
+
+    // Primero intentar con tipoDetalle (M/A)
+    if (detalle.tipoDetalle) {
+      console.log("tipoDetalle:", detalle.tipoDetalle);
+      if (detalle.tipoDetalle === "M") {
+        tipo = "Medicamento";
+      } else if (detalle.tipoDetalle === "A") {
+        tipo = "Artículo";
+      } else {
+        tipo = detalle.tipoDetalle; // Si es algo diferente, mostrar tal cual
+      }
+    }
+    // Si no hay tipoDetalle, intentar deducir por propiedades
+    else if (detalle.codMedicamento) {
+      tipo = "Medicamento";
+    } else if (detalle.codArticulo) {
+      tipo = "Artículo";
+    }
+
+    // Obtener nombre
+    const nombre = detalle.nombreMedicamento || detalle.nombreArticulo || "—";
+
+    tr.innerHTML = `
+      <td>${detalle.codigoDetalle || "—"}</td>
+      <td>${tipo}</td>
+      <td>${nombre}</td>
+      <td>$ ${parseFloat(detalle.precioUnitario || 0).toFixed(2)}</td>
+      <td>${detalle.cantidad || "—"}</td>
+      <td>$ ${parseFloat(detalle.subtotal || 0).toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Actualizar contador de productos
+  document.getElementById("productos-total").textContent = detalles.length;
+}
+
+function cerrarModalVerFactura() {
+  document.getElementById("modal-ver-factura").classList.remove("is-open");
+}
+
+// ========================================
+// FUNCIONES DE FILTRADO
+// ========================================
+
+let facturasCopia = []; // Guardar copia original de facturas
+
+function abrirModalFiltros() {
+  // Contar filtros activos al abrir
+  contarFiltrosActivos();
+  document.getElementById("modal-filtros").classList.add("is-open");
+}
+
+function cerrarModalFiltros() {
+  document.getElementById("modal-filtros").classList.remove("is-open");
+}
+
+function contarFiltrosActivos() {
+  let count = 0;
+  if (document.getElementById("filtro-factura").value) count++;
+  if (document.getElementById("filtro-empleado").value) count++;
+  if (document.getElementById("filtro-sucursal").value) count++;
+  if (document.getElementById("filtro-fecha-desde").value) count++;
+  if (document.getElementById("filtro-fecha-hasta").value) count++;
+  if (document.getElementById("filtro-pago").value) count++;
+
+  const contador = document.getElementById("filtros-activos-count");
+  const countSpan = document.getElementById("count-activos");
+
+  if (count > 0) {
+    countSpan.textContent = count;
+    contador.style.display = "inline";
+  } else {
+    contador.style.display = "none";
+  }
+}
+
+function filtrarFacturas() {
+  const filtroFactura = document.getElementById("filtro-factura").value.toLowerCase();
+  const filtroEmpleado = document.getElementById("filtro-empleado").value.toLowerCase();
+  const filtroSucursal = document.getElementById("filtro-sucursal").value.toLowerCase();
+  const filtroFechaDesde = document.getElementById("filtro-fecha-desde").value;
+  const filtroFechaHasta = document.getElementById("filtro-fecha-hasta").value;
+  const filtroPago = document.getElementById("filtro-pago").value;
+
+  const facturasFiltradas = facturasCopia.filter((factura) => {
+    // Filtro por número de factura
+    if (filtroFactura && !factura.codFacturaVenta.toString().includes(filtroFactura)) {
+      return false;
+    }
+
+    // Filtro por empleado
+    if (filtroEmpleado && !factura.nombreEmpleado.toLowerCase().includes(filtroEmpleado)) {
+      return false;
+    }
+
+    // Filtro por sucursal
+    if (filtroSucursal && !factura.nombreSucursal.toLowerCase().includes(filtroSucursal)) {
+      return false;
+    }
+
+    // Filtro por rango de fechas
+    if (filtroFechaDesde || filtroFechaHasta) {
+      const fechaFactura = new Date(factura.fecha).toISOString().split("T")[0];
+
+      if (filtroFechaDesde && fechaFactura < filtroFechaDesde) {
+        return false;
+      }
+
+      if (filtroFechaHasta && fechaFactura > filtroFechaHasta) {
+        return false;
+      }
+    }
+
+    // Filtro por forma de pago
+    if (filtroPago && factura.metodoPago !== filtroPago) {
+      return false;
+    }
+
+    return true;
+  });
+
+  // Renderizar tabla filtrada
+  const tb = document.getElementById("tabla-ventas-body");
+  tb.innerHTML = "";
+
+  if (facturasFiltradas.length === 0) {
+    tb.innerHTML =
+      "<tr><td colspan='8' style='text-align: center; padding: 20px; color: #a0aec0;'>No se encontraron facturas que coincidan con los filtros</td></tr>";
+  }
+
+  contarFiltrosActivos();
+  cerrarModalFiltros();
+
+  facturasFiltradas.forEach((factura) => {
+    const tr = document.createElement("tr");
+    const fechaObj = new Date(factura.fecha);
+    const dia = String(fechaObj.getDate()).padStart(2, "0");
+    const mes = String(fechaObj.getMonth() + 1).padStart(2, "0");
+    const año = fechaObj.getFullYear();
+    const fechaFormato = `${dia}/${mes}/${año}`;
+
+    tr.innerHTML = `
+      <td data-label="Nro Factura">${factura.codFacturaVenta}</td>
+      <td data-label="Cliente">${factura.nombreCliente}</td>
+      <td data-label="Sucursal">${factura.nombreSucursal}</td>
+      <td data-label="Empleado">${factura.nombreEmpleado}</td>
+      <td data-label="Fecha Venta">${fechaFormato}</td>
+      <td data-label="Método de Pago">${factura.metodoPago}</td>
+      <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+      <td data-label="Acciones">
+        <div class="action-buttons">
+          <button class="button button-info btn-detalles" 
+            data-id="${factura.codFacturaVenta}"
+            title="Ver Detalles">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button class="button button-warning btn-editar" 
+            data-id="${factura.codFacturaVenta}"
+            title="Editar Factura">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="button button-danger btn-eliminar" 
+            data-id="${factura.codFacturaVenta}"
+            title="Eliminar Factura">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  contarFiltrosActivos();
+  cerrarModalFiltros();
+}
+
+function limpiarFiltros() {
+  document.getElementById("filtro-factura").value = "";
+  document.getElementById("filtro-empleado").value = "";
+  document.getElementById("filtro-sucursal").value = "";
+  document.getElementById("filtro-fecha-desde").value = "";
+  document.getElementById("filtro-fecha-hasta").value = "";
+  document.getElementById("filtro-pago").value = "";
+
+  // Deshabilitar select de empleado
+  const selectEmpleado = document.getElementById("filtro-empleado");
+  selectEmpleado.disabled = true;
+  selectEmpleado.innerHTML = '<option value="">Todos</option>';
+
+  // Actualizar contador
+  contarFiltrosActivos();
+
+  // Mostrar todas las facturas nuevamente
+  const tb = document.getElementById("tabla-ventas-body");
+  tb.innerHTML = "";
+
+  facturasCopia.forEach((factura) => {
+    const tr = document.createElement("tr");
+    const fechaObj = new Date(factura.fecha);
+    const dia = String(fechaObj.getDate()).padStart(2, "0");
+    const mes = String(fechaObj.getMonth() + 1).padStart(2, "0");
+    const año = fechaObj.getFullYear();
+    const fechaFormato = `${dia}/${mes}/${año}`;
+
+    tr.innerHTML = `
+      <td data-label="Nro Factura">${factura.codFacturaVenta}</td>
+      <td data-label="Cliente">${factura.nombreCliente}</td>
+      <td data-label="Sucursal">${factura.nombreSucursal}</td>
+      <td data-label="Empleado">${factura.nombreEmpleado}</td>
+      <td data-label="Fecha Venta">${fechaFormato}</td>
+      <td data-label="Método de Pago">${factura.metodoPago}</td>
+      <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+      <td data-label="Acciones">
+        <div class="action-buttons">
+          <button class="button button-info btn-detalles" 
+            data-id="${factura.codFacturaVenta}"
+            title="Ver Detalles">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  contarFiltrosActivos();
+}
+
+// ========================================
+// FUNCIONES PARA CARGAR EMPLEADOS DINÁMICAMENTE
+// ========================================
+
+async function cargarEmpleadosPorSucursal(codSucursal) {
+  const token = getToken();
+  if (!token) {
+    console.error("No hay token de autenticación");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "https://pharm-api-production.up.railway.app/api/Empleados",
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Error en la API: ${response.status}`);
+    }
+
+    const empleados = await response.json();
+
+    // Filtrar empleados por sucursal
+    const empleadosFiltrados = empleados.filter(
+      (emp) => emp.codSucursal === codSucursal
+    );
+
+    // Limpiar y llenar select
+    const selectEmpleado = document.getElementById("filtro-empleado");
+    selectEmpleado.innerHTML = '<option value="">Todos</option>';
+
+    empleadosFiltrados.forEach((empleado) => {
+      const option = document.createElement("option");
+      option.value = empleado.nomEmpleado;
+      option.textContent = empleado.nomEmpleado;
+      selectEmpleado.appendChild(option);
+    });
+
+    // Habilitar select
+    selectEmpleado.disabled = false;
+  } catch (error) {
+    console.error("Error al cargar empleados:", error);
+    alert("Error al cargar los empleados");
+  }
+}
+
 window.document.addEventListener("DOMContentLoaded", async () => {
+  // Botones cerrar modal ver factura
+  document.getElementById("close-modal-ver-factura")?.addEventListener("click", cerrarModalVerFactura);
+  document.getElementById("close-modal-ver-factura-btn")?.addEventListener("click", cerrarModalVerFactura);
+
+  // Cerrar modal al hacer click fuera
+  document.getElementById("modal-ver-factura")?.addEventListener("click", (e) => {
+    if (e.target.id === "modal-ver-factura") {
+      cerrarModalVerFactura();
+    }
+  });
+
   // modal referencias
   const detalleCont = document.getElementById("modal-detalles");
   const bodyDetalle = document.getElementById("details-table-body");
@@ -36,7 +426,44 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
     facturas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
+    // Guardar copia para filtrado
+    facturasCopia = JSON.parse(JSON.stringify(facturas));
+
     const tb = document.getElementById("tabla-ventas-body");
+
+    // Llenar select de sucursales
+    const sucursalesSet = new Set(facturas.map(f => f.nombreSucursal));
+    const sucursalesSelect = document.getElementById("filtro-sucursal");
+    sucursalesSet.forEach((sucursal) => {
+      if (sucursal) {
+        const option = document.createElement("option");
+        option.value = sucursal;
+        option.textContent = sucursal;
+        sucursalesSelect.appendChild(option);
+      }
+    });
+
+    // Event listener para cargar empleados cuando se seleccione sucursal
+    sucursalesSelect?.addEventListener("change", (e) => {
+      const sucursalSeleccionada = e.target.value;
+      const selectEmpleado = document.getElementById("filtro-empleado");
+
+      if (sucursalSeleccionada) {
+        // Buscar el codSucursal basado en el nombre de la sucursal
+        const facturaDeLaSucursal = facturas.find(
+          (f) => f.nombreSucursal === sucursalSeleccionada
+        );
+
+        if (facturaDeLaSucursal) {
+          cargarEmpleadosPorSucursal(facturaDeLaSucursal.codSucursal);
+        }
+      } else {
+        // Si no hay sucursal seleccionada, deshabilitar empleado
+        selectEmpleado.disabled = true;
+        selectEmpleado.innerHTML = '<option value="">Todos</option>';
+        selectEmpleado.value = "";
+      }
+    });
 
     // Validar si hay facturas
     if (facturas.length === 0) {
@@ -56,39 +483,101 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       const fechaFormato = `${dia}/${mes}/${año}`;
 
       tr.innerHTML = `
-        <td>${factura.codFacturaVenta}</td>
-        <td>${factura.nombreCliente}</td>
-        <td>${factura.nombreSucursal}</td>
-        <td>${factura.nombreEmpleado}</td>
-        <td>${fechaFormato}</td>
-        <td>${factura.metodoPago}</td>
-        <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
-        <td>
+        <td data-label="Nro Factura">${factura.codFacturaVenta}</td>
+        <td data-label="Cliente">${factura.nombreCliente}</td>
+        <td data-label="Sucursal">${factura.nombreSucursal}</td>
+        <td data-label="Empleado">${factura.nombreEmpleado}</td>
+        <td data-label="Fecha Venta">${fechaFormato}</td>
+        <td data-label="Método de Pago">${factura.metodoPago}</td>
+        <td data-label="Importe"><strong>${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(factura.total)}</strong></td>
+        <td data-label="Acciones">
           <div class="action-buttons">
             <button class="button button-info btn-detalles" 
               data-id="${factura.codFacturaVenta}"
               title="Ver Detalles">
               <i class="fas fa-eye"></i>
             </button>
+            <button class="button button-warning btn-editar" 
+              data-id="${factura.codFacturaVenta}"
+              title="Editar Factura">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="button button-danger btn-eliminar" 
+              data-id="${factura.codFacturaVenta}"
+              title="Eliminar Factura">
+              <i class="fas fa-trash"></i>
+            </button>
             </div>
             </td>
             `;
       tb.appendChild(tr);
     });
-    // Buttons editar y borrar ventas
-    /*
-            <button class="button button-warning btn-editar" 
-              data-id="${factura.codFacturaVenta}" 
-              title="Editar">
-              <i class="fas fa-edit"></i>
-            </button>
 
-            <button class="button button-danger btn-eliminar" 
-            data-id="${factura.codFacturaVenta}"
-            title="Eliminar">
-            <i class="fas fa-trash"></i>
-            </button>
-    */
+    // Event listeners para modal de filtros
+    document.getElementById("btn-abrir-filtros")?.addEventListener("click", abrirModalFiltros);
+    document.getElementById("close-modal-filtros")?.addEventListener("click", cerrarModalFiltros);
+    document.getElementById("btn-aplicar-filtros")?.addEventListener("click", filtrarFacturas);
+    document.getElementById("btn-limpiar-filtros")?.addEventListener("click", limpiarFiltros);
+
+    // Cerrar modal al hacer click fuera
+    document.getElementById("modal-filtros")?.addEventListener("click", (e) => {
+      if (e.target.id === "modal-filtros") {
+        cerrarModalFiltros();
+      }
+    });
+
+    // Actualizar contador de filtros activos en tiempo real
+    document.getElementById("filtro-factura")?.addEventListener("input", contarFiltrosActivos);
+    document.getElementById("filtro-descuento")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-sucursal")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-empleado")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-fecha-desde")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-fecha-hasta")?.addEventListener("change", contarFiltrosActivos);
+    document.getElementById("filtro-pago")?.addEventListener("change", contarFiltrosActivos);
+
+    // Validar que no se ingresen fechas mayores a hoy
+    const hoy = new Date().toISOString().split("T")[0];
+    document.getElementById("filtro-fecha-desde")?.setAttribute("max", hoy);
+    document.getElementById("filtro-fecha-hasta")?.setAttribute("max", hoy);
+
+    // Validación de rango de fechas
+    const fechaDesde = document.getElementById("filtro-fecha-desde");
+    const fechaHasta = document.getElementById("filtro-fecha-hasta");
+
+    fechaDesde?.addEventListener("change", () => {
+      const valorDesde = fechaDesde.value;
+      if (valorDesde) {
+        // Establecer mínimo de fecha hasta = fecha desde
+        fechaHasta.setAttribute("min", valorDesde);
+        // Si no hay fecha hasta, establecer hoy por defecto
+        if (!fechaHasta.value) {
+          fechaHasta.value = hoy;
+        }
+        // Si fecha hasta es anterior a fecha desde, ajustarla
+        if (fechaHasta.value && fechaHasta.value < valorDesde) {
+          fechaHasta.value = valorDesde;
+        }
+      }
+    });
+
+    fechaHasta?.addEventListener("change", () => {
+      const valorHasta = fechaHasta.value;
+      const valorDesde = fechaDesde.value;
+      // Si hay fecha hasta pero no fecha desde, establecer fecha desde como hoy
+      if (valorHasta && !valorDesde) {
+        fechaDesde.value = hoy;
+        fechaHasta.setAttribute("min", hoy);
+      }
+      // Validar que fecha hasta no sea anterior a fecha desde
+      if (valorDesde && valorHasta && valorHasta < valorDesde) {
+        alert("La fecha hasta no puede ser anterior a la fecha desde");
+        fechaHasta.value = valorDesde;
+      }
+    });
+
     // Delegación de eventos para botones
     document.addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-detalles");
@@ -135,9 +624,15 @@ window.document.addEventListener("DOMContentLoaded", async () => {
           <td>${d.codigoDetalle ?? "—"}</td>
           <td>${d.tipoDetalle ?? "—"}</td>
           <td>${descripcionFinal}</td>
-          <td>$ ${parseFloat(d.precioUnitario ?? 0).toFixed(2)}</td>
+          <td> ${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(d.precioUnitario)}</td>
           <td>${d.cantidad ?? "—"}</td>
-          <td>$ ${parseFloat(d.subtotal ?? 0).toFixed(2)}</td>
+          <td> ${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(d.subtotal)}</td>
         `;
         bodyDetalle.appendChild(trDet);
       });
@@ -161,6 +656,14 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         return;
       }
 
+      console.log("=== DATOS DE FACTURA SELECCIONADA ===");
+      console.log("Factura completa:", facturaSeleccionada);
+      console.log("codEmpleado:", facturaSeleccionada.codEmpleado);
+      console.log("codFormaPago:", facturaSeleccionada.codFormaPago);
+      console.log("codMetodoPago:", facturaSeleccionada.codMetodoPago);
+      console.log("codCliente:", facturaSeleccionada.codCliente);
+      console.log("codSucursal:", facturaSeleccionada.codSucursal);
+
       // Abrir modal
       modal.classList.add("is-open");
 
@@ -171,15 +674,24 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("codEmpleado").value = String(
         facturaSeleccionada.codEmpleado || ""
       );
+      
+      // CORRECCIÓN: Usar codMetodoPago en lugar de codFormaPago
       document.getElementById("formaPago").value = String(
-        facturaSeleccionada.codFormaPago || ""
+        facturaSeleccionada.codMetodoPago || facturaSeleccionada.codFormaPago || ""
       );
+      
       document.getElementById("codCliente").value = String(
         facturaSeleccionada.codCliente || ""
       );
       document.getElementById("codSucursal").value = String(
         facturaSeleccionada.codSucursal || ""
       );
+
+      console.log("Valores asignados a los selects:");
+      console.log("codEmpleado select:", document.getElementById("codEmpleado").value);
+      console.log("formaPago select:", document.getElementById("formaPago").value);
+      console.log("codCliente select:", document.getElementById("codCliente").value);
+      console.log("codSucursal select:", document.getElementById("codSucursal").value);
 
       console.log("Factura seleccionada cargada:", {
         codEmpleado: facturaSeleccionada.codEmpleado,
@@ -224,7 +736,6 @@ window.document.addEventListener("DOMContentLoaded", async () => {
               codMedicamento: detalle.codMedicamento,
               descripcion: descripcionFinal,
               cantidad: cant,
-              codCobertura: detalle.codCobertura || null,
               precioUnitario: precioUnit,
               subtotal: subtotalCalculado,
             };
@@ -511,6 +1022,12 @@ if (nuevaVenta) {
     document.getElementById("detallesAgregados").innerHTML = "0";
     actualizarListaDetalles();
 
+    // Resetear totales a 0
+    const subtotalEl = document.getElementById("subtotalFactura");
+    const totalEl = document.getElementById("totalFactura");
+    if (subtotalEl) subtotalEl.textContent = "0.00";
+    if (totalEl) totalEl.textContent = "0.00";
+
     // Habilitar campos para nueva venta
     document.getElementById("codEmpleado").disabled = false;
     document.getElementById("formaPago").disabled = false;
@@ -610,6 +1127,13 @@ if (limpiarDetalle) {
     const detallesAgregados = document.getElementById("detallesAgregados");
     detallesAgregados.innerHTML = 0;
     document.getElementById("contenedorDinamico").innerHTML = "";
+    
+    // Reactivar selector de tipo
+    const tipoSelect = document.getElementById("tipo");
+    if (tipoSelect) {
+      tipoSelect.disabled = false;
+    }
+    
     actualizarListaDetalles();
     console.log("detalles guardados: ", detalles);
   });
@@ -634,7 +1158,7 @@ document.addEventListener("click", async (e) => {
 
   try {
     const response = await fetch(
-      `https://pharm-api-production.up.railway.app/api/facturas/${idFactura}`,
+      `https://pharm-api-production.up.railway.app/api/Facturas/${idFactura}`,
       {
         method: "DELETE",
         headers: {
@@ -663,13 +1187,66 @@ document.addEventListener("click", async (e) => {
 
 //condicion si es medicamento o articulo
 const seleccion = document.getElementById("tipo");
+
+// Listener para cambio de sucursal - limpiar detalles y recargar medicamentos
+const sucursalSelect = document.getElementById("codSucursal");
+if (sucursalSelect) {
+  sucursalSelect.addEventListener("change", () => {
+    console.log("Sucursal cambiada - limpiando detalles...");
+    
+    // Limpiar todos los detalles agregados
+    detalles = [];
+    detallesArticulos = [];
+    detallesMedicamentos = [];
+    
+    // Actualizar contador de detalles
+    const detallesAgregados = document.getElementById("detallesAgregados");
+    if (detallesAgregados) {
+      detallesAgregados.innerHTML = 0;
+    }
+    
+    // Actualizar lista visual de detalles
+    actualizarListaDetalles();
+    
+    // Limpiar formulario de detalles
+    const formularioDetalle = document.getElementById("formDetalles");
+    if (formularioDetalle) {
+      formularioDetalle.reset();
+    }
+    
+    // Limpiar contenedor dinámico
+    document.getElementById("contenedorDinamico").innerHTML = "";
+    
+    // Reactivar selector de tipo
+    const tipoSelect = document.getElementById("tipo");
+    if (tipoSelect) {
+      tipoSelect.disabled = false;
+    }
+    
+    // Limpiar totales
+    const subtotalEl = document.getElementById("subtotalFactura");
+    const totalEl = document.getElementById("totalFactura");
+    if (subtotalEl) subtotalEl.textContent = "0.00";
+    if (totalEl) totalEl.textContent = "0.00";
+    
+    console.log("✅ Detalles limpiados por cambio de sucursal");
+  });
+}
+
 seleccion.addEventListener("change", async () => {
   if (seleccion.value === "Articulo") {
     contenedorDinamico.innerHTML = `
-                        <label for="">Articulo</label>
-                        <select name="codArticulo" id="codArticulo"><option id="prueba" value="" selected hidden disabled>Elija un Articulo...</option></select>
-                        <label for="">Cantidad</label>
-                        <input type="number" name="" id="cantidadArticulo" placeholder="Ingrese cantidad">
+                        <div class="form-group">
+                          <label for="codArticulo">Artículo <span class="required">*</span></label>
+                          <select name="codArticulo" id="codArticulo" required>
+                            <option value="" selected hidden disabled>Elija un Artículo...</option>
+                          </select>
+                        </div>
+                        <div class="form-group">
+                          <label for="cantidadArticulo">Cantidad <span class="required">*</span></label>
+                          <input type="number" name="" id="cantidadArticulo" placeholder="Ingrese cantidad" min="1" required>
+                          <span id="error-cantidad-articulo" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
+                        </div>
                         `;
     try {
       const sucursalId = String(document.getElementById("codSucursal").value);
@@ -698,6 +1275,15 @@ seleccion.addEventListener("change", async () => {
 
       const articulosData = await articulos.json();
       console.log("articulos ", articulosData);
+      console.log("=== ESTRUCTURA COMPLETA DE ARTÍCULO ===");
+      if (articulosData[0]) {
+        console.log("Ejemplo artículo:", articulosData[0]);
+        console.log("Campos de precio:");
+        console.log("- precioVenta:", articulosData[0].precioVenta);
+        console.log("- precio:", articulosData[0].precio);
+        console.log("- precioUnitario:", articulosData[0].precioUnitario);
+        console.log("Todos los campos:", Object.keys(articulosData[0]));
+      }
 
       // Validar que articulosData es un array
       if (!Array.isArray(articulosData)) {
@@ -717,10 +1303,19 @@ seleccion.addEventListener("change", async () => {
       // Limpiar y dejar opción por defecto
       selectArticulos.innerHTML =
         '<option value="" selected hidden disabled>Elija un Artículo...</option>';
-      articulosData.forEach((a) => {
+      
+      // FILTRAR: Solo mostrar artículos con stock disponible > 0
+      const articulosConStock = articulosData.filter(a => {
+        const stock = parseFloat(a.stockDisponible || 0);
+        return stock > 0;
+      });
+      
+      console.log(`Artículos con stock: ${articulosConStock.length} de ${articulosData.length}`);
+      
+      articulosConStock.forEach((a) => {
         const opcion = document.createElement("option");
         opcion.value = a.codArticulo;
-        opcion.textContent = a.descripcion;
+        opcion.textContent = `${a.descripcion} (Stock: ${a.stockDisponible})`;
         selectArticulos.append(opcion);
       });
     } catch (error) {
@@ -731,26 +1326,60 @@ seleccion.addEventListener("change", async () => {
     }
   } else {
     contenedorDinamico.innerHTML = `
-                      <label for="">Descripcion</label>
-                      <select name="codMedicamento" id="codMedicamento"><option value="" selected hidden disabled>Elija un Medicamento...</option></select>
-                      <label for="">Cantidad</label>
-                      <input type="number" name="" id="cantidadMedicamento" placeholder="Ingrese cantidad" required>
-                      <label for="">Cobertura</label>
-                      <select name="codCobertura" id="codCobertura"><option value="" selected hidden disabled>Elija un Cobertura...</option></select>
-                      <label for="">Requiere Receta</label>
-                      <input type="checkbox" name="" id="checkbox" style="transform:scale(1.4)">`;
+                      <div class="form-group">
+                        <label for="codMedicamento">Descripción del Medicamento <span class="required">*</span></label>
+                        <select name="codMedicamento" id="codMedicamento" required>
+                          <option value="" selected hidden disabled>Elija un Medicamento...</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label for="cantidadMedicamento">Cantidad <span class="required">*</span></label>
+                        <input type="number" name="" id="cantidadMedicamento" placeholder="Ingrese cantidad" required min="1">
+                        <span id="error-cantidad-medicamento" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
+                      </div>
+                      <div class="form-group checkbox-group">
+                        <label for="checkbox">
+                          <input type="checkbox" name="" id="checkbox" style="margin-right: 8px;">
+                          Requiere Receta
+                        </label>
+                      </div>`;
     //popular los select de contenedor dinamico
     try {
+      const sucursalId = String(document.getElementById("codSucursal").value);
+      console.log("sucursal ID para medicamentos:", sucursalId);
+
+      // Validar que sucursal está seleccionada
+      if (!sucursalId) {
+        console.warn("Selecciona una sucursal primero para cargar medicamentos");
+        return;
+      }
+
       const medicamentos = await fetch(
-        "https://pharm-api-production.up.railway.app/api/medicamentos",
+        `https://pharm-api-production.up.railway.app/api/medicamentos/sucursal/${sucursalId}`,
         {
           headers: {
             Authorization: `Bearer ${getToken()}`,
           },
         }
       );
+      
+      // Validar que la petición fue exitosa
+      if (!medicamentos.ok) {
+        console.error(`Error al obtener medicamentos: ${medicamentos.status}`);
+        return;
+      }
+      
       const medicamentosData = await medicamentos.json();
       console.log("medicamentos: ", medicamentosData);
+      console.log("=== ESTRUCTURA COMPLETA DE MEDICAMENTO ===");
+      if (medicamentosData[0]) {
+        console.log("Ejemplo medicamento:", medicamentosData[0]);
+        console.log("Campos de precio:");
+        console.log("- precioVenta:", medicamentosData[0].precioVenta);
+        console.log("- precio:", medicamentosData[0].precio);
+        console.log("- precioUnitario:", medicamentosData[0].precioUnitario);
+        console.log("Todos los campos:", Object.keys(medicamentosData[0]));
+      }
 
       // Almacenar medicamentos disponibles globalmente
       medicamentosDisponibles = medicamentosData;
@@ -758,62 +1387,23 @@ seleccion.addEventListener("change", async () => {
       const selectMedicamentos = document.getElementById("codMedicamento");
       selectMedicamentos.innerHTML =
         '<option value="" selected hidden disabled>Elija un Medicamento...</option>';
-      medicamentosData.forEach((m) => {
+      
+      // FILTRAR: Solo mostrar medicamentos con stock disponible > 0
+      const medicamentosConStock = medicamentosData.filter(m => {
+        const stock = parseFloat(m.stockDisponible || 0);
+        return stock > 0;
+      });
+      
+      console.log(`Medicamentos con stock: ${medicamentosConStock.length} de ${medicamentosData.length}`);
+      
+      medicamentosConStock.forEach((m) => {
         const opcion = document.createElement("option");
         opcion.value = m.codMedicamento;
-        opcion.textContent = m.descripcion;
+        opcion.textContent = `${m.descripcion} (Stock: ${m.stockDisponible})`;
         selectMedicamentos.append(opcion);
       });
 
-      //popular el select de cobertura
-      const codCliente = document.getElementById("codCliente").value;
-
-      // Validar que cliente está seleccionado
-      if (!codCliente) {
-        console.warn("Selecciona un cliente primero para cargar coberturas");
-        return;
-      }
-
-      const cobertura = await fetch(
-        `https://pharm-api-production.up.railway.app/api/coberturas/cliente/${codCliente}`,
-        {
-          headers: {
-            Authorization: `Bearer ${getToken()}`,
-          },
-        }
-      );
-
-      // Validar que la petición fue exitosa
-      if (!cobertura.ok) {
-        console.error(`Error al obtener coberturas: ${cobertura.status}`);
-        return;
-      }
-
-      const coberturaData = await cobertura.json();
-
-      // Validar que coberturaData es un array
-      if (!Array.isArray(coberturaData)) {
-        console.warn(
-          "Las coberturas no tienen formato esperado",
-          coberturaData
-        );
-        return;
-      }
-
-      const selectCoberturas = document.getElementById("codCobertura");
-      if (!selectCoberturas) {
-        console.error("No se encontró el elemento codCobertura");
-        return;
-      }
-
-      selectCoberturas.innerHTML =
-        '<option value="" selected hidden disabled>Elija una Cobertura...</option>';
-      coberturaData.forEach((c) => {
-        const opcion = document.createElement("option");
-        opcion.value = c.codCobertura || c.codCorbertura; // Soportar ambos nombres
-        opcion.textContent = c.nomCobertura || c.nombre || "Cobertura"; // Mostrar nombre correcto
-        selectCoberturas.append(opcion);
-      });
+      // Coberturas deshabilitadas - funcionalidad no implementada
     } catch (error) {
       console.error(
         "error al obtener datos para el select de Medicamentos",
@@ -867,15 +1457,15 @@ function actualizarListaDetalles() {
             </div>
             <div class="detalle-row">
               <span class="label">Precio Unitario:</span>
-              <span class="value">$ ${parseFloat(precioUnitario).toFixed(
-                2
-              )}</span>
+              <span class="value">${parseFloat(precioUnitario).toFixed(
+        2
+      )}</span>
             </div>
             <div class="detalle-row subtotal-row">
               <span class="label">Subtotal:</span>
-              <span class="value subtotal-value">$ ${parseFloat(
-                subtotal
-              ).toFixed(2)}</span>
+              <span class="value subtotal-value">${parseFloat(
+        subtotal
+      ).toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -953,10 +1543,7 @@ function actualizarListaDetalles() {
         document.getElementById("codMedicamento").value =
           detalle.codMedicamento;
         document.getElementById("cantidadMedicamento").value = detalle.cantidad;
-        if (detalle.codCobertura) {
-          const coberturaSelect = document.getElementById("codCobertura");
-          if (coberturaSelect) coberturaSelect.value = detalle.codCobertura;
-        }
+        // Coberturas deshabilitadas
       } else if (detalle.codArticulo) {
         document.getElementById("tipo").value = "Articulo";
         // Trigger cambio para mostrar formulario artículo
@@ -996,30 +1583,43 @@ function actualizarListaDetalles() {
 
 // Función para recalcular y actualizar el total de la factura
 function actualizarTotalFactura() {
+  console.log("🔄 Actualizando totales...");
+  console.log("Array detalles:", detalles);
+  
   // Recalcular todos los subtotales primero
   const totalCalculado = detalles.reduce((sum, detalle) => {
     // Asegurar que cada detalle tiene el subtotal correcto
     const precioUnit = parseFloat(detalle.precioUnitario) || 0;
     const cant = parseInt(detalle.cantidad) || 0;
     const subtotalItem = cant * precioUnit;
+    console.log(`Detalle: cant=${cant}, precio=${precioUnit}, subtotal=${subtotalItem}`);
     return sum + subtotalItem;
   }, 0);
 
   const subtotalEl = document.getElementById("subtotalFactura");
   const totalEl = document.getElementById("totalFactura");
 
-  console.log("📊 Cálculo de Total:", {
-    detallesCount: detalles.length,
-    totalCalculado: totalCalculado,
-    detalles: detalles,
-  });
+  console.log("📊 Elementos del DOM:");
+  console.log("subtotalEl:", subtotalEl);
+  console.log("totalEl:", totalEl);
+  console.log("Total calculado:", totalCalculado);
 
   if (subtotalEl) {
-    subtotalEl.textContent = `$ ${parseFloat(totalCalculado).toFixed(2)}`;
+    const nuevoValor = parseFloat(totalCalculado).toFixed(2);
+    console.log("Actualizando subtotal a:", nuevoValor);
+    subtotalEl.textContent = nuevoValor;
+    console.log("Subtotal después de actualizar:", subtotalEl.textContent);
+  } else {
+    console.error("❌ No se encontró el elemento subtotalFactura");
   }
+  
   if (totalEl) {
-    // Mostrar el total calculado (que es lo correcto)
-    totalEl.textContent = `$ ${parseFloat(totalCalculado).toFixed(2)}`;
+    const nuevoValor = parseFloat(totalCalculado).toFixed(2);
+    console.log("Actualizando total a:", nuevoValor);
+    totalEl.textContent = nuevoValor;
+    console.log("Total después de actualizar:", totalEl.textContent);
+  } else {
+    console.error("❌ No se encontró el elemento totalFactura");
   }
 }
 
@@ -1044,25 +1644,63 @@ botonAgregarDetalles.addEventListener("click", () => {
   if (seleccion.value === "Articulo") {
     const articulo = document.getElementById("codArticulo").value;
     const cantidad = document.getElementById("cantidadArticulo").value;
+    const errorSpan = document.getElementById("error-cantidad-articulo");
+
+    // Ocultar error previo
+    if (errorSpan) errorSpan.style.display = "none";
 
     if (!articulo || !cantidad) {
       alert("Por favor, completa todos los campos");
       return;
     }
 
-    // Buscar el artículo en la lista de disponibles para obtener descripcion y precio
+    // Validar que la cantidad sea mayor a cero
+    if (parseFloat(cantidad) <= 0) {
+      if (errorSpan) {
+        errorSpan.textContent = "La cantidad debe ser mayor a cero";
+        errorSpan.style.display = "block";
+      }
+      return;
+    }
+
+    // Buscar el artículo en la lista de disponibles para obtener descripcion, precio y stock
     const articuloSeleccionado = articulosDisponibles.find(
       (a) => String(a.codArticulo) === String(articulo)
     );
+    
+    console.log("Artículo seleccionado:", articuloSeleccionado);
+    console.log("Stock disponible:", articuloSeleccionado?.stockDisponible);
+    console.log("Cantidad solicitada:", cantidad);
+    
+    // Validar stock disponible
+    if (articuloSeleccionado && articuloSeleccionado.stockDisponible !== undefined) {
+      const stockDisponible = parseFloat(articuloSeleccionado.stockDisponible || 0);
+      console.log("Validando stock - Disponible:", stockDisponible, "Solicitado:", parseFloat(cantidad));
+      if (parseFloat(cantidad) > stockDisponible) {
+        if (errorSpan) {
+          errorSpan.textContent = `Stock insuficiente. Disponible: ${stockDisponible}`;
+          errorSpan.style.display = "block";
+        }
+        alert(`Stock insuficiente. Disponible: ${stockDisponible}`);
+        return;
+      }
+    } else {
+      console.warn("El artículo no tiene información de stock:", articuloSeleccionado);
+    }
+    
     const descripcion = articuloSeleccionado
       ? articuloSeleccionado.descripcion
       : "Artículo sin nombre";
     const precioUnitario = articuloSeleccionado
-      ? parseFloat(
-          articuloSeleccionado.precioVenta || articuloSeleccionado.precio || 0
-        )
+      ? parseFloat(articuloSeleccionado.precioUnitario || 0)
       : 0;
     const subtotal = parseFloat(cantidad) * precioUnitario;
+
+    console.log("💰 DATOS DEL DETALLE ARTÍCULO:");
+    console.log("Descripción:", descripcion);
+    console.log("Precio Unitario:", precioUnitario);
+    console.log("Cantidad:", parseFloat(cantidad));
+    console.log("Subtotal calculado:", subtotal);
 
     const objDetalle = {
       codArticulo: articulo,
@@ -1071,6 +1709,8 @@ botonAgregarDetalles.addEventListener("click", () => {
       precioUnitario: precioUnitario,
       subtotal: subtotal,
     };
+    
+    console.log("Objeto detalle a agregar:", objDetalle);
 
     if (modoEdicion) {
       // Actualizar detalle existente
@@ -1088,38 +1728,73 @@ botonAgregarDetalles.addEventListener("click", () => {
   if (seleccion.value === "Medicamento") {
     const medicamento = document.getElementById("codMedicamento").value;
     const cantidad = document.getElementById("cantidadMedicamento").value;
-    const selectCobertura = document.getElementById("codCobertura").value;
+    const errorSpan = document.getElementById("error-cantidad-medicamento");
 
-    if (!medicamento || !cantidad || !selectCobertura) {
+    // Ocultar error previo
+    if (errorSpan) errorSpan.style.display = "none";
+
+    if (!medicamento || !cantidad) {
       alert("Por favor, completa todos los campos");
       return;
     }
 
-    // Buscar el medicamento en la lista de disponibles para obtener descripcion y precio
+    // Validar que la cantidad sea mayor a cero
+    if (parseFloat(cantidad) <= 0) {
+      if (errorSpan) {
+        errorSpan.textContent = "La cantidad debe ser mayor a cero";
+        errorSpan.style.display = "block";
+      }
+      return;
+    }
+
+    // Buscar el medicamento en la lista de disponibles para obtener descripcion, precio y stock
     const medicamentoSeleccionado = medicamentosDisponibles.find(
       (m) => String(m.codMedicamento) === String(medicamento)
     );
+    
+    console.log("Medicamento seleccionado:", medicamentoSeleccionado);
+    console.log("Stock disponible:", medicamentoSeleccionado?.stockDisponible);
+    console.log("Cantidad solicitada:", cantidad);
+    
+    // Validar stock disponible
+    if (medicamentoSeleccionado && medicamentoSeleccionado.stockDisponible !== undefined) {
+      const stockDisponible = parseFloat(medicamentoSeleccionado.stockDisponible || 0);
+      console.log("Validando stock - Disponible:", stockDisponible, "Solicitado:", parseFloat(cantidad));
+      if (parseFloat(cantidad) > stockDisponible) {
+        if (errorSpan) {
+          errorSpan.textContent = `Stock insuficiente. Disponible: ${stockDisponible}`;
+          errorSpan.style.display = "block";
+        }
+        alert(`Stock insuficiente. Disponible: ${stockDisponible}`);
+        return;
+      }
+    } else {
+      console.warn("El medicamento no tiene información de stock:", medicamentoSeleccionado);
+    }
+    
     const descripcion = medicamentoSeleccionado
       ? medicamentoSeleccionado.descripcion
       : "Medicamento sin nombre";
     const precioUnitario = medicamentoSeleccionado
-      ? parseFloat(
-          medicamentoSeleccionado.precioVenta ||
-            medicamentoSeleccionado.precio ||
-            0
-        )
+      ? parseFloat(medicamentoSeleccionado.precioUnitario || 0)
       : 0;
     const subtotal = parseFloat(cantidad) * precioUnitario;
 
-    const cobertura = selectCobertura ? selectCobertura : null;
+    console.log("💰 DATOS DEL DETALLE MEDICAMENTO:");
+    console.log("Descripción:", descripcion);
+    console.log("Precio Unitario:", precioUnitario);
+    console.log("Cantidad:", parseFloat(cantidad));
+    console.log("Subtotal calculado:", subtotal);
+
     const objDetalle = {
       codMedicamento: medicamento,
       descripcion: descripcion,
       cantidad: parseFloat(cantidad),
-      codCobertura: cobertura,
       precioUnitario: precioUnitario,
       subtotal: subtotal,
     };
+    
+    console.log("Objeto detalle a agregar:", objDetalle);
 
     if (modoEdicion) {
       // Actualizar detalle existente
@@ -1150,10 +1825,10 @@ botonAgregarDetalles.addEventListener("click", () => {
     btnAgregar.classList.remove("editing-mode");
   }
 
-  // Deshabilitar combobox de tipo después de agregar/actualizar
+  // Reactivar selector de tipo para poder agregar más detalles
   const tipoSelect = document.getElementById("tipo");
   if (tipoSelect) {
-    tipoSelect.disabled = true;
+    tipoSelect.disabled = false;
   }
 
   // Limpiar el formulario de detalles
@@ -1180,15 +1855,25 @@ botonAgregar.addEventListener("click", async (e) => {
     return;
   }
 
-  const factura = {
-    codEmpleado: codEmpleado,
-    codCliente: codCliente,
-    codSucursal: codSucursal,
-    codMetodoPago: codMetodoPago,
+  // Preparar detalles con la estructura correcta que espera la API
+  const detalleArticulosAPI = detallesArticulos.map(detalle => ({
+    codArticulo: parseInt(detalle.codArticulo),
+    cantidad: parseInt(detalle.cantidad)
+  }));
 
-    detalleArticulos: detallesArticulos.length > 0 ? detallesArticulos : null,
-    detalleMedicamentos:
-      detallesMedicamentos.length > 0 ? detallesMedicamentos : null,
+  const detalleMedicamentosAPI = detallesMedicamentos.map(detalle => ({
+    codMedicamento: parseInt(detalle.codMedicamento),
+    cantidad: parseInt(detalle.cantidad),
+    cobertura: null  // Coberturas deshabilitadas
+  }));
+
+  const factura = {
+    codEmpleado: parseInt(codEmpleado),
+    codCliente: parseInt(codCliente),
+    codSucursal: parseInt(codSucursal),
+    codFormaPago: parseInt(codMetodoPago),
+    detalleArticulos: detalleArticulosAPI.length > 0 ? detalleArticulosAPI : [],
+    detalleMedicamentos: detalleMedicamentosAPI.length > 0 ? detalleMedicamentosAPI : []
   };
 
   try {
@@ -1196,7 +1881,7 @@ botonAgregar.addEventListener("click", async (e) => {
     const modoEditar = botonAgregar.dataset.modo === "editar";
     const idFactura = botonAgregar.dataset.idFactura;
 
-    let url = "https://pharm-api-production.up.railway.app/api/facturas";
+    let url = "https://pharm-api-production.up.railway.app/api/Facturas";
     let metodo = "POST";
     let mensajeExito = "¡Factura creada correctamente!";
 
@@ -1217,10 +1902,9 @@ botonAgregar.addEventListener("click", async (e) => {
     });
 
     if (!respuesta.ok) {
-      const errorData = await respuesta.json();
+      const errorData = await respuesta.text();
       throw new Error(
-        errorData.message ||
-          `Error al ${modoEditar ? "actualizar" : "crear"} la factura`
+        errorData || `Error al ${modoEditar ? "actualizar" : "crear"} la factura`
       );
     }
 

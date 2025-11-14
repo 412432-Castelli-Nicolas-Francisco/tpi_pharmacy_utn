@@ -34,6 +34,12 @@
           <button class="button button-primary" id="btn-nueva-venta">
             <i class="fas fa-plus"></i> Nueva Venta
           </button>
+          <button id="btn-abrir-filtros" class="button button-secondary" style="display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-filter"></i> Filtros
+            <span id="filtros-activos-count" style="display: none;">
+              (<span id="count-activos">0</span>)
+            </span>
+          </button>
         </div>
       </section>
 
@@ -57,6 +63,74 @@
           </tbody>
         </table>
       </section>
+
+    </main>
+
+    <!-- MODAL DE FILTROS -->
+    <div class="modal-overlay" id="modal-filtros">
+      <div class="modal-content modal-filtros-content">
+        <div class="modal-header">
+          <h3>Filtrar Facturas</h3>
+          <button class="close-modal" id="close-modal-filtros">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="filtros-grid">
+            <div class="filter-group">
+              <label for="filtro-sucursal">Sucursal:</label>
+              <select id="filtro-sucursal">
+                <option value="">Todas</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filtro-empleado">Empleado:</label>
+              <select id="filtro-empleado" disabled>
+                <option value="">Todos</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filtro-factura">Nro Factura:</label>
+              <input type="text" id="filtro-factura" placeholder="Buscar por número..." />
+            </div>
+
+            <div class="filter-group">
+              <label for="filtro-pago">Forma de Pago:</label>
+              <select id="filtro-pago">
+                <option value="">Todas</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+                <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filtro-fecha-desde">Fecha Desde:</label>
+              <input type="date" id="filtro-fecha-desde" />
+            </div>
+
+            <div class="filter-group">
+              <label for="filtro-fecha-hasta">Fecha Hasta:</label>
+              <input type="date" id="filtro-fecha-hasta" />
+            </div>
+          </div>
+          
+          <div class="filtros-actions">
+            <button type="button" class="button button-secondary" id="btn-limpiar-filtros">
+              <i class="fas fa-redo"></i> Limpiar Filtros
+            </button>
+            <button type="button" class="button button-primary" id="btn-aplicar-filtros">
+              <i class="fas fa-filter"></i> Aplicar Filtros
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     </main>
 
@@ -114,16 +188,16 @@
             <form id="facturaForm">
               <div class="form-row">
                 <div class="form-group">
-                  <label for="codEmpleado">Empleado <span class="required">*</span></label>
-                  <select name="codEmpleado" id="codEmpleado" tabindex="1" autofocus required>
-                    <option value="" selected hidden disabled>Elija un Empleado...</option>
+                  <label for="codSucursal">Sucursal <span class="required">*</span></label>
+                  <select name="codSucursal" id="codSucursal" tabindex="1" autofocus required>
+                    <option value="" selected hidden disabled>Elija una Sucursal...</option>
                   </select>
                 </div>
 
                 <div class="form-group">
-                  <label for="formaPago">Forma de Pago <span class="required">*</span></label>
-                  <select name="formaPago" id="formaPago" tabindex="2" required>
-                    <option value="" selected hidden disabled>Elija una Forma de Pago...</option>
+                  <label for="codEmpleado">Empleado <span class="required">*</span></label>
+                  <select name="codEmpleado" id="codEmpleado" tabindex="2" required>
+                    <option value="" selected hidden disabled>Elija un Empleado...</option>
                   </select>
                 </div>
               </div>
@@ -137,9 +211,9 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="codSucursal">Sucursal <span class="required">*</span></label>
-                  <select name="codSucursal" id="codSucursal" tabindex="4" required>
-                    <option value="" selected hidden disabled>Elija una Sucursal...</option>
+                  <label for="formaPago">Forma de Pago <span class="required">*</span></label>
+                  <select name="formaPago" id="formaPago" tabindex="4" required>
+                    <option value="" selected hidden disabled>Elija una Forma de Pago...</option>
                   </select>
                 </div>
               </div>
@@ -212,6 +286,90 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL PARA VER FACTURA (LECTURA) -->
+  <div class="modal-overlay" id="modal-ver-factura">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Detalles de Factura # <span id="titulo-numero-factura">-</span></h3>
+        <button class="close-modal" id="close-modal-ver-factura">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Información de la factura (formato profesional con tarjetas) -->
+        <div class="form-section info-factura">
+          <div class="info-grid">
+            <div class="info-card">
+              <span class="info-label">Empleado</span>
+              <span class="info-value" id="facturaEmpleado-txt">—</span>
+            </div>
+            <div class="info-card">
+              <span class="info-label">Cliente</span>
+              <span class="info-value" id="facturaCliente-txt">—</span>
+            </div>
+            <div class="info-card">
+              <span class="info-label">Sucursal</span>
+              <span class="info-value" id="facturaSucursal-txt">—</span>
+            </div>
+            <div class="info-card">
+              <span class="info-label">Fecha Venta</span>
+              <span class="info-value" id="facturaFecha-txt">—</span>
+            </div>
+            <div class="info-card">
+              <span class="info-label">Forma de Pago</span>
+              <span class="info-value" id="facturaMetodoPago-txt">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de detalles -->
+        <div class="form-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h4>Productos</h4>
+            <span class="productos-count">Total: <strong id="productos-total">0</strong></span>
+          </div>
+          <div class="tabla-productos-wrapper">
+            <table class="table-detalles">
+              <thead>
+                <tr>
+                  <th>Nro Detalle</th>
+                  <th>Tipo</th>
+                  <th>Nombre</th>
+                  <th>Precio Unitario</th>
+                  <th>Cantidad</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="detalles-list-factura">
+                <tr>
+                  <td colspan="6" style="text-align: center;">Cargando detalles...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Resumen de totales -->
+        <div class="form-section totales-section">
+          <div class="totales-container">
+            <div class="total-item total-final">
+              <span class="total-label">Total</span>
+              <span class="total-value-final">$ <span id="facturaTotal">0.00</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="button button-secondary" id="close-modal-ver-factura-btn">
+          <i class="fas fa-times"></i> Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="../../Components/authentication.js"></script>
   <script src="../../Components/menu-loader.js"></script>
   <script src="../../Components/confirmation-modal.js"></script>
