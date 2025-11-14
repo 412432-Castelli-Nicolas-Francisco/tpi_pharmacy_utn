@@ -2071,33 +2071,40 @@ botonAgregar.addEventListener("click", async (e) => {
     return;
   }
 
-  // Preparar detalles con la estructura correcta que espera la API
-  const detalleArticulosAPI = detallesArticulos.map((detalle) => ({
-    codArticulo: parseInt(detalle.codArticulo),
-    cantidad: parseInt(detalle.cantidad),
-  }));
 
-  const detalleMedicamentosAPI = detallesMedicamentos.map((detalle) => ({
-    codMedicamento: parseInt(detalle.codMedicamento),
-    cantidad: parseInt(detalle.cantidad),
-    cobertura: null, // Coberturas deshabilitadas
-  }));
+  // Validar y limpiar detalles de artículos
+  const detalleArticulosAPI = detallesArticulos
+    .map((detalle) => ({
+      codArticulo: parseInt(detalle.codArticulo),
+      cantidad: parseInt(detalle.cantidad)
+    }))
+    .filter(
+      (d) => !isNaN(d.codArticulo) && d.codArticulo > 0 && !isNaN(d.cantidad) && d.cantidad > 0
+    );
 
-  console.log("🔍 DETALLES ANTES DE ENVIAR:");
-  console.log("detallesArticulos original:", detallesArticulos);
-  console.log("detallesMedicamentos original:", detallesMedicamentos);
-  console.log("detalleArticulosAPI procesado:", detalleArticulosAPI);
-  console.log("detalleMedicamentosAPI procesado:", detalleMedicamentosAPI);
+  // Validar y limpiar detalles de medicamentos
+  const detalleMedicamentosAPI = detallesMedicamentos
+    .map((detalle) => ({
+      codMedicamento: parseInt(detalle.codMedicamento),
+      cantidad: parseInt(detalle.cantidad),
+      cobertura: null
+    }))
+    .filter(
+      (d) => !isNaN(d.codMedicamento) && d.codMedicamento > 0 && !isNaN(d.cantidad) && d.cantidad > 0
+    );
 
+  // Validar y limpiar IDs principales
   const factura = {
     codEmpleado: parseInt(codEmpleado),
     codCliente: parseInt(codCliente),
     codSucursal: parseInt(codSucursal),
     codFormaPago: parseInt(codMetodoPago),
-    detalleArticulos: detalleArticulosAPI.length > 0 ? detalleArticulosAPI : [],
-    detalleMedicamentos:
-      detalleMedicamentosAPI.length > 0 ? detalleMedicamentosAPI : [],
+    detalleArticulos: detalleArticulosAPI,
+    detalleMedicamentos: detalleMedicamentosAPI
   };
+
+  // Validar estructura antes de enviar
+  console.log("🔍 FACTURA FINAL A ENVIAR:", JSON.stringify(factura, null, 2));
 
   console.log("📦 FACTURA A ENVIAR:");
   console.log(JSON.stringify(factura, null, 2));
