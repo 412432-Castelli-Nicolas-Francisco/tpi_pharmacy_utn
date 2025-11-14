@@ -377,11 +377,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       (acc, factura) => acc + (factura.total || 0),
       0
     );
-    console.log("📊 Facturas Diarias:", facturasDiarias.length, "Total:", totalDiario);
+    console.log("Facturas Diarias:", facturasDiarias.length, "Total:", totalDiario);
     
     const ingresosDiarios = document.getElementById("ingresos");
     if (ingresosDiarios) {
-      ingresosDiarios.innerHTML = `$ ${totalDiario.toFixed(2)}`;
+      ingresosDiarios.innerHTML = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(totalDiario);;
     }
 
     const FacturasUltimos7Dias = facturasData.filter((factura) => {
@@ -399,7 +402,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const ingresosSemanales = document.getElementById("ingresosSemanales");
     if (ingresosSemanales) {
-      ingresosSemanales.innerText = `$ ${totalUltimos7Dias.toFixed(2)}`;
+      ingresosSemanales.innerText = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(totalUltimos7Dias);;
     }
     /////////////////////////////
     //  STOCK BAJO /////////

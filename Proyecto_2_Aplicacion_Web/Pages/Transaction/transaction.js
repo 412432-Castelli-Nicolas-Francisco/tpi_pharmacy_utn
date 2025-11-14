@@ -62,7 +62,10 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         <td>${factura.nombreEmpleado}</td>
         <td>${fechaFormato}</td>
         <td>${factura.metodoPago}</td>
-        <td><strong>$ ${parseFloat(factura.total).toFixed(2)}</strong></td>
+        <td><strong> ${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(factura.total)}</strong></td>
         <td>
           <div class="action-buttons">
             <button class="button button-info btn-detalles" 
@@ -134,9 +137,15 @@ window.document.addEventListener("DOMContentLoaded", async () => {
           <td>${d.codigoDetalle ?? "—"}</td>
           <td>${d.tipoDetalle ?? "—"}</td>
           <td>${descripcionFinal}</td>
-          <td>$ ${parseFloat(d.precioUnitario ?? 0).toFixed(2)}</td>
+          <td> ${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(d.precioUnitario)}</td>
           <td>${d.cantidad ?? "—"}</td>
-          <td>$ ${parseFloat(d.subtotal ?? 0).toFixed(2)}</td>
+          <td> ${new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS'
+}).format(d.subtotal)}</td>
         `;
         bodyDetalle.appendChild(trDet);
       });
