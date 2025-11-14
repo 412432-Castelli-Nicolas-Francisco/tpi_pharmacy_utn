@@ -335,20 +335,26 @@ function limpiarFiltros() {
 // ========================================
 
 async function cargarEmpleadosPorSucursal(codSucursal) {
-  const token = getToken();
-  if (!token) {
-    console.error("No hay token de autenticación");
+
+  if (!codSucursal) {
+    // Si no hay sucursal, mostrar todos los empleados
+    llenarSelect(
+      "codEmpleado",
+      [],
+      "codEmpleado",
+      "nombreCompleto",
+      "Elija un Empleado..."
+    );
     return;
   }
 
   try {
     const response = await fetch(
-      "https://pharm-api-production.up.railway.app/api/Empleados",
+      `https://pharm-api-production.up.railway.app/api/Empleados/Sucursal/${codSucursal}`,
       {
         method: "GET",
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       }
     );
@@ -358,25 +364,20 @@ async function cargarEmpleadosPorSucursal(codSucursal) {
     }
 
     const empleados = await response.json();
+    console.log("Empleados de la sucursal:", empleados);
 
-    // Filtrar empleados por sucursal
-    const empleadosFiltrados = empleados.filter(
-      (emp) => emp.codSucursal === codSucursal
+        const empleadosFormatted = empleados.map((e) => ({
+          codEmpleado: e.codEmpleado,
+          nombreCompleto: `${e.nomEmpleado}, ${e.apeEmpleado}`,
+        }));
+
+    llenarSelect(
+      "codEmpleado",
+      empleadosFormatted,
+      "codEmpleado",
+      "nombreCompleto",
+      "Elija un Empleado..."
     );
-
-    // Limpiar y llenar select
-    const selectEmpleado = document.getElementById("filtro-empleado");
-    selectEmpleado.innerHTML = '<option value="">Todos</option>';
-
-    empleadosFiltrados.forEach((empleado) => {
-      const option = document.createElement("option");
-      option.value = empleado.nomEmpleado;
-      option.textContent = empleado.nomEmpleado;
-      selectEmpleado.appendChild(option);
-    });
-
-    // Habilitar select
-    selectEmpleado.disabled = false;
   } catch (error) {
     console.error("Error al cargar empleados:", error);
     alert("Error al cargar los empleados");
@@ -447,7 +448,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     sucursalesSelect?.addEventListener("change", (e) => {
       const sucursalSeleccionada = e.target.value;
       const selectEmpleado = document.getElementById("filtro-empleado");
-
+      console.log("sucursalSeleccionada:", sucursalSeleccionada);
       if (sucursalSeleccionada) {
         // Buscar el codSucursal basado en el nombre de la sucursal
         const facturaDeLaSucursal = facturas.find(
@@ -1039,6 +1040,14 @@ if (nuevaVenta) {
 
     // Cargar datos de los combobox
     await cargarDatosFormulario();
+    // Agregar event listener al select de sucursal para cargar empleados dinámicamente
+    const selectSucursal = document.getElementById("codSucursal");
+    if (selectSucursal) {
+      selectSucursal.addEventListener("change", (e) => {
+        const codSucursal = e.target.value;
+        cargarEmpleadosPorSucursal(codSucursal);
+      });
+    }
   });
 } //Cerrar modal
 const botonCerrar = document.getElementById("close-modal");
