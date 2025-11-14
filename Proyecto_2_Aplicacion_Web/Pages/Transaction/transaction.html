@@ -188,16 +188,16 @@
             <form id="facturaForm">
               <div class="form-row">
                 <div class="form-group">
-                  <label for="codEmpleado">Empleado <span class="required">*</span></label>
-                  <select name="codEmpleado" id="codEmpleado" tabindex="1" autofocus required>
-                    <option value="" selected hidden disabled>Elija un Empleado...</option>
+                  <label for="codSucursal">Sucursal <span class="required">*</span></label>
+                  <select name="codSucursal" id="codSucursal" tabindex="1" autofocus required>
+                    <option value="" selected hidden disabled>Elija una Sucursal...</option>
                   </select>
                 </div>
 
                 <div class="form-group">
-                  <label for="formaPago">Forma de Pago <span class="required">*</span></label>
-                  <select name="formaPago" id="formaPago" tabindex="2" required>
-                    <option value="" selected hidden disabled>Elija una Forma de Pago...</option>
+                  <label for="codEmpleado">Empleado <span class="required">*</span></label>
+                  <select name="codEmpleado" id="codEmpleado" tabindex="2" required>
+                    <option value="" selected hidden disabled>Elija un Empleado...</option>
                   </select>
                 </div>
               </div>
@@ -211,9 +211,9 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="codSucursal">Sucursal <span class="required">*</span></label>
-                  <select name="codSucursal" id="codSucursal" tabindex="4" required>
-                    <option value="" selected hidden disabled>Elija una Sucursal...</option>
+                  <label for="formaPago">Forma de Pago <span class="required">*</span></label>
+                  <select name="formaPago" id="formaPago" tabindex="4" required>
+                    <option value="" selected hidden disabled>Elija una Forma de Pago...</option>
                   </select>
                 </div>
               </div>
@@ -354,10 +354,6 @@
         <!-- Resumen de totales -->
         <div class="form-section totales-section">
           <div class="totales-container">
-            <div class="total-item">
-              <span class="total-label">Descuento</span>
-              <span class="total-value" id="facturaDescuento">Sin descuento</span>
-            </div>
             <div class="total-item total-final">
               <span class="total-label">Total</span>
               <span class="total-value-final">$ <span id="facturaTotal">0.00</span></span>

@@ -11,12 +11,14 @@ function getToken() {
 
 async function abrirModalVerFactura(codFacturaVenta) {
   try {
+    console.log("🔍 Abriendo modal para factura:", codFacturaVenta);
     const datos = await obtenerDetallesFactura(codFacturaVenta);
+    console.log("📦 Datos recibidos:", datos);
     mostrarFacturaCompleta(datos);
     document.getElementById("modal-ver-factura").classList.add("is-open");
   } catch (error) {
-    console.error("Error al abrir modal:", error);
-    alert("Error al cargar los detalles de la factura");
+    console.error("❌ Error al abrir modal:", error);
+    alert("Error al cargar los detalles de la factura: " + error.message);
   }
 }
 
@@ -26,22 +28,29 @@ async function obtenerDetallesFactura(codFacturaVenta) {
     throw new Error("No hay token de autenticación");
   }
 
-  const response = await fetch(
-    `https://pharm-api-production.up.railway.app/api/Facturas/${codFacturaVenta}/detalles`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  console.log("🌐 Llamando API para factura:", codFacturaVenta);
+  const url = `https://pharm-api-production.up.railway.app/api/Facturas/${codFacturaVenta}/detalles`;
+  console.log("📍 URL:", url);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  console.log("📡 Response status:", response.status);
 
   if (!response.ok) {
-    throw new Error(`Error en la API: ${response.status}`);
+    const errorText = await response.text();
+    console.error("❌ Error response:", errorText);
+    throw new Error(`Error en la API: ${response.status} - ${errorText}`);
   }
 
-  return await response.json();
+  const data = await response.json();
+  console.log("✅ Datos parseados:", data);
+  return data;
 }
 
 function mostrarFacturaCompleta(datosFactura) {
@@ -70,32 +79,24 @@ function mostrarFacturaCompleta(datosFactura) {
     llenarDetallesFactura(datosFactura.detalles);
   }
 
-  // Calcular descuento
-  let descuentoTexto = "Sin descuento";
-  if (datosFactura.porcentajeDescuento && datosFactura.porcentajeDescuento > 0) {
-    descuentoTexto = `${datosFactura.porcentajeDescuento}%`;
-  } else if (datosFactura.descuento && datosFactura.descuento > 0) {
-    // Si solo viene monto de descuento, calculamos porcentaje aproximado
-    const subtotal = parseFloat(datosFactura.subtotal || datosFactura.total);
-    const descuentoMonto = parseFloat(datosFactura.descuento);
-    if (subtotal > 0) {
-      const porcentaje = ((descuentoMonto / subtotal) * 100).toFixed(2);
-      descuentoTexto = `${porcentaje}%`;
-    }
-  }
-  
-  document.getElementById("facturaDescuento").textContent = descuentoTexto;
-  
-  // Mostrar total
+  // Mostrar total (descuento removido)
   document.getElementById("facturaTotal").textContent = 
     parseFloat(datosFactura.total || 0).toFixed(2);
 }
 
 function llenarDetallesFactura(detalles) {
+  console.log("📋 Llenando tabla con", detalles.length, "detalles:", detalles);
   const tbody = document.getElementById("detalles-list-factura");
+  
+  if (!tbody) {
+    console.error("❌ No se encontró el elemento 'detalles-list-factura'");
+    return;
+  }
+  
   tbody.innerHTML = "";
 
-  detalles.forEach((detalle) => {
+  detalles.forEach((detalle, index) => {
+    console.log(`  📌 Detalle ${index + 1}:`, detalle);
     const tr = document.createElement("tr");
     
     // Determinar tipo (Medicamento o Artículo)
@@ -539,6 +540,41 @@ window.document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("filtro-fecha-desde")?.setAttribute("max", hoy);
     document.getElementById("filtro-fecha-hasta")?.setAttribute("max", hoy);
     
+    // Validación de rango de fechas
+    const fechaDesde = document.getElementById("filtro-fecha-desde");
+    const fechaHasta = document.getElementById("filtro-fecha-hasta");
+    
+    fechaDesde?.addEventListener("change", () => {
+      const valorDesde = fechaDesde.value;
+      if (valorDesde) {
+        // Establecer mínimo de fecha hasta = fecha desde
+        fechaHasta.setAttribute("min", valorDesde);
+        // Si no hay fecha hasta, establecer hoy por defecto
+        if (!fechaHasta.value) {
+          fechaHasta.value = hoy;
+        }
+        // Si fecha hasta es anterior a fecha desde, ajustarla
+        if (fechaHasta.value && fechaHasta.value < valorDesde) {
+          fechaHasta.value = valorDesde;
+        }
+      }
+    });
+    
+    fechaHasta?.addEventListener("change", () => {
+      const valorHasta = fechaHasta.value;
+      const valorDesde = fechaDesde.value;
+      // Si hay fecha hasta pero no fecha desde, establecer fecha desde como hoy
+      if (valorHasta && !valorDesde) {
+        fechaDesde.value = hoy;
+        fechaHasta.setAttribute("min", hoy);
+      }
+      // Validar que fecha hasta no sea anterior a fecha desde
+      if (valorDesde && valorHasta && valorHasta < valorDesde) {
+        alert("La fecha hasta no puede ser anterior a la fecha desde");
+        fechaHasta.value = valorDesde;
+      }
+    });
+    
     // Delegación de eventos para botones
     document.addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-detalles");
@@ -627,7 +663,6 @@ window.document.addEventListener("DOMContentLoaded", async () => {
               codMedicamento: detalle.codMedicamento,
               descripcion: descripcionFinal,
               cantidad: cant,
-              codCobertura: detalle.codCobertura || null,
               precioUnitario: precioUnit,
               subtotal: subtotalCalculado,
             };
@@ -1072,7 +1107,8 @@ seleccion.addEventListener("change", async () => {
                         <label for="">Articulo</label>
                         <select name="codArticulo" id="codArticulo"><option id="prueba" value="" selected hidden disabled>Elija un Articulo...</option></select>
                         <label for="">Cantidad</label>
-                        <input type="number" name="" id="cantidadArticulo" placeholder="Ingrese cantidad">
+                        <input type="number" name="" id="cantidadArticulo" placeholder="Ingrese cantidad" min="1">
+                        <span id="error-cantidad-articulo" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
                         `;
     try {
       const sucursalId = String(document.getElementById("codSucursal").value);
@@ -1137,9 +1173,8 @@ seleccion.addEventListener("change", async () => {
                       <label for="">Descripcion</label>
                       <select name="codMedicamento" id="codMedicamento"><option value="" selected hidden disabled>Elija un Medicamento...</option></select>
                       <label for="">Cantidad</label>
-                      <input type="number" name="" id="cantidadMedicamento" placeholder="Ingrese cantidad" required>
-                      <label for="">Cobertura</label>
-                      <select name="codCobertura" id="codCobertura"><option value="" selected hidden disabled>Elija un Cobertura...</option></select>
+                      <input type="number" name="" id="cantidadMedicamento" placeholder="Ingrese cantidad" required min="1">
+                      <span id="error-cantidad-medicamento" style="color: red; font-size: 12px; display: none; margin-top: 4px;">La cantidad debe ser mayor a cero</span>
                       <label for="">Requiere Receta</label>
                       <input type="checkbox" name="" id="checkbox" style="transform:scale(1.4)">`;
     //popular los select de contenedor dinamico
@@ -1168,55 +1203,7 @@ seleccion.addEventListener("change", async () => {
         selectMedicamentos.append(opcion);
       });
 
-      //popular el select de cobertura
-      const codCliente = document.getElementById("codCliente").value;
-
-      // Validar que cliente está seleccionado
-      if (!codCliente) {
-        console.warn("Selecciona un cliente primero para cargar coberturas");
-        return;
-      }
-
-      const cobertura = await fetch(
-        `https://pharm-api-production.up.railway.app/api/coberturas/cliente/${codCliente}`,
-        {
-          headers: {
-            Authorization: `Bearer ${getToken()}`,
-          },
-        }
-      );
-
-      // Validar que la petición fue exitosa
-      if (!cobertura.ok) {
-        console.error(`Error al obtener coberturas: ${cobertura.status}`);
-        return;
-      }
-
-      const coberturaData = await cobertura.json();
-
-      // Validar que coberturaData es un array
-      if (!Array.isArray(coberturaData)) {
-        console.warn(
-          "Las coberturas no tienen formato esperado",
-          coberturaData
-        );
-        return;
-      }
-
-      const selectCoberturas = document.getElementById("codCobertura");
-      if (!selectCoberturas) {
-        console.error("No se encontró el elemento codCobertura");
-        return;
-      }
-
-      selectCoberturas.innerHTML =
-        '<option value="" selected hidden disabled>Elija una Cobertura...</option>';
-      coberturaData.forEach((c) => {
-        const opcion = document.createElement("option");
-        opcion.value = c.codCobertura || c.codCorbertura; // Soportar ambos nombres
-        opcion.textContent = c.nomCobertura || c.nombre || "Cobertura"; // Mostrar nombre correcto
-        selectCoberturas.append(opcion);
-      });
+      // Coberturas deshabilitadas - funcionalidad no implementada
     } catch (error) {
       console.error(
         "error al obtener datos para el select de Medicamentos",
@@ -1356,10 +1343,7 @@ function actualizarListaDetalles() {
         document.getElementById("codMedicamento").value =
           detalle.codMedicamento;
         document.getElementById("cantidadMedicamento").value = detalle.cantidad;
-        if (detalle.codCobertura) {
-          const coberturaSelect = document.getElementById("codCobertura");
-          if (coberturaSelect) coberturaSelect.value = detalle.codCobertura;
-        }
+        // Coberturas deshabilitadas
       } else if (detalle.codArticulo) {
         document.getElementById("tipo").value = "Articulo";
         // Trigger cambio para mostrar formulario artículo
@@ -1447,9 +1431,19 @@ botonAgregarDetalles.addEventListener("click", () => {
   if (seleccion.value === "Articulo") {
     const articulo = document.getElementById("codArticulo").value;
     const cantidad = document.getElementById("cantidadArticulo").value;
+    const errorSpan = document.getElementById("error-cantidad-articulo");
+
+    // Ocultar error previo
+    if (errorSpan) errorSpan.style.display = "none";
 
     if (!articulo || !cantidad) {
       alert("Por favor, completa todos los campos");
+      return;
+    }
+
+    // Validar que la cantidad sea mayor a cero
+    if (parseFloat(cantidad) <= 0) {
+      if (errorSpan) errorSpan.style.display = "block";
       return;
     }
 
@@ -1491,10 +1485,19 @@ botonAgregarDetalles.addEventListener("click", () => {
   if (seleccion.value === "Medicamento") {
     const medicamento = document.getElementById("codMedicamento").value;
     const cantidad = document.getElementById("cantidadMedicamento").value;
-    const selectCobertura = document.getElementById("codCobertura").value;
+    const errorSpan = document.getElementById("error-cantidad-medicamento");
 
-    if (!medicamento || !cantidad || !selectCobertura) {
+    // Ocultar error previo
+    if (errorSpan) errorSpan.style.display = "none";
+
+    if (!medicamento || !cantidad) {
       alert("Por favor, completa todos los campos");
+      return;
+    }
+
+    // Validar que la cantidad sea mayor a cero
+    if (parseFloat(cantidad) <= 0) {
+      if (errorSpan) errorSpan.style.display = "block";
       return;
     }
 
@@ -1514,12 +1517,10 @@ botonAgregarDetalles.addEventListener("click", () => {
       : 0;
     const subtotal = parseFloat(cantidad) * precioUnitario;
 
-    const cobertura = selectCobertura ? selectCobertura : null;
     const objDetalle = {
       codMedicamento: medicamento,
       descripcion: descripcion,
       cantidad: parseFloat(cantidad),
-      codCobertura: cobertura,
       precioUnitario: precioUnitario,
       subtotal: subtotal,
     };
@@ -1583,15 +1584,25 @@ botonAgregar.addEventListener("click", async (e) => {
     return;
   }
 
-  const factura = {
-    codEmpleado: codEmpleado,
-    codCliente: codCliente,
-    codSucursal: codSucursal,
-    codMetodoPago: codMetodoPago,
+  // Preparar detalles con la estructura correcta que espera la API
+  const detalleArticulosAPI = detallesArticulos.map(detalle => ({
+    codArticulo: parseInt(detalle.codArticulo),
+    cantidad: parseInt(detalle.cantidad)
+  }));
 
-    detalleArticulos: detallesArticulos.length > 0 ? detallesArticulos : null,
-    detalleMedicamentos:
-      detallesMedicamentos.length > 0 ? detallesMedicamentos : null,
+  const detalleMedicamentosAPI = detallesMedicamentos.map(detalle => ({
+    codMedicamento: parseInt(detalle.codMedicamento),
+    cantidad: parseInt(detalle.cantidad),
+    cobertura: null  // Coberturas deshabilitadas
+  }));
+
+  const factura = {
+    codEmpleado: parseInt(codEmpleado),
+    codCliente: parseInt(codCliente),
+    codSucursal: parseInt(codSucursal),
+    codFormaPago: parseInt(codMetodoPago),
+    detalleArticulos: detalleArticulosAPI.length > 0 ? detalleArticulosAPI : [],
+    detalleMedicamentos: detalleMedicamentosAPI.length > 0 ? detalleMedicamentosAPI : []
   };
 
   try {

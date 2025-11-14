@@ -914,6 +914,51 @@ function imprimirReporte() {
         el.addEventListener('change', () => validateNotFuture(el));
         validateNotFuture(el);
     });
+    
+    // Validación de rangos de fechas
+    const rangos = [
+        { desde: 'fechaInicio1', hasta: 'fechaFin1' },
+        { desde: 'fechaInicio4', hasta: 'fechaFin4' },
+        { desde: 'fechaInicio5', hasta: 'fechaFin5' }
+    ];
+    
+    rangos.forEach(rango => {
+        const inputDesde = document.getElementById(rango.desde);
+        const inputHasta = document.getElementById(rango.hasta);
+        
+        if (!inputDesde || !inputHasta) return;
+        
+        inputDesde.addEventListener('change', () => {
+            const valorDesde = inputDesde.value;
+            if (valorDesde) {
+                // Establecer mínimo de fecha hasta = fecha desde
+                inputHasta.setAttribute('min', valorDesde);
+                // Si no hay fecha hasta, establecer hoy por defecto
+                if (!inputHasta.value) {
+                    inputHasta.value = today;
+                }
+                // Si fecha hasta es anterior a fecha desde, ajustarla
+                if (inputHasta.value && inputHasta.value < valorDesde) {
+                    inputHasta.value = valorDesde;
+                }
+            }
+        });
+        
+        inputHasta.addEventListener('change', () => {
+            const valorHasta = inputHasta.value;
+            const valorDesde = inputDesde.value;
+            // Si hay fecha hasta pero no fecha desde, establecer fecha desde como hoy
+            if (valorHasta && !valorDesde) {
+                inputDesde.value = today;
+                inputHasta.setAttribute('min', today);
+            }
+            // Validar que fecha hasta no sea anterior a fecha desde
+            if (valorDesde && valorHasta && valorHasta < valorDesde) {
+                alert('La fecha hasta no puede ser anterior a la fecha desde');
+                inputHasta.value = valorDesde;
+            }
+        });
+    });
 })();
 
 // ========================================
