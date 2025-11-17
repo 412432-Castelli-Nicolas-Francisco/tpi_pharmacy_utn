@@ -2015,9 +2015,31 @@ botonAgregarDetalles.addEventListener("click", () => {
       alert("Detalle actualizado correctamente");
       delete detallesList.dataset.editandoIndex;
     } else {
-      // Agregar nuevo detalle
-      detallesArticulos.push(objDetalle);
-      detalles.push(objDetalle);
+      // Intentar fusionar con un detalle existente (mismo artículo)
+      const existenteIndex = detalles.findIndex((d) => {
+        if (objDetalle.codArticulo && d.codArticulo)
+          return String(d.codArticulo) === String(objDetalle.codArticulo);
+        // Fallback por descripción si no hay código
+        if (d.descripcion && objDetalle.descripcion)
+          return d.descripcion === objDetalle.descripcion;
+        return false;
+      });
+
+      if (existenteIndex !== -1) {
+        // Sumar cantidades y recalcular subtotal
+        detalles[existenteIndex].cantidad =
+          (detalles[existenteIndex].cantidad || 0) + objDetalle.cantidad;
+        detalles[existenteIndex].subtotal =
+          detalles[existenteIndex].cantidad *
+          (detalles[existenteIndex].precioUnitario || objDetalle.precioUnitario || 0);
+        detallesArticulos = detalles.filter((d) => d.codArticulo);
+        detallesMedicamentos = detalles.filter((d) => d.codMedicamento);
+        console.log("Detalle existente actualizado (artículo), nueva cantidad:", detalles[existenteIndex].cantidad);
+      } else {
+        // Agregar nuevo detalle
+        detallesArticulos.push(objDetalle);
+        detalles.push(objDetalle);
+      }
     }
   }
   if (seleccion.value === "Medicamento") {
@@ -2113,9 +2135,30 @@ botonAgregarDetalles.addEventListener("click", () => {
       alert("Detalle actualizado correctamente");
       delete detallesList.dataset.editandoIndex;
     } else {
-      // Agregar nuevo detalle
-      detallesMedicamentos.push(objDetalle);
-      detalles.push(objDetalle);
+      // Intentar fusionar con un detalle existente (mismo medicamento)
+      const existenteIndex = detalles.findIndex((d) => {
+        if (objDetalle.codMedicamento && d.codMedicamento)
+          return String(d.codMedicamento) === String(objDetalle.codMedicamento);
+        // Fallback por descripción si no hay código
+        if (d.descripcion && objDetalle.descripcion)
+          return d.descripcion === objDetalle.descripcion;
+        return false;
+      });
+
+      if (existenteIndex !== -1) {
+        detalles[existenteIndex].cantidad =
+          (detalles[existenteIndex].cantidad || 0) + objDetalle.cantidad;
+        detalles[existenteIndex].subtotal =
+          detalles[existenteIndex].cantidad *
+          (detalles[existenteIndex].precioUnitario || objDetalle.precioUnitario || 0);
+        detallesArticulos = detalles.filter((d) => d.codArticulo);
+        detallesMedicamentos = detalles.filter((d) => d.codMedicamento);
+        console.log("Detalle existente actualizado (medicamento), nueva cantidad:", detalles[existenteIndex].cantidad);
+      } else {
+        // Agregar nuevo detalle
+        detallesMedicamentos.push(objDetalle);
+        detalles.push(objDetalle);
+      }
     }
   }
 
