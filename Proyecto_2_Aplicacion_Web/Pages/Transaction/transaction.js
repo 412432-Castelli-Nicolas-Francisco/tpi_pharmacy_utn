@@ -750,12 +750,60 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         // Cargar datos de los combobox ANTES de asignar valores
         await cargarDatosFormulario();
 
+        const codSucursal = facturaSeleccionada.codSucursal;
+        console.log("🔄 Cargando productos de la sucursal:", codSucursal);
+
+        try {
+          const resMedicamentos = await fetch(
+            `http://localhost:5002/api/medicamentos/sucursal/${codSucursal}`,
+            {
+              headers: {
+                Authorization: `Bearer ${getToken()}`,
+              },
+            }
+          );
+          if (resMedicamentos.ok) {
+            medicamentosDisponibles = await resMedicamentos.json();
+            console.log(
+              "✅ Medicamentos cargados en array medicamentos por sucursal:",
+              medicamentosDisponibles.length
+            );
+            console.log("Ejemplo medicamento:", medicamentosDisponibles[0]);
+          } else {
+            console.error(
+              "Error al cargar medicamentos:",
+              resMedicamentos.status
+            );
+          }
+        } catch (error) {
+          console.error("Error al obtener medicamentos:", error);
+        }
+        // Cargar artículos disponibles
+        try {
+          const resArticulos = await fetch(
+            `http://localhost:5002/api/articulos/sucursal/${codSucursal}`,
+            {
+              headers: {
+                Authorization: `Bearer ${getToken()}`,
+              },
+            }
+          );
+          if (resArticulos.ok) {
+            articulosDisponibles = await resArticulos.json();
+            console.log("✅ Artículos cargados en array artículos por sucursal:", articulosDisponibles.length);
+            console.log("Ejemplo artículo:", articulosDisponibles[0]);
+          } else {
+            console.error("Error al cargar artículos:", resArticulos.status);
+          }
+        } catch (error) {
+          console.error("Error al obtener artículos:", error);
+        }
+
         // Ahora sí, cargar datos en el formulario modal
         document.getElementById("codEmpleado").value = String(
           facturaSeleccionada.codEmpleado || ""
         );
 
-        // CORRECCIÓN: Usar codMetodoPago en lugar de codFormaPago
         document.getElementById("formaPago").value = String(
           facturaSeleccionada.codMetodoPago ||
             facturaSeleccionada.codFormaPago ||
@@ -768,31 +816,6 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("codSucursal").value = String(
           facturaSeleccionada.codSucursal || ""
         );
-
-        console.log("Valores asignados a los selects:");
-        console.log(
-          "codEmpleado select:",
-          document.getElementById("codEmpleado").value
-        );
-        console.log(
-          "formaPago select:",
-          document.getElementById("formaPago").value
-        );
-        console.log(
-          "codCliente select:",
-          document.getElementById("codCliente").value
-        );
-        console.log(
-          "codSucursal select:",
-          document.getElementById("codSucursal").value
-        );
-
-        console.log("Factura seleccionada cargada:", {
-          codEmpleado: facturaSeleccionada.codEmpleado,
-          codFormaPago: facturaSeleccionada.codFormaPago,
-          codCliente: facturaSeleccionada.codCliente,
-          codSucursal: facturaSeleccionada.codSucursal,
-        });
 
         // Cargar detalles en la lista
         detalles = [];
@@ -811,8 +834,41 @@ window.document.addEventListener("DOMContentLoaded", async () => {
             // Determinar tipo por tipoDetalle o por propiedades disponibles
             if (
               detalle.tipoDetalle === "Medicamento" ||
-              detalle.codMedicamento
+              detalle.nombreMedicamento
             ) {
+              const nombreMed = detalle.nombreMedicamento;
+              console.log("🔍 Buscando medicamento por nombre:", nombreMed);
+              console.log(
+                "Array de medicamentos disponibles:",
+                medicamentosDisponibles.length
+              );
+
+              // ⭐ BUSCAR EL CÓDIGO DEL MEDICAMENTO POR NOMBRE
+              const medicamentoEncontrado = medicamentosDisponibles.find(
+                (m) => {
+                  console.log(
+                    `  Comparando: "${m.descripcion}" === "${nombreMed}"`
+                  );
+                  return m.descripcion === nombreMed;
+                }
+              );
+
+              if (medicamentoEncontrado) {
+                console.log(
+                  "✅ Medicamento encontrado:",
+                  medicamentoEncontrado
+                );
+              } else {
+                console.error("❌ No se encontró el medicamento:", nombreMed);
+                console.log(
+                  "Primeros medicamentos disponibles:",
+                  medicamentosDisponibles.slice(0, 3)
+                );
+              }
+
+              const codigoMedicamento = medicamentoEncontrado
+                ? medicamentoEncontrado.codMedicamento
+                : null;
               // IMPORTANTE: Recalcular subtotal = cantidad * precioUnitario
               const precioUnit = detalle.precioUnitario || 0;
               const cant = detalle.cantidad || 0;
@@ -825,24 +881,41 @@ window.document.addEventListener("DOMContentLoaded", async () => {
                 detalle.nombreProducto ||
                 "Medicamento sin nombre";
 
-              console.log(
-                `Medicamento: cantidad=${cant}, precio=${precioUnit}, subtotal=${subtotalCalculado}`
-              );
-
               const obj = {
-                codMedicamento: detalle.codMedicamento,
+                codMedicamento: codigoMedicamento,
                 tipoDetalle: "Medicamento",
                 descripcion: descripcionFinal,
                 cantidad: cant,
                 precioUnitario: precioUnit,
                 subtotal: subtotalCalculado,
               };
+
+              console.log("📝 Objeto medicamento creado:", obj);
+
               detallesMedicamentos.push(obj);
               detalles.push(obj);
             } else if (
               detalle.tipoDetalle === "Articulo" ||
-              detalle.codArticulo
+              detalle.nombreArticulo
             ) {
+
+              const nombreArt = detalle.nombreArticulo;
+              console.log("🔍 Buscando artículo por nombre:", nombreArt);
+
+              const articuloEncontrado = articulosDisponibles.find(
+                (a) => a.descripcion === nombreArt
+              );
+
+              if (articuloEncontrado) {
+                console.log("✅ Artículo encontrado:", articuloEncontrado);
+              } else {
+                console.error("❌ No se encontró el artículo:", nombreArt);
+              }
+
+              const codigoArticulo = articuloEncontrado
+                ? articuloEncontrado.codArticulo
+                : null;
+              
               // IMPORTANTE: Recalcular subtotal = cantidad * precioUnitario
               const precioUnit = detalle.precioUnitario || 0;
               const cant = detalle.cantidad || 0;
@@ -854,27 +927,28 @@ window.document.addEventListener("DOMContentLoaded", async () => {
                 detalle.nombreArticulo ||
                 detalle.nombreProducto ||
                 "Artículo sin nombre";
-
-              console.log(
-                `Artículo: cantidad=${cant}, precio=${precioUnit}, subtotal=${subtotalCalculado}`
-              );
-
+              
               const obj = {
-                codArticulo: detalle.codArticulo,
+                codArticulo: codigoArticulo,
                 tipoDetalle: "Artículo",
                 descripcion: descripcionFinal,
                 cantidad: cant,
                 precioUnitario: precioUnit,
                 subtotal: subtotalCalculado,
               };
+
+              console.log("📝 Objeto artículo creado:", obj);
+
               detallesArticulos.push(obj);
               detalles.push(obj);
             }
           });
+          console.log("\n=== RESUMEN DETALLES CARGADOS ===");
+          console.log("Total detalles:", detalles.length);
+          console.log("Artículos:", detallesArticulos.length);
+          console.log("Medicamentos:", detallesMedicamentos.length);
+          console.table(detalles);
         }
-
-        console.log("Total detalles cargados:", detalles.length);
-        console.log("Detalles procesados:", detalles);
 
         // Actualizar contador y lista
         document.getElementById("detallesAgregados").innerHTML =
