@@ -2514,3 +2514,26 @@ tbody tr.deleted {
     max-width: 320px;
     width: 260px;
 }
+
+.modal-title-spinner {
+    display: none;
+    margin-left: 12px;
+    width: 28px;
+    height: 28px;
+    vertical-align: middle;
+    position: relative;
+}
+.modal-title-spinner::after {
+     content: '';
+    position: absolute;
+    /* centrar igual que el spinner del modal-body */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border: 3px solid #f3f4f6;
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spinner 0.8s linear infinite;
+}
