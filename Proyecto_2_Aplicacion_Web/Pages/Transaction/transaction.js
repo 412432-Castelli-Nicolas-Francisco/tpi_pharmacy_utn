@@ -1,3 +1,5 @@
+const apiBaseUrl = "http://localhost:5002";
+
 function getToken() {
   const tokenRow = document.cookie
     .split("; ")
@@ -29,7 +31,7 @@ async function obtenerDetallesFactura(codFacturaVenta) {
   }
 
   console.log("🌐 Llamando API para factura:", codFacturaVenta);
-  const url = `https://pharm-api-production.up.railway.app/api/Facturas/${codFacturaVenta}/detalles`;
+  const url = `${apiBaseUrl}/api/Facturas/${codFacturaVenta}/detalles`;
   console.log("📍 URL:", url);
 
   const response = await fetch(url, {
@@ -386,7 +388,7 @@ async function cargarEmpleadosPorSucursal(codSucursal, selectId = "codEmpleado")
 
   try {
     const response = await fetch(
-      `https://pharm-api-production.up.railway.app/api/Empleados/Sucursal/${codSucursal}`,
+      `${apiBaseUrl}/api/Empleados/Sucursal/${codSucursal}`,
       {
         method: "GET",
         headers: {
@@ -447,7 +449,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
   try {
     const respuesta = await fetch(
-      "https://pharm-api-production.up.railway.app/api/Facturas/mis-facturas",
+      `${apiBaseUrl}/api/Facturas/mis-facturas`,
       {
         method: "GET",
         headers: {
@@ -992,7 +994,7 @@ async function cargarDatosFormulario() {
   try {
     ///Data para Select de sucursales
     const sucursales = await fetch(
-      "https://pharm-api-production.up.railway.app/api/Empleados/mis-sucursales",
+      `${apiBaseUrl}/api/Empleados/mis-sucursales`,
       {
         headers: {
           Authorization: `Bearer ${getToken()}`,
@@ -1017,7 +1019,7 @@ async function cargarDatosFormulario() {
 
     // data para Select de Empleados
     const empleados = await fetch(
-      "https://pharm-api-production.up.railway.app/api/Empleados",
+      `${apiBaseUrl}/api/Empleados`,
       {
         headers: {
           Authorization: `Bearer ${getToken()}`,
@@ -1044,7 +1046,7 @@ async function cargarDatosFormulario() {
 
     // data para Select de formas de Pago
     const formasPagos = await fetch(
-      "https://pharm-api-production.up.railway.app/api/facturas/formas-pago",
+      `${apiBaseUrl}/api/facturas/formas-pago`,
       {
         headers: {
           Authorization: `Bearer ${getToken()}`,
@@ -1063,7 +1065,7 @@ async function cargarDatosFormulario() {
 
     // data para Select de clientes
     const clientes = await fetch(
-      "https://pharm-api-production.up.railway.app/api/cliente",
+      `${apiBaseUrl}/api/cliente`,
       {
         headers: {
           Authorization: `Bearer ${getToken()}`,
@@ -1272,7 +1274,7 @@ document.addEventListener("click", async (e) => {
 
   try {
     const response = await fetch(
-      `https://pharm-api-production.up.railway.app/api/Facturas/${idFactura}`,
+      `${apiBaseUrl}/api/Facturas/${idFactura}`,
       {
         method: "DELETE",
         headers: {
@@ -1373,7 +1375,7 @@ seleccion.addEventListener("change", async () => {
       }
 
       const articulos = await fetch(
-        `https://pharm-api-production.up.railway.app/api/articulos/sucursal/${sucursalId}`,
+        `${apiBaseUrl}/api/articulos/sucursal/${sucursalId}`,
         {
           headers: {
             Authorization: `Bearer ${getToken()}`,
@@ -1473,7 +1475,7 @@ seleccion.addEventListener("change", async () => {
       }
 
       const medicamentos = await fetch(
-        `https://pharm-api-production.up.railway.app/api/medicamentos/sucursal/${sucursalId}`,
+        `${apiBaseUrl}/api/medicamentos/sucursal/${sucursalId}`,
         {
           headers: {
             Authorization: `Bearer ${getToken()}`,
@@ -2112,7 +2114,7 @@ botonAgregar.addEventListener("click", async (e) => {
     console.log("modoEditar:", modoEditar);
     console.log("idFactura:", idFactura);
 
-    let url = "https://pharm-api-production.up.railway.app/api/Facturas";
+    let url = `${apiBaseUrl}/api/Facturas`;
     let metodo = "POST";
     let mensajeExito = "¡Factura creada correctamente!";
 
@@ -2186,3 +2188,63 @@ botonAgregar.addEventListener("click", async (e) => {
     alert(`Error: ${error.message}`);
   }
 });
+
+// Alinear el resumen de la factura con el botón "Agregar Detalle" al abrir el modal
+
+ document.addEventListener('DOMContentLoaded', function () {
+      const modal = document.getElementById('modal-empleado');
+      const resumen = document.getElementById('resumenFactura');
+      const agregarBtn = document.getElementById('agregarDetalle');
+
+      function resetResumen() {
+        if (resumen) {
+          resumen.style.removeProperty('margin-top');
+          resumen.style.removeProperty('transform');
+        }
+      }
+
+      function alignResumen() {
+        if (!resumen || !agregarBtn || !modal) return;
+        // don't apply alignment on small screens
+        if (window.innerWidth <= 900) { resetResumen(); return; }
+
+        const modalContent = modal.querySelector('.modal-content-nuevaFactura') || modal;
+        const modalBody = modalContent.querySelector('.modal-body') || modalContent;
+        const agregarRect = agregarBtn.getBoundingClientRect();
+        const modalBodyRect = modalBody.getBoundingClientRect();
+        const resumenRect = resumen.getBoundingClientRect();
+
+        // position of button relative to modal body top
+        const buttonTopRel = agregarRect.top - modalBodyRect.top;
+        // position of resumen top relative to modal body top
+        const resumenTopRel = resumenRect.top - modalBodyRect.top;
+
+        // delta we need to move resumen by (px)
+        const delta = Math.round(buttonTopRel - resumenTopRel);
+
+        // apply transform so the resumen visually aligns with the button
+        resumen.style.transform = `translateY(${delta}px)`;
+      }
+
+      // Align when opening modal via button
+      const openBtn = document.getElementById('btn-nueva-venta');
+      if (openBtn) openBtn.addEventListener('click', function () { setTimeout(resetResumen, 250); });
+
+      // Also observe when modal classes change (in case other code toggles is-open)
+      if (modal) {
+        const mo = new MutationObserver(function (mutations) {
+          mutations.forEach(m => {
+            if (m.type === 'attributes' && modal.classList.contains('is-open')) {
+              // Ensure resumen is reset (no transform) when modal opens
+              setTimeout(resetResumen, 200);
+            }
+            if (m.type === 'attributes' && !modal.classList.contains('is-open')) {
+              resetResumen();
+            }
+          });
+        });
+        mo.observe(modal, { attributes: true });
+      }
+
+      window.addEventListener('resize', function () { setTimeout(resetResumen, 120); });
+    });

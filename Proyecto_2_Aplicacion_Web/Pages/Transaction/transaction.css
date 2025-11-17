@@ -141,13 +141,15 @@ main.table {
    INPUT DE BÚSQUEDA
    ============================================ */
 .table-header .input-group {
-    width: 320px;
-    height: 48px;
-    background-color: #fff;
-    padding: 0 20px;
-    border-radius: 24px;
+    background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 12px;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 12px;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(41,155,99,0.12);
     gap: 12px;
     border: 2px solid rgba(41, 155, 99, 0.15);
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -721,7 +723,8 @@ tbody tr.deleted {
 }
 
 .modal-content-nuevaFactura {
-    width: clamp(340px, 64vw, 900px);
+    /* Hacer el modal más ancho: permitir hasta 1100px y usar más del viewport en pantallas grandes */
+    width: clamp(420px, 80vw, 1100px);
     max-height: 92vh;
     min-height: 60vh;
     height: auto;
@@ -812,6 +815,166 @@ tbody tr.deleted {
     display: flex;
     flex-direction: column;
     gap: 0;
+}
+
+/* Nuevo layout para modal de nueva factura: grid de 2 columnas */
+.modal-content-nuevaFactura .modal-body.nueva-factura-body {
+    padding: 18px 18px 0 18px;
+}
+
+.modal-content-nuevaFactura .modal-body.nueva-factura-body .modal-body-grid {
+    display: grid;
+    /* Aumentar el ancho de la columna de detalles para dar más espacio */
+    grid-template-columns: 1fr 480px;
+    gap: 18px;
+    align-items: start;
+}
+
+.modal-content-nuevaFactura .modal-body.nueva-factura-body .left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-content-nuevaFactura .modal-body.nueva-factura-body .right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Hacer el panel derecho fijo dentro del modal si hay scroll */
+.modal-content-nuevaFactura .modal-body.nueva-factura-body .sticky-panel {
+    position: sticky;
+    top: 18px;
+    /* aumentar altura para que la lista de detalles tenga más espacio vertical */
+    max-height: calc(94vh - 120px);
+    overflow: visible; /* permitir que el resumen no se oculte al usar transform/sticky */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-content-nuevaFactura .modal-body.nueva-factura-body .sticky-panel .detalles-list {
+    /* dar más altura al contenedor de detalles para que el icono sea visible */
+    max-height: calc(94vh - 260px);
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+/* Ajustes menores al resumen para que encaje en columna derecha */
+.modal-content-nuevaFactura .resumen-factura {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    margin-bottom: 12px;
+}
+
+/* Make resumen stick to bottom of right column panel so it's always visible */
+.modal-content-nuevaFactura .modal-body.nueva-factura-body .sticky-panel .resumen-factura {
+    position: sticky;
+    bottom: 30px; /* bajar un poco el resumen para separarlo del contenido */
+    z-index: 2;
+    margin-top: 12px;
+}
+
+/* Añadir separación visual entre la lista de detalles y el resumen */
+.modal-content-nuevaFactura .detalles-list {
+    padding: 18px 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+    border-radius: 6px;
+    border: 1px solid #f1f3f5;
+}
+
+/* Empty state centrado y menos intrusivo */
+.modal-content-nuevaFactura .detalles-list .empty-state {
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9fb1b0;
+    font-size: 14px;
+}
+
+/* Mejoras en el encabezado de detalles */
+.modal-content-nuevaFactura .modal-section .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.modal-content-nuevaFactura .modal-section .section-title .detail-count {
+    margin-left: auto;
+}
+
+/* Hacer la scrollbar de detalles más delgada y consistente */
+.modal-content-nuevaFactura .detalles-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-content-nuevaFactura .detalles-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg,#dfeff0,#cbd5e0);
+    border-radius: 6px;
+}
+
+/* Mostrar un ícono de carrito sutil en el fondo de la sección de detalles */
+
+.modal-content-nuevaFactura .detalles-list {
+    position: relative;
+    /* Ensure content sits above the background icon */
+}
+
+.modal-content-nuevaFactura .detalles-list > * {
+    position: relative;
+    z-index: 1;
+}
+
+.modal-content-nuevaFactura .detalles-list::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 220px;
+    height: 120px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23297f63'><path stroke-linecap='round' stroke-linejoin='round' stroke-width='1.25' d='M3 3h2l.4 2M7 13h10l3-8H6.4M7 13L5.4 6M7 13l-2 5h13'/></svg>");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: contain;
+    opacity: 0.045;
+    pointer-events: none;
+    z-index: 0;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.04));
+}
+
+@media (max-width: 900px) {
+    .modal-content-nuevaFactura .detalles-list::after {
+        width: 120px;
+        height: 70px;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        opacity: 0.05;
+    }
+}
+
+/* En pantallas pequeñas volvemos a columna única */
+@media (max-width: 900px) {
+    .modal-content-nuevaFactura .modal-body.nueva-factura-body .modal-body-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-content-nuevaFactura .modal-body.nueva-factura-body {
+        padding: 12px;
+    }
+
+    .modal-content-nuevaFactura .modal-body.nueva-factura-body .sticky-panel {
+        position: relative;
+        top: 0;
+        max-height: none;
+    }
+
+    .modal-content-nuevaFactura .modal-body.nueva-factura-body .sticky-panel .detalles-list {
+        max-height: 300px;
+    }
 }
 
 .modal-body::-webkit-scrollbar {
@@ -1109,6 +1272,38 @@ tbody tr.deleted {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
+}
+
+/* Alineación específica para el formulario de 'Registrar Nueva Venta' */
+.modal-content-nuevaFactura #facturaForm .form-row {
+    align-items: end; /* hace que los inputs/selects se alineen por su base */
+}
+
+.modal-content-nuevaFactura #facturaForm .form-group label {
+    min-height: 20px; /* asegura espacio consistente para etiquetas */
+}
+
+.modal-content-nuevaFactura #facturaForm .form-group select,
+.modal-content-nuevaFactura #facturaForm .form-group input {
+    height: 44px; /* altura consistente para inputs/combobox */
+    display: block;
+}
+
+/* Asegurar ancho idéntico para todos los combobox en el formulario */
+.modal-content-nuevaFactura #facturaForm .form-row > .form-group {
+    min-width: 0; /* permite a los items flexionar dentro del grid correctamente */
+}
+
+.modal-content-nuevaFactura #facturaForm .form-group select,
+.modal-content-nuevaFactura #facturaForm .form-group input,
+.modal-content-nuevaFactura #facturaForm .form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Evitar que los selects deshabilitados cambien visualmente de tamaño */
+.modal-content-nuevaFactura #facturaForm .form-group select:disabled {
+    opacity: 1;
 }
 
 .form-row.single {
@@ -1461,33 +1656,35 @@ tbody tr.deleted {
     color: white;
     border: none;
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    transition: all 0.2s ease;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.18s ease;
     white-space: nowrap;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
+    width: 110px;
+    justify-content: center;
 }
 
 .btn-eliminar-detalle:hover {
     background: #c82333;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(220, 53, 69, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(220, 53, 69, 0.18);
 }
 
-.btn-eliminar-detalle:active {
-    transform: translateY(0);
-}
+.btn-eliminar-detalle:active { transform: translateY(0); }
 
 /* Contenedor de botones de acciones */
 .detalle-actions {
     display: flex;
+    flex-direction: column; /* apilar botones verticalmente */
     gap: 8px;
     flex-shrink: 0;
+    align-items: flex-end; /* alinear a la derecha dentro de la tarjeta */
 }
 
 /* Botón editar detalle */
@@ -1496,27 +1693,27 @@ tbody tr.deleted {
     color: white;
     border: none;
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    transition: all 0.2s ease;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.18s ease;
     white-space: nowrap;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
+    width: 110px;
+    justify-content: center;
 }
 
 .btn-editar-detalle:hover {
     background: var(--primary-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(41, 155, 99, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(41, 155, 99, 0.18);
 }
 
-.btn-editar-detalle:active {
-    transform: translateY(0);
-}
+.btn-editar-detalle:active { transform: translateY(0); }
 
 .modal-footer {
     display: flex;
@@ -2513,4 +2710,9 @@ tbody tr.deleted {
     min-width: 220px;
     max-width: 320px;
     width: 260px;
+}
+
+/* Transition for resumen repositioning */
+.resumen-factura {
+    transition: margin-top 220ms cubic-bezier(0.2,0.8,0.2,1), transform 220ms cubic-bezier(0.2,0.8,0.2,1);
 }
