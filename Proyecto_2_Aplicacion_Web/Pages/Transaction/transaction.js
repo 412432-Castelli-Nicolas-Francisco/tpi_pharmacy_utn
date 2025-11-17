@@ -735,7 +735,11 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
       // Abrir modal
       modal.classList.add("is-open");
-
+      abrirModalScrollTop();
+      const modalTitle = document.getElementById("modal-title");
+      const headerSpinner = document.getElementById("modal-title-spinner");
+      if (headerSpinner) headerSpinner.style.display = "inline-block";
+      if (modalTitle) modalTitle.style.display = "none";
       // Mostrar spinner de carga
       const modalBody = modal.querySelector(".modal-body");
       if (modalBody) {
@@ -888,6 +892,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById(
           "modal-title"
         ).textContent = `Editar Factura #${idFactura}`;
+        document.getElementById("modal-title").style.display = "block";
 
         // Cambiar texto del botón de submit
         document.getElementById("btnSubmit").innerHTML =
@@ -915,6 +920,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         console.log("Factura cargada para editar:", facturaSeleccionada);
       } finally {
         // Quitar spinner de carga
+        if (headerSpinner) headerSpinner.style.display = "none";
         if (modalBody) {
           modalBody.classList.remove("loading");
         }
@@ -1107,6 +1113,20 @@ if (!nuevaVenta) {
 if (!modal) {
   console.error("Modal 'modal-empleado' no encontrado");
 }
+function abrirModalScrollTop() {
+  try {
+    if (!modal) return;
+    // Si el propio modal tiene scroll
+    modal.scrollTop = 0;
+    // Si hay un contenedor interno con scroll (ej. .modal-body)
+    const modalBody = modal.querySelector(".modal-body");
+    if (modalBody) modalBody.scrollTop = 0;
+    // También aseguramos que la ventana principal esté en top para evitar offsets
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  } catch (err) {
+    console.warn("No se pudo forzar scroll arriba del modal:", err);
+  }
+}
 
 //abrir modal
 if (nuevaVenta) {
@@ -1140,6 +1160,7 @@ if (nuevaVenta) {
     document.getElementById("tipo").disabled = false;
 
     modal.classList.add("is-open");
+    abrirModalScrollTop();
     // Cargar datos de los combobox
     await cargarDatosFormulario();
     document.getElementById("codEmpleado").disabled = true;
