@@ -1,0 +1,133 @@
+<!-- MODAL DE NUEVA FACTURA - ARCHIVO SEPARADO -->
+<div class="modal-overlay-nuevaFactura" id="modal-empleado">
+  <div class="modal-content-nuevaFactura">
+    
+    <!-- HEADER -->
+    <div class="modal-header">
+      <h2 id="modal-title">Registrar Nueva Venta</h2>
+      <button class="modal-close" id="close-modal" type="button">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- BODY - DOS COLUMNAS -->
+    <div class="modal-body" id="modalBody">
+      
+      <!-- COLUMNA IZQUIERDA: FORMULARIO -->
+      <div class="form-column">
+        
+        <!-- Sección 1: Información de la Venta -->
+        <div class="form-section">
+          <h3 class="section-title">Información de la Venta</h3>
+          <form id="facturaForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="codSucursal">Sucursal <span class="required">*</span></label>
+                <select name="codSucursal" id="codSucursal" tabindex="1" autofocus required>
+                  <option value="" selected hidden disabled>Elija una Sucursal...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="codEmpleado">Empleado <span class="required">*</span></label>
+                <select name="codEmpleado" id="codEmpleado" tabindex="2" required>
+                  <option value="" selected hidden disabled>Elija un Empleado...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="codCliente">Cliente <span class="required">*</span></label>
+                <select name="codCliente" id="codCliente" tabindex="3" required>
+                  <option value="" selected hidden disabled>Elija un Cliente...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="formaPago">Forma de Pago <span class="required">*</span></label>
+                <select name="formaPago" id="formaPago" tabindex="4" required>
+                  <option value="" selected hidden disabled>Elija una Forma de Pago...</option>
+                </select>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sección 2: Agregar Productos -->
+        <div class="form-section">
+          <h3 class="section-title">Agregar Productos</h3>
+          <form class="formDetalles" id="formDetalles">
+            <div class="form-row single">
+              <div class="form-group">
+                <label for="tipo">Tipo <span class="required">*</span></label>
+                <select name="tipo" id="tipo" tabindex="5" required>
+                  <option value="" hidden selected disabled>Elija un Tipo...</option>
+                  <option value="Medicamento">Medicamento</option>
+                  <option value="Articulo">Artículo</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Contenedor dinámico para cambiar según tipo -->
+            <div id="contenedorDinamico" class="dynamic-container">
+            </div>
+
+            <div class="button-group">
+              <button type="button" id="agregarDetalle" class="button button-primary button-block">
+                <i class="fas fa-plus"></i> Agregar Producto
+              </button>
+              <button type="button" id="limparDetalle" class="button button-secondary button-block">
+                <i class="fas fa-eraser"></i> Limpiar
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- COLUMNA DERECHA: DETALLES AGREGADOS -->
+      <div class="details-column">
+        
+        <!-- Header de Detalles -->
+        <div class="details-header">
+          <span class="details-title">Productos</span>
+          <span class="detail-count" id="detallesAgregados">0</span>
+        </div>
+
+        <!-- Lista de Detalles -->
+        <div class="detalles-list" id="detallesList">
+          <div class="empty-state">
+            <i class="fas fa-shopping-cart"></i>
+            <p>No hay productos agregados aún</p>
+          </div>
+        </div>
+
+        <!-- Resumen de Totales (OCULTO inicialmente) -->
+        <div class="resumen-factura" id="resumenFactura">
+          <div class="resumen-item">
+            <span class="resumen-label">Subtotal</span>
+            <span class="resumen-valor" id="subtotalFactura">$0.00</span>
+          </div>
+          <div class="resumen-item">
+            <span class="resumen-label">Total</span>
+            <span class="resumen-total" id="totalFactura">$0.00</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="modal-footer">
+      <button type="button" class="button button-secondary" id="cancel-modal">
+        <i class="fas fa-times"></i> Cancelar
+      </button>
+      <button type="button" form="facturaForm" class="button button-primary" id="btnSubmit">
+        <i class="fas fa-save"></i> Crear Venta
+      </button>
+    </div>
+
+  </div>
+</div>
