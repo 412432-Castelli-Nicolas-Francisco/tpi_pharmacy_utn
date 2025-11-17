@@ -725,9 +725,8 @@ tbody tr.deleted {
 .modal-content-nuevaFactura {
     /* Hacer el modal más ancho: permitir hasta 1100px y usar más del viewport en pantallas grandes */
     width: clamp(420px, 80vw, 1100px);
-    max-height: 92vh;
-    min-height: 60vh;
-    height: auto;
+    height: 85vh;
+    max-height: 85vh;
     margin: auto;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
     background: white;
@@ -815,18 +814,19 @@ tbody tr.deleted {
     display: flex;
     flex-direction: column;
     gap: 0;
+    min-height: 0;
 }
 
 /* Nuevo layout para modal de nueva factura: grid de 2 columnas */
 .modal-content-nuevaFactura .modal-body.nueva-factura-body {
-    padding: 18px 18px 0 18px;
+    padding: 12px 12px 0 12px;
 }
 
 .modal-content-nuevaFactura .modal-body.nueva-factura-body .modal-body-grid {
     display: grid;
     /* Aumentar el ancho de la columna de detalles para dar más espacio */
     grid-template-columns: 1fr 480px;
-    gap: 18px;
+    gap: 12px;
     align-items: start;
 }
 
@@ -846,9 +846,7 @@ tbody tr.deleted {
 .modal-content-nuevaFactura .modal-body.nueva-factura-body .sticky-panel {
     position: sticky;
     top: 18px;
-    /* aumentar altura para que la lista de detalles tenga más espacio vertical */
-    max-height: calc(94vh - 120px);
-    overflow: visible; /* permitir que el resumen no se oculte al usar transform/sticky */
+    overflow: visible;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -856,7 +854,7 @@ tbody tr.deleted {
 
 .modal-content-nuevaFactura .modal-body.nueva-factura-body .sticky-panel .detalles-list {
     /* dar más altura al contenedor de detalles para que el icono sea visible */
-    max-height: calc(94vh - 260px);
+    max-height: 300px;
     overflow-y: auto;
     padding-right: 6px;
 }
@@ -1377,6 +1375,19 @@ tbody tr.deleted {
     box-shadow: 0 4px 12px rgba(41, 155, 99, 0.3);
 }
 
+.button-primary:disabled {
+    background: #cbd5e0;
+    color: #a0aec0;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.button-primary:disabled:hover {
+    background: #cbd5e0;
+    transform: none;
+}
+
 .button-primary.editing-mode {
     background: #f59e0b;
     animation: pulse 1.5s ease-in-out infinite;
@@ -1404,6 +1415,18 @@ tbody tr.deleted {
 .button-secondary:hover {
     background: #cbd5e0;
     transform: translateY(-2px);
+}
+
+.button-secondary:disabled {
+    background: #e9ecef;
+    color: #a0aec0;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.button-secondary:disabled:hover {
+    background: #e9ecef;
+    transform: none;
 }
 
 .button i {
@@ -2715,4 +2738,38 @@ tbody tr.deleted {
 /* Transition for resumen repositioning */
 .resumen-factura {
     transition: margin-top 220ms cubic-bezier(0.2,0.8,0.2,1), transform 220ms cubic-bezier(0.2,0.8,0.2,1);
+}
+
+/* Estilos para inputs de búsqueda */
+#filtroArticulo,
+#filtroMedicamento {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #2d3748;
+    background: white;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.3s ease;
+}
+
+#filtroArticulo:focus,
+#filtroMedicamento:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px var(--primary-light);
+    background: #fafbfc;
+}
+
+#filtroArticulo:hover,
+#filtroMedicamento:hover {
+    border-color: var(--primary-color);
+    background: #f8f9fa;
+}
+
+#filtroArticulo::placeholder,
+#filtroMedicamento::placeholder {
+    color: #a0aec0;
+    font-weight: 400;
 }

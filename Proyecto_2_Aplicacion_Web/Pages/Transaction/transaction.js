@@ -738,6 +738,13 @@ window.document.addEventListener("DOMContentLoaded", async () => {
       // Abrir modal
       modal.classList.add("is-open");
 
+      // LIMPIAR DETALLES ANTERIORES DE LA UI
+      const detallesList = document.querySelector(".detalles-list");
+      if (detallesList) {
+        detallesList.innerHTML = '<div class="empty-state">Cargando factura...</div>';
+      }
+      document.getElementById("detallesAgregados").innerHTML = "0";
+
       // Mostrar spinner de carga
       const modalBody = modal.querySelector(".modal-body");
       if (modalBody) {
@@ -1350,13 +1357,17 @@ if (sucursalSelect) {
 }
 
 seleccion.addEventListener("change", async () => {
+  // Deshabilitar botones mientras se cambia el tipo
+  document.getElementById("agregarDetalle").disabled = true;
+  document.getElementById("limpiarFormulario").disabled = true;
+  
   if (seleccion.value === "Articulo") {
     contenedorDinamico.innerHTML = `
-                        <div class="form-group">
-                          <label for="codArticulo">Artículo <span class="required">*</span></label>
-                          <select name="codArticulo" id="codArticulo" required>
-                            <option value="" selected hidden disabled>Elija un Artículo...</option>
-                          </select>
+                        <div class="form-group" style="position: relative;">
+                          <label for="searchArticulo">Artículo <span class="required">*</span></label>
+                          <input type="text" id="searchArticulo" placeholder="Escribe o selecciona un artículo..." required style="padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; color: #2d3748; background: white; font-family: 'Poppins', sans-serif; width: 100%; box-sizing: border-box;">
+                          <div id="dropdownArticulo" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 2px solid #299b63; border-top: none; border-radius: 0 0 10px 10px; max-height: 250px; overflow-y: auto; z-index: 1000; margin-top: -2px; display: none;"></div>
+                          <input type="hidden" id="codArticulo" name="codArticulo" required>
                         </div>
                         <div class="form-group">
                           <label for="cantidadArticulo">Cantidad <span class="required">*</span></label>
@@ -1436,6 +1447,62 @@ seleccion.addEventListener("change", async () => {
         opcion.textContent = `${a.descripcion} (Stock: ${a.stockDisponible})`;
         selectArticulos.append(opcion);
       });
+
+      // Crear combobox searchable para artículos
+      const searchArticulo = document.getElementById("searchArticulo");
+      const dropdownArticulo = document.getElementById("dropdownArticulo");
+      const hiddenCodArticulo = document.getElementById("codArticulo");
+
+      if (searchArticulo) {
+        // Llenar dropdown con opciones
+        const renderDropdown = (filtro = "") => {
+          dropdownArticulo.innerHTML = "";
+          const articuosFiltrados = articulosDisponibles.filter(a => {
+            const stock = parseFloat(a.stockDisponible || 0);
+            if (stock <= 0) return false;
+            return filtro === "" || a.descripcion.toLowerCase().includes(filtro.toLowerCase());
+          });
+
+          if (articuosFiltrados.length === 0 && filtro.length > 0) {
+            dropdownArticulo.innerHTML = '<div style="padding: 12px; color: #a0aec0;">No hay coincidencias</div>';
+            return;
+          }
+
+          articuosFiltrados.forEach(a => {
+            const div = document.createElement("div");
+            div.style.cssText = "padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #e2e8f0; transition: background 0.2s;";
+            div.textContent = `${a.descripcion} (Stock: ${a.stockDisponible})`;
+            div.onmouseover = () => div.style.background = "#f8f9fa";
+            div.onmouseout = () => div.style.background = "";
+            div.onclick = (e) => {
+              e.stopPropagation();
+              searchArticulo.value = a.descripcion;
+              hiddenCodArticulo.value = a.codArticulo;
+              dropdownArticulo.style.display = "none";
+              // Habilitar botones cuando se selecciona un artículo
+              document.getElementById("agregarDetalle").disabled = false;
+              document.getElementById("limpiarFormulario").disabled = false;
+            };
+            dropdownArticulo.appendChild(div);
+          });
+        };
+
+        searchArticulo.addEventListener("focus", () => {
+          renderDropdown(searchArticulo.value);
+          dropdownArticulo.style.display = "block";
+        });
+
+        searchArticulo.addEventListener("input", (e) => {
+          renderDropdown(e.target.value);
+          dropdownArticulo.style.display = "block";
+        });
+
+        document.addEventListener("click", (e) => {
+          if (e.target !== searchArticulo && !dropdownArticulo.contains(e.target)) {
+            dropdownArticulo.style.display = "none";
+          }
+        });
+      }
     } catch (error) {
       console.error(
         "error al obtener datos para el select de Articulos",
@@ -1444,11 +1511,11 @@ seleccion.addEventListener("change", async () => {
     }
   } else {
     contenedorDinamico.innerHTML = `
-                      <div class="form-group">
-                        <label for="codMedicamento">Descripción del Medicamento <span class="required">*</span></label>
-                        <select name="codMedicamento" id="codMedicamento" required>
-                          <option value="" selected hidden disabled>Elija un Medicamento...</option>
-                        </select>
+                      <div class="form-group" style="position: relative;">
+                        <label for="searchMedicamento">Medicamento <span class="required">*</span></label>
+                        <input type="text" id="searchMedicamento" placeholder="Escribe o selecciona un medicamento..." required style="padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; color: #2d3748; background: white; font-family: 'Poppins', sans-serif; width: 100%; box-sizing: border-box;">
+                        <div id="dropdownMedicamento" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 2px solid #299b63; border-top: none; border-radius: 0 0 10px 10px; max-height: 250px; overflow-y: auto; z-index: 1000; margin-top: -2px; display: none;"></div>
+                        <input type="hidden" id="codMedicamento" name="codMedicamento" required>
                       </div>
                       <div class="form-group">
                         <label for="cantidadMedicamento">Cantidad <span class="required">*</span></label>
@@ -1524,6 +1591,62 @@ seleccion.addEventListener("change", async () => {
         opcion.textContent = `${m.descripcion} (Stock: ${m.stockDisponible})`;
         selectMedicamentos.append(opcion);
       });
+
+      // Crear combobox searchable para medicamentos
+      const searchMedicamento = document.getElementById("searchMedicamento");
+      const dropdownMedicamento = document.getElementById("dropdownMedicamento");
+      const hiddenCodMedicamento = document.getElementById("codMedicamento");
+
+      if (searchMedicamento) {
+        // Llenar dropdown con opciones
+        const renderDropdown = (filtro = "") => {
+          dropdownMedicamento.innerHTML = "";
+          const medicamentosFiltrados = medicamentosDisponibles.filter(m => {
+            const stock = parseFloat(m.stockDisponible || 0);
+            if (stock <= 0) return false;
+            return filtro === "" || m.descripcion.toLowerCase().includes(filtro.toLowerCase());
+          });
+
+          if (medicamentosFiltrados.length === 0 && filtro.length > 0) {
+            dropdownMedicamento.innerHTML = '<div style="padding: 12px; color: #a0aec0;">No hay coincidencias</div>';
+            return;
+          }
+
+          medicamentosFiltrados.forEach(m => {
+            const div = document.createElement("div");
+            div.style.cssText = "padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #e2e8f0; transition: background 0.2s;";
+            div.textContent = `${m.descripcion} (Stock: ${m.stockDisponible})`;
+            div.onmouseover = () => div.style.background = "#f8f9fa";
+            div.onmouseout = () => div.style.background = "";
+            div.onclick = (e) => {
+              e.stopPropagation();
+              searchMedicamento.value = m.descripcion;
+              hiddenCodMedicamento.value = m.codMedicamento;
+              dropdownMedicamento.style.display = "none";
+              // Habilitar botones cuando se selecciona un medicamento
+              document.getElementById("agregarDetalle").disabled = false;
+              document.getElementById("limpiarFormulario").disabled = false;
+            };
+            dropdownMedicamento.appendChild(div);
+          });
+        };
+
+        searchMedicamento.addEventListener("focus", () => {
+          renderDropdown(searchMedicamento.value);
+          dropdownMedicamento.style.display = "block";
+        });
+
+        searchMedicamento.addEventListener("input", (e) => {
+          renderDropdown(e.target.value);
+          dropdownMedicamento.style.display = "block";
+        });
+
+        document.addEventListener("click", (e) => {
+          if (e.target !== searchMedicamento && !dropdownMedicamento.contains(e.target)) {
+            dropdownMedicamento.style.display = "none";
+          }
+        });
+      }
 
       // Coberturas deshabilitadas - funcionalidad no implementada
     } catch (error) {
@@ -2051,6 +2174,27 @@ botonAgregarDetalles.addEventListener("click", () => {
   formularioDetalle.reset();
   document.getElementById("contenedorDinamico").innerHTML = "";
 });
+
+// Limpiar formulario
+const botonLimpiarFormulario = document.getElementById("limpiarFormulario");
+if (botonLimpiarFormulario) {
+  botonLimpiarFormulario.addEventListener("click", () => {
+    // Limpiar selector de tipo
+    seleccion.value = "";
+    
+    // Limpiar contenedor dinámico
+    document.getElementById("contenedorDinamico").innerHTML = "";
+    
+    // Limpiar todos los inputs en el formulario de detalles
+    formularioDetalle.reset();
+    
+    // Deshabilitar botones de nuevo
+    document.getElementById("agregarDetalle").disabled = true;
+    document.getElementById("limpiarFormulario").disabled = true;
+    
+    console.log("✅ Formulario limpiado");
+  });
+}
 
 const botonAgregar = document.getElementById("btnSubmit");
 botonAgregar.addEventListener("click", async (e) => {
