@@ -5,6 +5,15 @@ function getToken() {
   return tokenRow ? tokenRow.split("=")[1] : null;
 }
 
+// Helper para formatear montos en pesos argentinos con separador de miles
+function formatCurrency(value) {
+  const num = Number(value) || 0;
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+  }).format(num);
+}
+
 // ========================================
 // FUNCIONES PARA MODAL VER FACTURA (LECTURA)
 // ========================================
@@ -87,9 +96,10 @@ function mostrarFacturaCompleta(datosFactura) {
   }
 
   // Mostrar total (descuento removido)
-  document.getElementById("facturaTotal").textContent = parseFloat(
-    datosFactura.total || 0
-  ).toFixed(2);
+  const totalEl = document.getElementById("facturaTotal");
+  if (totalEl) {
+    totalEl.textContent = formatCurrency(datosFactura.total || 0);
+  }
 }
 
 function llenarDetallesFactura(detalles) {
@@ -135,9 +145,9 @@ function llenarDetallesFactura(detalles) {
       <td>${detalle.codigoDetalle || "—"}</td>
       <td>${tipo}</td>
       <td>${nombre}</td>
-      <td>$ ${parseFloat(detalle.precioUnitario || 0).toFixed(2)}</td>
+      <td>${formatCurrency(detalle.precioUnitario || 0)}</td>
       <td>${detalle.cantidad || "—"}</td>
-      <td>$ ${parseFloat(detalle.subtotal || 0).toFixed(2)}</td>
+      <td>${formatCurrency(detalle.subtotal || 0)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -273,9 +283,7 @@ function filtrarFacturas() {
       <td data-label="Empleado">${factura.nombreEmpleado}</td>
       <td data-label="Fecha Venta">${fechaFormato}</td>
       <td data-label="Método de Pago">${factura.metodoPago}</td>
-      <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(
-        2
-      )}</strong></td>
+      <td data-label="Importe"><strong>${formatCurrency(factura.total)}</strong></td>
       <td data-label="Acciones">
         <div class="action-buttons">
           <button class="button button-info btn-detalles" 
@@ -338,9 +346,7 @@ function limpiarFiltros() {
       <td data-label="Empleado">${factura.nombreEmpleado}</td>
       <td data-label="Fecha Venta">${fechaFormato}</td>
       <td data-label="Método de Pago">${factura.metodoPago}</td>
-      <td data-label="Importe"><strong>$ ${parseFloat(factura.total).toFixed(
-        2
-      )}</strong></td>
+      <td data-label="Importe"><strong>${formatCurrency(factura.total)}</strong></td>
       <td data-label="Acciones">
         <div class="action-buttons">
           <button class="button button-info btn-detalles" 
@@ -1224,8 +1230,8 @@ if (nuevaVenta) {
     // Resetear totales a 0
     const subtotalEl = document.getElementById("subtotalFactura");
     const totalEl = document.getElementById("totalFactura");
-    if (subtotalEl) subtotalEl.textContent = "0.00";
-    if (totalEl) totalEl.textContent = "0.00";
+    if (subtotalEl) subtotalEl.textContent = formatCurrency(0);
+    if (totalEl) totalEl.textContent = formatCurrency(0);
 
     // Habilitar campos para nueva venta
     document.getElementById("formaPago").disabled = false;
@@ -1435,8 +1441,8 @@ if (sucursalSelect) {
     // Limpiar totales
     const subtotalEl = document.getElementById("subtotalFactura");
     const totalEl = document.getElementById("totalFactura");
-    if (subtotalEl) subtotalEl.textContent = "0.00";
-    if (totalEl) totalEl.textContent = "0.00";
+    if (subtotalEl) subtotalEl.textContent = formatCurrency(0);
+    if (totalEl) totalEl.textContent = formatCurrency(0);
 
     console.log("✅ Detalles limpiados por cambio de sucursal");
   });
@@ -1641,8 +1647,8 @@ function actualizarListaDetalles() {
     // IMPORTANTE: Resetear totales a 0 cuando no hay detalles
     const subtotalEl = document.getElementById("subtotalFactura");
     const totalEl = document.getElementById("totalFactura");
-    if (subtotalEl) subtotalEl.textContent = "0.00";
-    if (totalEl) totalEl.textContent = "0.00";
+    if (subtotalEl) subtotalEl.textContent = formatCurrency(0);
+    if (totalEl) totalEl.textContent = formatCurrency(0);
 
     return;
   }
@@ -1689,15 +1695,11 @@ function actualizarListaDetalles() {
             </div>
             <div class="detalle-row">
               <span class="label">Precio Unitario:</span>
-              <span class="value">${parseFloat(precioUnitario).toFixed(
-                2
-              )}</span>
+              <span class="value">${formatCurrency(precioUnitario)}</span>
             </div>
             <div class="detalle-row subtotal-row">
               <span class="label">Subtotal:</span>
-              <span class="value subtotal-value">${parseFloat(subtotal).toFixed(
-                2
-              )}</span>
+              <span class="value subtotal-value">${formatCurrency(subtotal)}</span>
             </div>
           </div>
         </div>
@@ -1886,8 +1888,8 @@ function actualizarTotalFactura() {
   console.log("Total calculado:", totalCalculado);
 
   if (subtotalEl) {
-    const nuevoValor = parseFloat(totalCalculado).toFixed(2);
-    console.log("Actualizando subtotal a:", nuevoValor);
+    const nuevoValor = formatCurrency(totalCalculado);
+    console.log("Actualizando subtotal formateado a:", nuevoValor);
     subtotalEl.textContent = nuevoValor;
     console.log("Subtotal después de actualizar:", subtotalEl.textContent);
   } else {
@@ -1895,8 +1897,8 @@ function actualizarTotalFactura() {
   }
 
   if (totalEl) {
-    const nuevoValor = parseFloat(totalCalculado).toFixed(2);
-    console.log("Actualizando total a:", nuevoValor);
+    const nuevoValor = formatCurrency(totalCalculado);
+    console.log("Actualizando total formateado a:", nuevoValor);
     totalEl.textContent = nuevoValor;
     console.log("Total después de actualizar:", totalEl.textContent);
   } else {
