@@ -52,6 +52,10 @@ namespace Pharm_api.Data
 
         public virtual DbSet<Sucursale> Sucursales { get; set; }
 
+        public virtual DbSet<StockMedicamento> StockMedicamentos { get; set; }
+
+        public virtual DbSet<StockArticulo> StockArticulos { get; set; }
+
         public virtual DbSet<TiposDescuento> TiposDescuentos { get; set; }
 
         public virtual DbSet<TiposDocumento> TiposDocumentos { get; set; }
@@ -78,9 +82,12 @@ namespace Pharm_api.Data
                 entity.Property(e => e.cod_DetFacVentaM).HasColumnName("cod_DetFacVentaM");
                 entity.Property(e => e.codFacturaVenta).HasColumnName("codFacturaVenta");
                 entity.Property(e => e.cantidad).HasColumnName("cantidad");
-                entity.Property(e => e.precioUnitario).HasColumnName("precioUnitario");
+                entity.Property(e => e.precioUnitario).HasColumnName("precioUnitario").HasPrecision(18, 2);
                 entity.Property(e => e.codCobertura).HasColumnName("codCobertura");
                 entity.Property(e => e.codMedicamento).HasColumnName("codMedicamento");
+                entity.Property(e => e.Anulada)
+                    .HasDefaultValue(false)
+                    .HasColumnName("anulada");
                 entity.HasOne(d => d.FacturaVenta)
                     .WithMany()
                     .HasForeignKey(d => d.codFacturaVenta);
@@ -98,8 +105,11 @@ namespace Pharm_api.Data
                 entity.Property(e => e.cod_DetFacVentaA).HasColumnName("cod_DetFacVentaA");
                 entity.Property(e => e.codFacturaVenta).HasColumnName("codFacturaVenta");
                 entity.Property(e => e.cantidad).HasColumnName("cantidad");
-                entity.Property(e => e.precioUnitario).HasColumnName("precioUnitario");
+                entity.Property(e => e.precioUnitario).HasColumnName("precioUnitario").HasPrecision(18, 2);
                 entity.Property(e => e.codArticulo).HasColumnName("codArticulo");
+                entity.Property(e => e.Anulada)
+                    .HasDefaultValue(false)
+                    .HasColumnName("anulada");
                 entity.HasOne(d => d.FacturaVenta)
                     .WithMany()
                     .HasForeignKey(d => d.codFacturaVenta);
@@ -263,6 +273,9 @@ namespace Pharm_api.Data
                     .HasMaxLength(255)
                     .IsUnicode(false)
                     .HasColumnName("nro_Tel");
+                entity.Property(e => e.Activo)
+                    .HasDefaultValue(true)
+                    .HasColumnName("activo");
 
                 entity.HasOne(d => d.CodSucursalNavigation).WithMany(p => p.Empleados)
                     .HasForeignKey(d => d.CodSucursal)
@@ -297,6 +310,9 @@ namespace Pharm_api.Data
                     .HasDefaultValue(0m)
                     .HasColumnType("decimal(18, 2)")
                     .HasColumnName("total");
+                entity.Property(e => e.Anulada)
+                    .HasDefaultValue(false)
+                    .HasColumnName("anulada");
 
                 entity.HasOne(d => d.CodClienteNavigation).WithMany(p => p.FacturasVenta)
                     .HasForeignKey(d => d.CodCliente)
@@ -639,6 +655,42 @@ namespace Pharm_api.Data
                     .HasMaxLength(255)
                     .IsUnicode(false)
                     .HasColumnName("unidadMedida");
+            });
+
+            modelBuilder.Entity<StockMedicamento>(entity =>
+            {
+                entity.HasKey(e => e.CodStockMedicamento).HasName("PK__Stock_Me__A8DCFD02C2F47F8E");
+
+                entity.ToTable("Stock_Medicamentos");
+
+                entity.Property(e => e.CodStockMedicamento).HasColumnName("cod_Stock_Medicamento");
+                entity.Property(e => e.Cantidad).HasColumnName("cantidad");
+                entity.Property(e => e.CodSucursal).HasColumnName("cod_Sucursal");
+                entity.Property(e => e.CodMedicamento).HasColumnName("cod_Medicamento");
+
+                entity.HasOne(d => d.CodSucursalNavigation)
+                    .WithMany()
+                    .HasForeignKey(d => d.CodSucursal)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK__Stock_Me__cod_Su__7B5B524B");
+
+                entity.HasOne(d => d.CodMedicamentoNavigation)
+                    .WithMany()
+                    .HasForeignKey(d => d.CodMedicamento)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK__Stock_Me__cod_Me__7C4F7684");
+            });
+
+            modelBuilder.Entity<StockArticulo>(entity =>
+            {
+                entity.HasKey(e => e.CodStockArticulo).HasName("PK__Stock_Ar__D4FF542AEF4BEC5D");
+
+                entity.ToTable("Stock_Articulos");
+
+                entity.Property(e => e.CodStockArticulo).HasColumnName("cod_StockArticulo");
+                entity.Property(e => e.Cantidad).HasColumnName("cantidad");
+                entity.Property(e => e.CodArticulo).HasColumnName("codArticulo");
+                entity.Property(e => e.CodSucursal).HasColumnName("codSucursal");
             });
 
             modelBuilder.Entity<Usuario>(entity =>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Pharm_api.DTOs;
 using Pharm_api.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Pharm_api.Controllers
 {
@@ -28,7 +29,7 @@ namespace Pharm_api.Controllers
         {
             var factura = await _facturaService.GetFacturaConDetallesAsync(codFacturaVenta);
             if (factura == null)
-                return NotFound();
+                return NotFound($"No se encontro la factura con Codigo '{codFacturaVenta}'");
             return Ok(factura);
         }
 
@@ -49,32 +50,94 @@ namespace Pharm_api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateFactura(CreateFacturaVentaDto createDto)
         {
-            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-            if (userIdClaim == null)
-                return Unauthorized();
+            try
+            {
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                    return Unauthorized();
 
-            int userId = int.Parse(userIdClaim.Value);
-            var ok = await _facturaService.CreateFacturaForUsuarioAsync(createDto, userId);
-            if (!ok)
-                return Forbid("No tienes acceso a la sucursal indicada");
-            return Ok(new { Mensaje = "Factura creada exitosamente" });
+                int userId = int.Parse(userIdClaim.Value);
+                var ok = await _facturaService.CreateFacturaAsync(createDto, userId);
+                if (!ok)
+                    return BadRequest("No se pudo crear la factura");
+                return Ok(new { Mensaje = "Factura creada exitosamente" });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error interno del servidor");
+            }
         }
 
-        // Endpoint de debug para verificar medicamentos en BD
-        [HttpGet("debug/medicamentos/{facturaId}")]
-        public async Task<ActionResult> DebugMedicamentos(int facturaId)
+        [Authorize]
+        [HttpPut("{codFacturaVenta}")]
+        public async Task<IActionResult> EditFactura([FromBody] EditFacturaVentaDto editDto, int codFacturaVenta)
         {
-            var medicamentos = await _facturaService.GetDetallesMedicamentoAsync(facturaId);
-            return Ok(new { FacturaId = facturaId, Medicamentos = medicamentos });
-        }
+            try
+            {
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                    return Unauthorized();
 
-        // Endpoint de debug para verificar detalles unificados
-        [HttpGet("debug/detalles/{facturaId}")]
-        public async Task<ActionResult> DebugDetalles(int facturaId)
+                int userId = int.Parse(userIdClaim.Value);
+                var ok = await _facturaService.EditFacturaAsync(editDto, codFacturaVenta, userId);
+                if (!ok)
+                    return BadRequest("No se pudo editar la factura");
+                return Ok(new { Mensaje = "Factura editada exitosamente" });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error interno del servidor");
+            }
+        }
+        
+        [Authorize]
+        [HttpDelete("{codFacturaVenta}")]
+        public async Task<IActionResult> DeleteFactura(int codFacturaVenta) 
         {
-            var detalles = await _facturaService.GetDetallesUnificadosAsync(facturaId);
-            return Ok(new { FacturaId = facturaId, Detalles = detalles });
+            try
+            {
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                    return Unauthorized();
+
+                int userId = int.Parse(userIdClaim.Value);
+                bool result = await _facturaService.DeleteFacturaAsync(codFacturaVenta, userId);
+                if (result)
+                    return NoContent();
+                else
+                    return BadRequest();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error interno del servidor");
+            }
         }
 
+        [Authorize]
+        [HttpGet("formas-pago")]
+        public async Task<ActionResult<List<FormaPagoDto>>> GetFormasPagoAsync()
+        {
+            try
+            {
+                List<FormaPagoDto> formasPago = await _facturaService.GetFormasPagoAsync();
+                return Ok(formasPago);
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, "Error interno del servidor");
+            }
+        }
     }
 }
