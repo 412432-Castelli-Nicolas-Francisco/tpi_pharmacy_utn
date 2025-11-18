@@ -2,7 +2,7 @@
 USE AuthDB;
 GO
 
--- * USUARIOS SINCRONIZADOS CON PHARM-API *
+-- *** USUARIOS SINCRONIZADOS CON PHARM-API ***
 -- Estos usuarios deben coincidir exactamente con los de Pharm-API
 -- Passwords hasheadas con BCrypt (12 rounds):
 -- admin: "admin123" 

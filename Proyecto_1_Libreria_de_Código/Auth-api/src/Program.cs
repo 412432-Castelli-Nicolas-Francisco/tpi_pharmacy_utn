@@ -13,24 +13,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AuthDbContext>(
     options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowLocalhost",
-        policy =>
-        {
-            policy.WithOrigins(
-                "http://127.0.0.1:5500",
-                "http://localhost:5500"
-            )
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-        });
-});    
-
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IPharmApiService, PharmApiService>();
+
+// Configuración HttpClient para comunicación con Pharm-api
+builder.Services.AddHttpClient<IPharmApiService, PharmApiService>(client =>
+{
+    var pharmApiUrl = builder.Configuration["PharmApi:BaseUrl"] ?? "https://localhost:3000";
+    Console.WriteLine($"[CONFIG] PharmApi BaseUrl: {pharmApiUrl}");
+    client.BaseAddress = new Uri(pharmApiUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
 
 // Configuración JWT
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key not configured");
@@ -60,6 +56,16 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
+// Configuración CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 builder.Services.AddControllers();
 
@@ -69,7 +75,10 @@ var app = builder.Build();
 // Ver scripts en .dockers/sqlserver/init-scripts/
 
 app.UseHttpsRedirection();
-app.UseCors("AllowLocalhost");
+
+// Habilitar CORS
+app.UseCors("AllowAll");
+
 app.UseAuthentication();
 app.UseAuthorization();
 

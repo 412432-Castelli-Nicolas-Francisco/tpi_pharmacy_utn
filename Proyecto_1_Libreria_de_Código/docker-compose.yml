@@ -1,0 +1,17 @@
+# Docker Compose - Solo Auth API para testing
+version: '3.8'
+
+services:
+  # Auth API
+  auth-api:
+    build:
+      context: ./Auth-api
+      dockerfile: Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://0.0.0.0:$PORT
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_ISSUER=${JWT_ISSUER}
+      - JWT_AUDIENCE=${JWT_AUDIENCE}
+    ports:
+      - "$PORT:$PORT"
