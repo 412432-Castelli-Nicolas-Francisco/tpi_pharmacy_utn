@@ -774,7 +774,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
         try {
           const resMedicamentos = await fetch(
-            `https://pharm-api-production.up.railway.app/medicamentos/sucursal/${codSucursal}`,
+            `https://pharm-api-production.up.railway.app/api/medicamentos/sucursal/${codSucursal}`,
             {
               headers: {
                 Authorization: `Bearer ${getToken()}`,
@@ -800,7 +800,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         // Cargar artículos disponibles
         try {
           const resArticulos = await fetch(
-            `https://pharm-api-production.up.railway.app/articulos/sucursal/${codSucursal}`,
+            `https://pharm-api-production.up.railway.app/api/articulos/sucursal/${codSucursal}`,
             {
               headers: {
                 Authorization: `Bearer ${getToken()}`,
