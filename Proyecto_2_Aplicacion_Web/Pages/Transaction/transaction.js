@@ -283,7 +283,9 @@ function filtrarFacturas() {
       <td data-label="Empleado">${factura.nombreEmpleado}</td>
       <td data-label="Fecha Venta">${fechaFormato}</td>
       <td data-label="Método de Pago">${factura.metodoPago}</td>
-      <td data-label="Importe"><strong>${formatCurrency(factura.total)}</strong></td>
+      <td data-label="Importe"><strong>${formatCurrency(
+        factura.total
+      )}</strong></td>
       <td data-label="Acciones">
         <div class="action-buttons">
           <button class="button button-info btn-detalles" 
@@ -346,7 +348,9 @@ function limpiarFiltros() {
       <td data-label="Empleado">${factura.nombreEmpleado}</td>
       <td data-label="Fecha Venta">${fechaFormato}</td>
       <td data-label="Método de Pago">${factura.metodoPago}</td>
-      <td data-label="Importe"><strong>${formatCurrency(factura.total)}</strong></td>
+      <td data-label="Importe"><strong>${formatCurrency(
+        factura.total
+      )}</strong></td>
       <td data-label="Acciones">
         <div class="action-buttons">
           <button class="button button-info btn-detalles" 
@@ -377,7 +381,10 @@ function limpiarFiltros() {
 // FUNCIONES PARA CARGAR EMPLEADOS DINÁMICAMENTE
 // ========================================
 
-async function cargarEmpleadosPorSucursal(codSucursal, selectId = "codEmpleado") {
+async function cargarEmpleadosPorSucursal(
+  codSucursal,
+  selectId = "codEmpleado"
+) {
   if (!codSucursal) {
     // Si no hay sucursal, mostrar todos los empleados
     llenarSelect(
@@ -507,8 +514,14 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         );
 
         if (facturaDeLaSucursal) {
-          console.log("codSucursal encontrado:", facturaDeLaSucursal.codSucursal);
-          cargarEmpleadosPorSucursal(facturaDeLaSucursal.codSucursal, "filtro-empleado");
+          console.log(
+            "codSucursal encontrado:",
+            facturaDeLaSucursal.codSucursal
+          );
+          cargarEmpleadosPorSucursal(
+            facturaDeLaSucursal.codSucursal,
+            "filtro-empleado"
+          );
         }
       } else {
         // Si no hay sucursal seleccionada, deshabilitar empleado
@@ -761,7 +774,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
 
         try {
           const resMedicamentos = await fetch(
-            `http://localhost:5002/api/medicamentos/sucursal/${codSucursal}`,
+            `https://pharm-api-production.up.railway.app/medicamentos/sucursal/${codSucursal}`,
             {
               headers: {
                 Authorization: `Bearer ${getToken()}`,
@@ -787,7 +800,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
         // Cargar artículos disponibles
         try {
           const resArticulos = await fetch(
-            `http://localhost:5002/api/articulos/sucursal/${codSucursal}`,
+            `https://pharm-api-production.up.railway.app/articulos/sucursal/${codSucursal}`,
             {
               headers: {
                 Authorization: `Bearer ${getToken()}`,
@@ -796,7 +809,10 @@ window.document.addEventListener("DOMContentLoaded", async () => {
           );
           if (resArticulos.ok) {
             articulosDisponibles = await resArticulos.json();
-            console.log("✅ Artículos cargados en array artículos por sucursal:", articulosDisponibles.length);
+            console.log(
+              "✅ Artículos cargados en array artículos por sucursal:",
+              articulosDisponibles.length
+            );
             console.log("Ejemplo artículo:", articulosDisponibles[0]);
           } else {
             console.error("Error al cargar artículos:", resArticulos.status);
@@ -904,7 +920,6 @@ window.document.addEventListener("DOMContentLoaded", async () => {
               detalle.tipoDetalle === "Articulo" ||
               detalle.nombreArticulo
             ) {
-
               const nombreArt = detalle.nombreArticulo;
               console.log("🔍 Buscando artículo por nombre:", nombreArt);
 
@@ -921,7 +936,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
               const codigoArticulo = articuloEncontrado
                 ? articuloEncontrado.codArticulo
                 : null;
-              
+
               // IMPORTANTE: Recalcular subtotal = cantidad * precioUnitario
               const precioUnit = detalle.precioUnitario || 0;
               const cant = detalle.cantidad || 0;
@@ -933,7 +948,7 @@ window.document.addEventListener("DOMContentLoaded", async () => {
                 detalle.nombreArticulo ||
                 detalle.nombreProducto ||
                 "Artículo sin nombre";
-              
+
               const obj = {
                 codArticulo: codigoArticulo,
                 tipoDetalle: "Artículo",
@@ -1699,7 +1714,9 @@ function actualizarListaDetalles() {
             </div>
             <div class="detalle-row subtotal-row">
               <span class="label">Subtotal:</span>
-              <span class="value subtotal-value">${formatCurrency(subtotal)}</span>
+              <span class="value subtotal-value">${formatCurrency(
+                subtotal
+              )}</span>
             </div>
           </div>
         </div>
@@ -2033,10 +2050,15 @@ botonAgregarDetalles.addEventListener("click", () => {
           (detalles[existenteIndex].cantidad || 0) + objDetalle.cantidad;
         detalles[existenteIndex].subtotal =
           detalles[existenteIndex].cantidad *
-          (detalles[existenteIndex].precioUnitario || objDetalle.precioUnitario || 0);
+          (detalles[existenteIndex].precioUnitario ||
+            objDetalle.precioUnitario ||
+            0);
         detallesArticulos = detalles.filter((d) => d.codArticulo);
         detallesMedicamentos = detalles.filter((d) => d.codMedicamento);
-        console.log("Detalle existente actualizado (artículo), nueva cantidad:", detalles[existenteIndex].cantidad);
+        console.log(
+          "Detalle existente actualizado (artículo), nueva cantidad:",
+          detalles[existenteIndex].cantidad
+        );
       } else {
         // Agregar nuevo detalle
         detallesArticulos.push(objDetalle);
@@ -2152,10 +2174,15 @@ botonAgregarDetalles.addEventListener("click", () => {
           (detalles[existenteIndex].cantidad || 0) + objDetalle.cantidad;
         detalles[existenteIndex].subtotal =
           detalles[existenteIndex].cantidad *
-          (detalles[existenteIndex].precioUnitario || objDetalle.precioUnitario || 0);
+          (detalles[existenteIndex].precioUnitario ||
+            objDetalle.precioUnitario ||
+            0);
         detallesArticulos = detalles.filter((d) => d.codArticulo);
         detallesMedicamentos = detalles.filter((d) => d.codMedicamento);
-        console.log("Detalle existente actualizado (medicamento), nueva cantidad:", detalles[existenteIndex].cantidad);
+        console.log(
+          "Detalle existente actualizado (medicamento), nueva cantidad:",
+          detalles[existenteIndex].cantidad
+        );
       } else {
         // Agregar nuevo detalle
         detallesMedicamentos.push(objDetalle);
@@ -2193,7 +2220,7 @@ botonAgregarDetalles.addEventListener("click", () => {
 const botonAgregar = document.getElementById("btnSubmit");
 botonAgregar.addEventListener("click", async (e) => {
   e.preventDefault();
-  
+
   // Validar que todos los campos requeridos estén completos
   const codEmpleado = document.getElementById("codEmpleado").value;
   const codCliente = document.getElementById("codCliente").value;
@@ -2211,15 +2238,18 @@ botonAgregar.addEventListener("click", async (e) => {
     return;
   }
 
-
   // Validar y limpiar detalles de artículos
   const detalleArticulosAPI = detallesArticulos
     .map((detalle) => ({
       codArticulo: parseInt(detalle.codArticulo),
-      cantidad: parseInt(detalle.cantidad)
+      cantidad: parseInt(detalle.cantidad),
     }))
     .filter(
-      (d) => !isNaN(d.codArticulo) && d.codArticulo > 0 && !isNaN(d.cantidad) && d.cantidad > 0
+      (d) =>
+        !isNaN(d.codArticulo) &&
+        d.codArticulo > 0 &&
+        !isNaN(d.cantidad) &&
+        d.cantidad > 0
     );
 
   // Validar y limpiar detalles de medicamentos
@@ -2227,10 +2257,14 @@ botonAgregar.addEventListener("click", async (e) => {
     .map((detalle) => ({
       codMedicamento: parseInt(detalle.codMedicamento),
       cantidad: parseInt(detalle.cantidad),
-      cobertura: null
+      cobertura: null,
     }))
     .filter(
-      (d) => !isNaN(d.codMedicamento) && d.codMedicamento > 0 && !isNaN(d.cantidad) && d.cantidad > 0
+      (d) =>
+        !isNaN(d.codMedicamento) &&
+        d.codMedicamento > 0 &&
+        !isNaN(d.cantidad) &&
+        d.cantidad > 0
     );
 
   // Validar y limpiar IDs principales
@@ -2240,7 +2274,7 @@ botonAgregar.addEventListener("click", async (e) => {
     codSucursal: parseInt(codSucursal),
     codFormaPago: parseInt(codMetodoPago),
     detalleArticulos: detalleArticulosAPI,
-    detalleMedicamentos: detalleMedicamentosAPI
+    detalleMedicamentos: detalleMedicamentosAPI,
   };
 
   // Validar estructura antes de enviar
