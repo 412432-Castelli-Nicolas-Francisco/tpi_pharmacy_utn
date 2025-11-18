@@ -1,0 +1,659 @@
+/* ============================================
+           VARIABLES GLOBALES
+           ============================================ */
+:root {
+    --primary-color: #299b63;
+    --primary-dark: #1f7a4d;
+    --primary-light: #e8f5ef;
+    --sidebar-width: 260px;
+    --sidebar-collapsed: 70px;
+    --topbar-height: 70px;
+    --transition-speed: 0.3s;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+/* ============================================
+           RESET Y ESTILOS BASE
+           ============================================ */
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+
+
+/* ============================================
+           MAIN CONTENT
+           ============================================ */
+.main {
+    position: relative;
+    min-height: calc(100vh - var(--topbar-height));
+    background: #f8f9fa;
+    padding: 40px 32px;
+    transition: margin-left var(--transition-speed) ease;
+}
+
+/* En desktop aplicar márgenes para sidebar y topbar */
+@media (min-width: 769px) {
+    .main {
+        margin-left: var(--sidebar-width);
+        margin-top: var(--topbar-height);
+    }
+}
+
+/* En mobile sin márgenes */
+@media (max-width: 768px) {
+    .main {
+        margin-left: 0 !important;
+        margin-top: var(--topbar-height);
+        padding: 16px !important;
+    }
+}
+
+/* ============================================
+           SECCIÓN DE CONSULTAS
+           ============================================ */
+.consultas-header {
+    margin-bottom: 32px;
+}
+
+.consultas-header h1 {
+    font-size: 32px;
+    color: #2c3e50;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.consultas-header p {
+    color: #6c757d;
+    font-size: 15px;
+}
+
+/* Panel de Selección de Consulta */
+.consulta-selector {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+@media (max-width: 768px) {
+    .consulta-selector {
+        padding: 20px;
+        border-radius: 12px;
+    }
+}
+
+.selector-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .selector-label {
+        font-size: 15px;
+        margin-bottom: 12px;
+    }
+}
+
+.selector-label i {
+    color: var(--primary-color);
+    font-size: 20px;
+}
+
+.consulta-select {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 15px;
+    color: #495057;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .consulta-select {
+        padding: 14px 16px;
+        font-size: 15px;
+        border-radius: 10px;
+    }
+}
+
+.consulta-select:disabled {
+    background: #f5f5f5;
+    color: #999;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.consulta-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(41, 155, 99, 0.1);
+}
+
+.consulta-select:hover {
+    border-color: var(--primary-color);
+}
+
+/* Panel de Filtros */
+.filtros-panel {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    display: none;
+    animation: slideDown 0.4s ease;
+}
+
+.filtros-panel.active {
+    display: block;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.filtros-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.filtros-header h3 {
+    font-size: 20px;
+    color: #495057;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filtros-header i {
+    color: var(--primary-color);
+}
+
+.filtros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.form-label .required {
+    color: #dc3545;
+    font-size: 16px;
+}
+
+.form-input,
+.form-select {
+    padding: 12px 16px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #495057;
+    background: #fff;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+
+.form-select:disabled {
+    background: #f5f5f5;
+    color: #999;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.form-input:focus,
+.form-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(41, 155, 99, 0.1);
+}
+
+.form-input:hover,
+.form-select:hover {
+    border-color: var(--primary-color);
+}
+
+/* Botones de Acción */
+.filtros-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    padding-top: 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(41, 155, 99, 0.2);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(41, 155, 99, 0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: #fff;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+/* Panel de Resultados */
+.resultados-panel {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    display: none;
+    animation: slideDown 0.4s ease;
+}
+
+.resultados-panel.active {
+    display: block;
+}
+
+.resultados-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.resultados-header h3 {
+    font-size: 20px;
+    color: #495057;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.export-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-export {
+    padding: 8px 16px;
+    border: 2px solid var(--primary-color);
+    background: transparent;
+    color: var(--primary-color);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-export:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+/* Tabla de Resultados */
+.table-container {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.results-table thead {
+    background: var(--primary-light);
+}
+
+.results-table th {
+    padding: 16px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--primary-dark);
+    border-bottom: 2px solid var(--primary-color);
+    white-space: nowrap;
+}
+
+.results-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e9ecef;
+    color: #495057;
+    text-align: center;
+}
+
+.results-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.results-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Estado vacío */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 64px;
+    color: #dee2e6;
+    margin-bottom: 20px;
+}
+
+.empty-state h4 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    color: #495057;
+}
+
+.empty-state p {
+    font-size: 14px;
+}
+
+/* Loading spinner */
+.loading {
+    display: none;
+    text-align: center;
+    padding: 80px 40px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 253, 244, 0.95) 100%);
+    border-radius: 16px;
+    border: 1px solid rgba(41, 155, 99, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+.loading.active {
+    display: block;
+    animation: slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.spinner {
+    border: 4px solid #e0e7ff;
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 24px;
+    box-shadow: 0 0 0 2px rgba(41, 155, 99, 0.1);
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-text {
+    font-size: 16px;
+    color: #374151;
+    font-weight: 500;
+    margin-top: 12px;
+    letter-spacing: 0.5px;
+}
+
+.loading-subtext {
+    font-size: 14px;
+    color: #6b7280;
+    margin-top: 8px;
+}
+
+/* ============================================
+           RESPONSIVE MEJORADO
+           ============================================ */
+
+/* Mobile - Extra Small (320px - 480px) */
+@media (max-width: 480px) {
+    .main {
+        margin-left: 0;
+        margin-top: 0;
+        padding: 16px;
+        min-height: 100vh;
+    }
+
+    .consultas-header h1 {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    .consultas-header p {
+        font-size: 13px;
+    }
+
+    .consulta-selector,
+    .filtros-panel,
+    .resultados-panel {
+        padding: 16px;
+        margin-bottom: 16px;
+        border-radius: 8px;
+    }
+
+    .filtros-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .filtros-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 10px;
+        font-size: 13px;
+        justify-content: center;
+    }
+
+    .resultados-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .export-buttons {
+        width: 100%;
+        gap: 10px;
+    }
+
+    .btn-export {
+        flex: 1;
+        padding: 10px;
+        font-size: 12px;
+        justify-content: center;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    thead th {
+        padding: 10px 6px;
+    }
+
+    tbody td {
+        padding: 8px 6px;
+    }
+}
+
+/* Mobile - Small (481px - 600px) */
+@media (min-width: 481px) and (max-width: 600px) {
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .consultas-header h1 {
+        font-size: 22px;
+    }
+
+    .filtros-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .consulta-selector,
+    .filtros-panel,
+    .resultados-panel {
+        padding: 18px;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+}
+
+/* Tablet (601px - 768px) */
+@media (min-width: 601px) and (max-width: 768px) {
+    .main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .consultas-header h1 {
+        font-size: 26px;
+    }
+
+    .filtros-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    .consulta-selector,
+    .filtros-panel,
+    .resultados-panel {
+        padding: 20px;
+    }
+
+    .filtros-actions {
+        flex-direction: row;
+    }
+
+    .btn {
+        width: auto;
+        padding: 10px 20px;
+    }
+
+    .resultados-header {
+        flex-direction: row;
+    }
+
+    .export-buttons {
+        width: auto;
+    }
+}
+
+/* Tablet - Large (769px - 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .main {
+        margin-left: var(--sidebar-width);
+        padding: 30px 24px;
+    }
+
+    .filtros-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .consultas-header h1 {
+        font-size: 28px;
+    }
+}
+
+/* Desktop (1025px and up) */
+@media (min-width: 1025px) {
+    .main {
+        margin-left: var(--sidebar-width);
+        padding: 40px 32px;
+    }
+
+    .filtros-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

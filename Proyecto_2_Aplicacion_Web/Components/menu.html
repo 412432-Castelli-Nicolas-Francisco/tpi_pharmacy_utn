@@ -1,0 +1,119 @@
+<!-- ============================================
+     TOPBAR - Barra Superior (reorganizada en 3 zonas: left/center/right)
+     ============================================ -->
+<div class="topbar">
+    <div class="topbar-left">
+        <button class="menu-toggle" aria-label="Toggle menu" aria-controls="app-sidebar">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="logo">
+            <h2>Farma System</h2>
+            <img src="../../Assets/Images/Logo.png" alt="Logo">
+        </div>
+    </div>
+    <div class="topbar-center">
+        <div class="datetime-container" role="status" aria-live="polite">
+            <div class="datetime-icon">
+                <i class="fas fa-clock" aria-hidden="true"></i>
+            </div>
+            <div class="datetime-content">
+                <div class="time-display" id="time-display">00:00:00</div>
+                <div class="date-display" id="date-display">Cargando...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="topbar-right">
+        <div class="user-info">
+            <span class="user-name" id="user-name" title="Usuario actual"></span>
+            <div class="user-avatar">
+                <img src="../../Assets/Images/user.png" alt="Imagen de usuario">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay para cerrar menú en móvil -->
+<div class="sidebar-overlay"></div>
+
+<!-- ============================================
+     SIDEBAR - Menú Lateral
+     ============================================ -->
+<div class="sidebar" id="app-sidebar">
+    <!-- botón de colapso eliminado: ahora el sidebar estará siempre fijo en desktop -->
+
+    <nav class="sidebar-nav" role="navigation" aria-label="Main Navigation">
+        <ul class="nav-list primary-nav">
+            <li class="nav-item" data-page="dashboard">
+                <a href="../DashBoard/dashboard.html" class="nav-link" aria-label="Dashboard" title="Dashboard">
+                    <i class="fas fa-th-large link-icon"></i>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+            </li>
+
+            <li class="nav-item" data-page="informe">
+                <a href="../Informe/informe.html" class="nav-link" aria-label="Consultas" title="Consultas">
+                    <i class="fas fa-search link-icon"></i>
+                    <span class="nav-label">Consultas</span>
+                </a>
+            </li>
+
+            <li class="nav-item dropdown-container" data-page="ventas">
+                <a href="#" class="nav-link dropdown-toggle" aria-expanded="false" aria-haspopup="true" title="Ventas" aria-label="Ventas">
+                    <i class="fas fa-dollar-sign link-icon"></i>
+                    <span class="nav-label">Ventas</span>
+                    <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li class="nav-item" data-page="transaction">
+                        <a href="../Transaction/transaction.html" class="nav-link dropdown-link" aria-label="Gestionar Ventas" title="Gestionar Ventas">
+                            <span>Gestionar Ventas</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="nav-item dropdown-container" data-page="empleados">
+                <a href="#" class="nav-link dropdown-toggle" aria-expanded="false" aria-haspopup="true" title="Empleados" aria-label="Empleados">
+                    <i class="fas fa-users link-icon"></i>
+                    <span class="nav-label">Empleados</span>
+                    <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li class="nav-item" data-page="employee">
+                        <a href="../Employees/employee.html" class="nav-link dropdown-link" aria-label="Gestionar Empleados" title="Gestionar Empleados">
+                            <span>Gestionar Empleados</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+
+        <ul class="nav-list secondary-nav">
+            <li class="nav-item dropdown-container" data-page="about">
+                <a href="#" class="nav-link dropdown-toggle" aria-expanded="false" aria-haspopup="true" title="Acerca de" aria-label="Acerca de">
+                    <i class="fas fa-question link-icon"></i>
+                    <span class="nav-label">Acerca de</span>
+                    <span class="dropdown-icon material-symbols-rounded">keyboard_arrow_down</span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li class="nav-item">
+                        <a href="../AboutUs/about.html" class="nav-link dropdown-link" aria-label="Integrantes" title="Integrantes">
+                            <span>Integrantes</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="nav-item" data-page="logout">
+                <a href="../Home/home.html" id="logout-link" class="nav-link" aria-label="Cerrar Sesión" title="Cerrar Sesión">
+                    <i class="fas fa-sign-out-alt link-icon"></i>
+                    <span class="nav-label">Cerrar Sesión</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
